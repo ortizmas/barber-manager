@@ -74,7 +74,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 
 - [x] TASK-051 — Cadastro de produtos
 - [x] TASK-052 — Cadastro de fornecedores
-- [ ] TASK-053 — Movimentações de estoque
+- [x] TASK-053 — Movimentações de estoque
 - [ ] TASK-054 — Controle de saldo
 - [ ] TASK-055 — Compras e vendas
 - [ ] TASK-056 — Programa de fidelidade

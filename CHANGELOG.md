@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-053 — Registro e histórico de entradas e saídas de produtos por unidade, com
+  rastreabilidade e proteção contra envios duplicados.
+
 - TASK-052 — Cadastro de fornecedores por empresa, com contatos, CNPJ numérico ou
   alfanumérico, busca e inativação.
 

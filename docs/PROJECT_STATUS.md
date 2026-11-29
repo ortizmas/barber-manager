@@ -11,11 +11,11 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-052 — Cadastro de fornecedores](tasks/TASK-052.md) — `COMPLETED`.
+[TASK-053 — Movimentações de estoque](tasks/TASK-053.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-053 — Movimentações de estoque.
+TASK-054 — Controle de saldo.
 
 ## Tarefas concluídas
 
@@ -155,6 +155,9 @@ TASK-053 — Movimentações de estoque.
 - TASK-052 — Cadastro de fornecedores com contatos opcionais, CNPJ numérico ou alfanumérico,
   busca, edição e inativação. Migration aplicada no banco local.
 
+- TASK-053 — Registro e histórico de entradas e saídas por produto e unidade, com auditoria,
+  referências isoladas por empresa e proteção contra duplicação. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -228,6 +231,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test --filter=StockMovementPanelTest` | **4 testes, 59 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **265 testes e 1615 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-11-29 | Testes de fornecedores, CNPJ e clientes | **15 testes, 93 asserções — PASS** |
 | 2026-11-29 | `php artisan test` | **261 testes e 1556 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
