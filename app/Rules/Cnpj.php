@@ -12,13 +12,15 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 class Cnpj implements ValidationRule
 {
+    public function __construct(private readonly bool $allowAlphanumeric = false) {}
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if ($value === null || $value === '') {
             return;
         }
 
-        if (! is_string($value) || ! CnpjDocument::isValid($value)) {
+        if (! is_string($value) || ! CnpjDocument::isValid($value, $this->allowAlphanumeric)) {
             $fail('O campo :attribute deve conter um CNPJ válido.');
         }
     }

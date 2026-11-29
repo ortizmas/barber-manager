@@ -11,11 +11,11 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-051 — Cadastro de produtos](tasks/TASK-051.md) — `COMPLETED`.
+[TASK-052 — Cadastro de fornecedores](tasks/TASK-052.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-052 — Cadastro de fornecedores.
+TASK-053 — Movimentações de estoque.
 
 ## Tarefas concluídas
 
@@ -152,6 +152,9 @@ TASK-052 — Cadastro de fornecedores.
 - TASK-051 — Cadastro de produtos com SKU único por tenant, preço de venda decimal,
   busca por nome/SKU, edição e inativação. Migration aplicada no banco local.
 
+- TASK-052 — Cadastro de fornecedores com contatos opcionais, CNPJ numérico ou alfanumérico,
+  busca, edição e inativação. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -225,6 +228,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de fornecedores, CNPJ e clientes | **15 testes, 93 asserções — PASS** |
+| 2026-11-29 | `php artisan test` | **261 testes e 1556 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-11-29 | `php artisan test --filter=ProductPanelTest` | **4 testes, 48 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **257 testes, 1511 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

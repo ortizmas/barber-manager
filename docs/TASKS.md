@@ -83,6 +83,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 ## FASE 07 — Estoque e fidelização
 
 - [TASK-051 — Cadastro de produtos](tasks/TASK-051.md) — `COMPLETED`.
+- [TASK-052 — Cadastro de fornecedores](tasks/TASK-052.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

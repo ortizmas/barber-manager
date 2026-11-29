@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-052 — Cadastro de fornecedores por empresa, com contatos, CNPJ numérico ou
+  alfanumérico, busca e inativação.
+
 - TASK-051 — Catálogo de produtos por empresa, com SKU único, preço de venda, busca e inativação.
 
 - TASK-050 — Relatórios financeiros por período e unidade. Exibem receitas, despesas, saldo
