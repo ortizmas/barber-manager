@@ -7,12 +7,12 @@ _Última atualização: 2026-11-30_
 **FASE 04 — Cadastros operacionais (em andamento).** Na FASE 03, Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
-configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de clientes (TASK-026) e profissionais (TASK-027) estão concluídos.
+configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de clientes (TASK-026), profissionais (TASK-027) e categorias de serviços (TASK-028) estão concluídos.
 
 ## Tarefa atual
 
-[TASK-027 — Cadastro de profissionais](tasks/TASK-027.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-028 — Cadastro de categorias de serviços.
+[TASK-028 — Cadastro de categorias de serviços](tasks/TASK-028.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-029 — Cadastro de serviços.
 
 ## Tarefas concluídas
 
@@ -76,6 +76,9 @@ Próxima tarefa do roadmap: TASK-028 — Cadastro de categorias de serviços.
 
 - TASK-027 — Cadastro de profissionais com busca, filtro, edição e controle de situação,
   autorizado por `professionals.view` e `professionals.manage` e isolado por empresa.
+
+- TASK-028 — Categorias de serviços no painel da barbearia, com descrição opcional, busca, situação
+  e unicidade de nome no PostgreSQL por empresa. Acesso via `services.view` e `services.manage`.
 
 ## Notas de segurança (FASE 02)
 
@@ -150,6 +153,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test --filter=ServiceCategoryPanelTest` | **6 testes, 60 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **126 testes, 470 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --filter='ProfessionalPanelTest\|CustomerPanelTest'` | **9 testes, 75 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **120 testes, 410 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --filter=CustomerPanelTest` | **4 testes, 32 asserções — PASS** (PostgreSQL) |
