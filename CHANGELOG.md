@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-048 — Percentuais por profissional e geração automática de comissões em atendimentos
+  recebidos, com histórico de configuração e cálculo.
+
 - TASK-047 — Pagamento integral de atendimentos concluídos pela Agenda, com receita única
   vinculada e integração ao caixa para dinheiro.
 

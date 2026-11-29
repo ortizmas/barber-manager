@@ -2,6 +2,7 @@
 
 namespace App\Actions\FinancialEntries;
 
+use App\Actions\Commissions\AccrueAppointmentCommission;
 use App\Enums\FinancialCategoryType;
 use App\Enums\PaymentMethodType;
 use App\Models\Appointment;
@@ -59,7 +60,7 @@ class RecordFinancialEntry
 
             $tenant = app(TenantContext::class)->get();
 
-            return $this->record([
+            $entry = $this->record([
                 'branch_id' => $record->branch_id,
                 'financial_category_id' => $payment['financial_category_id'] ?? null,
                 'type' => FinancialCategoryType::Income,
@@ -68,6 +69,10 @@ class RecordFinancialEntry
                 'payment_method_id' => $payment['payment_method_id'] ?? null,
                 'occurred_on' => CarbonImmutable::now($tenant->timezone)->toDateString(),
             ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'appointment-payment:'.$record->id)->toString(), $record->currency, $record);
+
+            app(AccrueAppointmentCommission::class)->handle($record, $entry);
+
+            return $entry;
         });
     }
 

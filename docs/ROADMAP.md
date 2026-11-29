@@ -66,7 +66,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-045 — Contas a pagar e receber
 - [x] TASK-046 — Abertura e fechamento de caixa
 - [x] TASK-047 — Pagamentos de atendimentos
-- [ ] TASK-048 — Comissões
+- [x] TASK-048 — Comissões
 - [ ] TASK-049 — Pagamento de comissões
 - [ ] TASK-050 — Relatórios financeiros
 
