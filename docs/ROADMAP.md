@@ -62,7 +62,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 
 - [x] TASK-042 — Categorias financeiras
 - [x] TASK-043 — Métodos de pagamento
-- [ ] TASK-044 — Receitas e despesas
+- [x] TASK-044 — Receitas e despesas
 - [ ] TASK-045 — Contas a pagar e receber
 - [ ] TASK-046 — Abertura e fechamento de caixa
 - [ ] TASK-047 — Pagamentos de atendimentos
