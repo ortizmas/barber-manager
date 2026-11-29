@@ -4,10 +4,10 @@ _Última atualização: 2026-11-30_
 
 ## Fase atual
 
-**FASE 03 — Painéis administrativos (em andamento).** Painel Master (TASK-018), Dashboard Master
+**FASE 04 — Cadastros operacionais (em andamento).** Na FASE 03, Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
-configurações da empresa (TASK-025) concluídas.
+configurações da empresa (TASK-025) concluídas. Na FASE 04, o cadastro de clientes (TASK-026) está concluído.
 
 ## Tarefas concluídas
 
@@ -65,6 +65,9 @@ configurações da empresa (TASK-025) concluídas.
 - TASK-025 — Configurações da empresa (`COMPLETED`): perfil da própria empresa no painel da barbearia,
   com edição de identificação, contatos, fuso, moeda e cores via `UpdateTenant`. A policy
   exige `settings.manage` e vínculo ativo. Ver [especificação e validações](tasks/TASK-025.md).
+- TASK-026 — Cadastro de clientes (`COMPLETED`): listagem, busca, cadastro, edição e inativação
+  no painel da barbearia, com escopo de empresa também nas atualizações Livewire.
+  Ver [especificação e validações](tasks/TASK-026.md).
 
 ## Notas de segurança (FASE 02)
 
@@ -139,6 +142,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test --filter=CustomerPanelTest` | **4 testes, 32 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **115 testes, 367 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --filter=CompanySettingsTest` | **4 testes, 21 assertions — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **111 testes, 335 assertions — PASS** (PostgreSQL) |
 | 2026-11-30 | `php artisan test` | **107 testes, 314 assertions — PASS** (FASE 03: TASK-018…TASK-024, PostgreSQL) |

@@ -45,6 +45,10 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 
 - [TASK-025 — Configurações da empresa](tasks/TASK-025.md) — `COMPLETED`.
 
+## FASE 04 — Cadastros operacionais
+
+- [TASK-026 — Cadastro de clientes](tasks/TASK-026.md) — `COMPLETED`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.

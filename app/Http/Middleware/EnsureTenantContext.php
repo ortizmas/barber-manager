@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Resolves and activates the tenant context for the current request.
  *
- * The context is always cleared before resolving and after the response,
- * so a request never inherits a tenant from a previous lifecycle.
+ * Each pipeline resolves its own tenant. Nested pipelines, such as
+ * Livewire persistent middleware, restore the context of the outer pipeline.
  *
  * Guards:
  *  - inactive tenants are blocked;
@@ -26,30 +26,31 @@ class EnsureTenantContext
     public function handle(Request $request, Closure $next): Response
     {
         $context = app(TenantContext::class);
+        $previous = $context->get();
         $context->forget();
 
-        $user = $request->user();
+        try {
+            $user = $request->user();
 
-        if ($user !== null && ! $user->is_active) {
-            abort(403, 'Sua conta está inativa.');
-        }
-
-        $tenant = $this->resolver->resolve($request);
-
-        if ($tenant !== null) {
-            abort_unless($tenant->isActive(), 403, 'Esta empresa está indisponível.');
-
-            if ($user !== null && ! $user->isMaster() && $user->tenant_id !== $tenant->id) {
-                abort(403, 'Você não tem acesso a esta empresa.');
+            if ($user !== null && ! $user->is_active) {
+                abort(403, 'Sua conta está inativa.');
             }
 
-            $context->set($tenant);
-        }
+            $tenant = $this->resolver->resolve($request);
 
-        try {
+            if ($tenant !== null) {
+                abort_unless($tenant->isActive(), 403, 'Esta empresa está indisponível.');
+
+                if ($user !== null && ! $user->isMaster() && $user->tenant_id !== $tenant->id) {
+                    abort(403, 'Você não tem acesso a esta empresa.');
+                }
+
+                $context->set($tenant);
+            }
+
             return $next($request);
         } finally {
-            $context->forget();
+            $context->set($previous);
         }
     }
 }
