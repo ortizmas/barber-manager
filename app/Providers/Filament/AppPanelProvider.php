@@ -11,6 +11,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Enums\Width;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -37,9 +38,13 @@ class AppPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->brandName(config('app.name'))
+            ->font('Instrument Sans')
             ->colors([
                 'primary' => '#c6a15b',
             ])
+            ->viteTheme('resources/css/filament/theme.css')
+            ->maxContentWidth(Width::Full)
+            ->sidebarCollapsibleOnDesktop()
             ->tenant(Tenant::class, 'slug')
             ->pages([
                 Dashboard::class,

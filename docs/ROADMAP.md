@@ -33,7 +33,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-021 — Onboarding de empresas
 - [x] TASK-022 — Cadastro de unidades
 - [x] TASK-023 — Painel da barbearia
-- [ ] TASK-024 — Layout administrativo profissional
+- [x] TASK-024 — Layout administrativo profissional
 - [ ] TASK-025 — Configurações da empresa
 
 ## FASE 04 — Cadastros operacionais

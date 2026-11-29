@@ -1,0 +1,96 @@
+/*
+ * Filament theme — Barber Manager.
+ *
+ * Compartilhado pelos painéis `admin` (Master) e `app` (barbearia), registrado
+ * via `->viteTheme('resources/css/filament/theme.css')`.
+ *
+ * Importa o tema base do Filament 5 e os tokens do design system e, em seguida,
+ * aplica os ajustes de layout do projeto (sidebar escura "ink" com destaques
+ * dourados), conforme docs/UI_DESIGN_SYSTEM.md.
+ */
+@import '../../../vendor/filament/filament/resources/css/theme.css';
+@import '../tokens.css';
+
+@source '../../../app/Filament/**/*';
+@source '../../../resources/views/filament/**/*';
+@source '../../../vendor/filament/**/resources/views/**/*.blade.php';
+
+/* ---------------------------------------------------------------------------
+ | Superfícies
+ --------------------------------------------------------------------------- */
+
+.fi-body {
+    --bm-sidebar-bg: var(--color-ink);
+    --bm-sidebar-fg: #e5e7eb;
+    --bm-sidebar-muted: #9ca3af;
+    --bm-sidebar-hover: rgb(255 255 255 / 0.06);
+    --bm-sidebar-ring: rgb(255 255 255 / 0.08);
+    --bm-sidebar-active-bg: rgb(198 161 91 / 0.16);
+    --bm-sidebar-active-fg: var(--color-brand-400);
+
+    background-color: var(--color-canvas);
+}
+
+/* ---------------------------------------------------------------------------
+ | Sidebar escura
+ --------------------------------------------------------------------------- */
+
+.fi-body .fi-sidebar,
+.fi-body .fi-sidebar-header {
+    background-color: var(--bm-sidebar-bg);
+}
+
+.fi-body .fi-sidebar-header {
+    --tw-ring-color: var(--bm-sidebar-ring);
+}
+
+.fi-body .fi-sidebar .fi-logo {
+    color: #ffffff;
+}
+
+/* Rótulos, ícones e controles */
+.fi-body .fi-sidebar .fi-sidebar-item-label,
+.fi-body .fi-sidebar .fi-sidebar-group-label,
+.fi-body .fi-sidebar .fi-sidebar-database-notifications-btn-label {
+    color: var(--bm-sidebar-fg);
+}
+
+.fi-body .fi-sidebar .fi-icon {
+    color: var(--bm-sidebar-muted);
+}
+
+/* Estados de interação */
+.fi-body .fi-sidebar .fi-sidebar-item-btn:hover,
+.fi-body .fi-sidebar .fi-sidebar-item-btn:focus-visible,
+.fi-body .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:hover,
+.fi-body .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:focus-visible,
+.fi-body .fi-sidebar .fi-sidebar-database-notifications-btn:hover,
+.fi-body .fi-sidebar .fi-sidebar-database-notifications-btn:focus-visible {
+    background-color: var(--bm-sidebar-hover);
+}
+
+/* Marcadores de agrupamento (linhas e pontos) */
+.fi-body .fi-sidebar .fi-sidebar-item-grouped-border-part,
+.fi-body .fi-sidebar .fi-sidebar-item-grouped-border-part-not-first,
+.fi-body .fi-sidebar .fi-sidebar-item-grouped-border-part-not-last {
+    background-color: var(--bm-sidebar-ring);
+}
+
+/* Item ativo */
+.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--bm-sidebar-active-bg);
+}
+
+.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--bm-sidebar-active-fg);
+}
+
+/* Separadores internos da sidebar */
+.fi-body .fi-sidebar .fi-sidebar-footer {
+    border-color: var(--bm-sidebar-ring);
+}
+
+.fi-body .fi-sidebar .fi-sidebar-header-controls::after {
+    border-color: var(--bm-sidebar-ring);
+}

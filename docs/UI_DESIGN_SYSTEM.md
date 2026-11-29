@@ -1,6 +1,7 @@
 # UI DESIGN SYSTEM — Barber Manager
 
-> Status: **tokens definidos (FASE 01)**. Componentes serão construídos ao longo das fases seguintes.
+> Status: **tokens (FASE 01) e tema dos painéis (FASE 03, TASK-024)** implementados.
+> Componentes continuam a evoluir ao longo das fases seguintes.
 
 ## 1. Direção visual
 
@@ -23,15 +24,23 @@ e animações.
 | `warning` | `#D97706` | Alerta |
 | `danger` | `#DC2626` | Erro/perigo |
 
-Escala completa do dourado (`brand-50` … `brand-900`) definida em `resources/css/app.css`.
+Escala completa do dourado (`brand-50` … `brand-900`) definida em
+[resources/css/tokens.css](../resources/css/tokens.css) (fonte única, importada por `app.css` e pelo tema
+dos painéis).
 
 ## 3. Implementação
 
 - Tokens declarados via `@theme` do **Tailwind CSS 4** em
-  [resources/css/app.css](../resources/css/app.css), expostos como utilitários
-  (`bg-brand-500`, `text-muted`, `bg-canvas`, …).
-- Filament: cor `primary` do painel configurada para `#c6a15b` em
-  [AdminPanelProvider](../app/Providers/Filament/AdminPanelProvider.php).
+  [resources/css/tokens.css](../resources/css/tokens.css), expostos como utilitários
+  (`bg-brand-500`, `text-muted`, `bg-canvas`, …). O site público/convites importa esses
+  tokens por [app.css](../resources/css/app.css).
+- Filament: cor `primary` do painel configurada para `#c6a15b` e **tema compartilhado** registrado via
+  `viteTheme` em [AdminPanelProvider](../app/Providers/Filament/AdminPanelProvider.php) e
+  [AppPanelProvider](../app/Providers/Filament/AppPanelProvider.php).
+- Tema dos painéis: [resources/css/filament/theme.css](../resources/css/filament/theme.css) importa o
+  tema base do Filament 5 + os tokens do projeto e aplica o layout profissional — **sidebar lateral
+  esquerda escura** (`ink` `#111827`) com destaques dourados, superfície de conteúdo em `canvas`,
+  largura total e sidebar recolhível no desktop.
 - Fonte: *Instrument Sans* (carregada via `laravel-vite-plugin/fonts`).
 
 ## 4. Acessibilidade e responsividade

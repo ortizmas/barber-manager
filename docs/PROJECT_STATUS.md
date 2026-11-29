@@ -6,8 +6,8 @@ _Última atualização: 2026-11-30_
 
 **FASE 03 — Painéis administrativos (em andamento).** Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
-(TASK-022) e painel da barbearia (TASK-023) concluídos; próximas tarefas: layout administrativo
-profissional e configurações da empresa.
+(TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
+próxima tarefa: configurações da empresa.
 
 ## Tarefas concluídas
 
@@ -56,15 +56,19 @@ profissional e configurações da empresa.
   painel `app` somente para usuários de empresa **ativos**. A tenancy nativa do Filament é usada
   **apenas para rota/URL**; o isolamento de dados continua no projeto (`TenantContext`/`TenantScope`),
   ativado na pilha de tenant do painel pelo `EnsureTenantContext` (também persistente para Livewire).
+- TASK-024 — Layout administrativo profissional: o design system passou a ter **fonte única** em
+  `resources/css/tokens.css` (importado por `app.css` e pelo tema dos painéis). Foi criado o **tema
+  Filament compartilhado** `resources/css/filament/theme.css` — importa o tema base do Filament 5 +
+  os tokens e aplica **sidebar lateral esquerda escura** (`ink` `#111827`) com destaques dourados,
+  superfície de conteúdo em `canvas` — registrado via `viteTheme` nos painéis `admin` (Master) e
+  `app` (barbearia), com fonte *Instrument Sans*, `Width::Full` e sidebar recolhível no desktop.
 
 ## Tarefas em andamento
 
-- FASE 03 (TASK-018…TASK-023 concluídas); próximas: TASK-024 (Layout administrativo profissional) e
-  TASK-025 (Configurações da empresa).
+- FASE 03 (TASK-018…TASK-024 concluídas); próxima: TASK-025 (Configurações da empresa).
 
 ## Próximas tarefas
 
-- TASK-024 — Layout administrativo profissional.
 - TASK-025 — Configurações da empresa.
 
 ## Notas de segurança (FASE 02)
@@ -140,6 +144,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-30 | `php artisan test` | **107 testes, 314 assertions — PASS** (FASE 03: TASK-018…TASK-024, PostgreSQL) |
+| 2026-11-30 | `vendor/bin/pint --test` | **Pint PASS** (107 arquivos) |
+| 2026-11-30 | `npm run build` | Vite 8 build OK — tema dos painéis `theme--83Iuf_z.css` (714 kB / 72,7 kB gzip) |
 | 2026-11-30 | `php artisan test` | **101 testes, 295 assertions — PASS** (FASE 03: TASK-018…TASK-023, PostgreSQL) |
 | 2026-11-30 | `vendor/bin/pint --dirty` | **Pint PASS** (17 arquivos) |
 | 2026-11-29 | `php artisan test` | **73 testes, 227 assertions — PASS** (FASE 03: TASK-018…TASK-021, PostgreSQL) |

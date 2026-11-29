@@ -64,7 +64,13 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
   de empresa ativos; a tenancy nativa do Filament é usada **apenas para rota/URL**, mantendo o
   isolamento de dados na camada própria do projeto (`EnsureTenantContext` na pilha de tenant do
   painel, também persistente para o Livewire).
-- 101 testes automatizados no total.
+- **Layout administrativo profissional (TASK-024):** tokens do design system extraídos para
+  `resources/css/tokens.css` (fonte única, importada por `app.css` e pelo tema dos painéis) e novo
+  tema Filament compartilhado `resources/css/filament/theme.css`, aplicado aos painéis `admin` e
+  `app` via `viteTheme`. O tema traz **sidebar lateral esquerda escura** (`ink` `#111827`) com
+  destaques dourados e superfície de conteúdo em `canvas`, além de fonte *Instrument Sans*, largura
+  total (`Width::Full`) e sidebar recolhível no desktop.
+- 107 testes automatizados no total.
 
 ### Corrigido — FASE 02
 

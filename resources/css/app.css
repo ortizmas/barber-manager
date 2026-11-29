@@ -1,39 +1,6 @@
 @import 'tailwindcss';
+@import './tokens.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
-
-/*
- * Design System — Barber Manager
- * Paleta: preto/grafite, branco/cinza neutro e dourado como destaque.
- * Tokens expostos como utilitários do Tailwind (ex.: bg-brand-500, text-muted).
- */
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-
-    /* Destaque (dourado) */
-    --color-brand-50: #faf6ee;
-    --color-brand-100: #f3e9d4;
-    --color-brand-200: #e7d2a8;
-    --color-brand-300: #d9b878;
-    --color-brand-400: #cfab68;
-    --color-brand-500: #c6a15b;
-    --color-brand-600: #a9863f;
-    --color-brand-700: #8a6c33;
-    --color-brand-800: #6b5429;
-    --color-brand-900: #574424;
-
-    /* Superfícies e texto */
-    --color-ink: #111827;      /* Dark */
-    --color-canvas: #f8fafc;   /* Background */
-    --color-surface: #ffffff;  /* Surface */
-    --color-content: #1f2937;  /* Text */
-    --color-muted: #6b7280;    /* Muted */
-
-    /* Semânticas */
-    --color-success: #16a34a;
-    --color-warning: #d97706;
-    --color-danger: #dc2626;
-}
