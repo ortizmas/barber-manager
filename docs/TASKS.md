@@ -1,0 +1,50 @@
+# TASKS — Barber Manager
+
+Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP.md](ROADMAP.md).
+
+## FASE 01 — Fundação e arquitetura
+
+| ID | Tarefa | Status | Observações |
+|---|---|---|---|
+| TASK-001 | Diagnóstico do ambiente | ✅ Concluída | Ver [INFRASTRUCTURE.md](INFRASTRUCTURE.md) |
+| TASK-002 | Instalação e configuração do Laravel 13 | ✅ Concluída | Laravel 13.44.1; `APP_LOCALE=pt_BR` |
+| TASK-003 | Configuração do banco de dados | ✅ Concluída | PostgreSQL 17 (local: 127.0.0.1:5432) |
+| TASK-004 | Instalação das dependências | ✅ Concluída | Filament 5, Spatie Permission 8; PHPUnit/Pint já inclusos |
+| TASK-005 | Configuração do Filament | ✅ Concluída | Painel `admin` em `/admin` |
+| TASK-006 | Estrutura modular do projeto | ✅ Concluída | Diretórios criados por módulo (sem diretórios vazios) |
+| TASK-007 | Design System | ✅ Concluída | Tokens da paleta em `app.css`; primary do Filament |
+| TASK-008 | Documentação arquitetural | ✅ Concluída | `docs/` + ADRs + `AGENTS.md` |
+
+## FASE 02 — Multi-tenancy e autenticação
+
+| ID | Tarefa | Status | Observações |
+|---|---|---|---|
+| TASK-009 | Modelagem de tenants | ✅ Concluída | `Tenant` (slug, status, timezone, moeda, SoftDeletes) + migration + factory |
+| TASK-010 | Modelagem de unidades (branches) | ✅ Concluída | `Branch` com `BelongsToTenant`, unicidade `(tenant_id, name)` |
+| TASK-011 | TenantContext | ✅ Concluída | Singleton `set/get/id/has/forget/run` |
+| TASK-012 | TenantResolver e middleware | ✅ Concluída | Resolve por rota/usuário; `EnsureTenantContext` (alias `tenant`) |
+| TASK-013 | TenantScope e proteção de dados | ✅ Concluída | Global scope + `1 = 0` sem contexto; falha segura ao criar |
+| TASK-014 | Autenticação | ✅ Concluída | Painel Master `/admin`; `canAccessPanel` restrito a master ativo; login/logout |
+| TASK-015 | Perfis e permissões | ✅ Concluída | 5 perfis e 33 permissões (Spatie); `RolePermissionSeeder` |
+| TASK-016 | Vínculos entre usuários, empresas e unidades | ✅ Concluída | `users.tenant_id` + pivot `branch_user` |
+| TASK-017 | Testes de isolamento multi-tenant | ✅ Concluída | `TenantIsolationTest` (2+ tenants, IDOR, falha segura) |
+
+## FASE 03 — Painéis administrativos
+
+| ID | Tarefa | Status | Observações |
+|---|---|---|---|
+| TASK-018 | Painel Master | ✅ Concluída | Grupo de navegação `Plataforma`: **Empresas** (`TenantResource`), **Usuários da plataforma** (`PlatformUsers`) e **Usuários por empresa** (`TenantUsers`, com vínculo a unidades); policies `TenantPolicy`/`UserPolicy` |
+| TASK-019 | Dashboard Master | ✅ Concluída | `MasterStatsOverview` (empresas, unidades, usuários da plataforma e de empresas) |
+
+## Próximas tarefas desbloqueadas
+
+- TASK-020 — Cadastro de empresas.
+- TASK-021 — Onboarding de empresas.
+
+## Concluídas recentemente
+
+- FASE 03 (parcial): TASK-018, TASK-019.
+- FASE 02 completa: TASK-009 … TASK-017.
+- FASE 01 completa: TASK-001 … TASK-008.
+
+> Atualizar este arquivo e `PROJECT_STATUS.md` ao concluir cada tarefa.

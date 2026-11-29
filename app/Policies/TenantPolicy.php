@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\Permission;
+use App\Models\Tenant;
+use App\Models\User;
+
+/**
+ * Authorization for platform-level management of tenants (companies).
+ *
+ * Only platform administrators (master users, bound to no tenant) hold the
+ * `tenants.manage` permission, so these abilities effectively gate the master
+ * panel. Authorization always runs in the backend — hiding navigation items is
+ * not access control.
+ */
+class TenantPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $this->manage($user);
+    }
+
+    public function view(User $user, Tenant $tenant): bool
+    {
+        return $this->manage($user);
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->manage($user);
+    }
+
+    public function update(User $user, Tenant $tenant): bool
+    {
+        return $this->manage($user);
+    }
+
+    public function delete(User $user, Tenant $tenant): bool
+    {
+        // Deleting a tenant is a soft delete so financial and historical
+        // records are preserved (see AGENTS.md §6).
+        return $this->manage($user);
+    }
+
+    public function deleteAny(User $user): bool
+    {
+        return $this->manage($user);
+    }
+
+    public function restore(User $user, Tenant $tenant): bool
+    {
+        return $this->manage($user);
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $this->manage($user);
+    }
+
+    public function forceDelete(User $user, Tenant $tenant): bool
+    {
+        return $this->manage($user);
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $this->manage($user);
+    }
+
+    private function manage(User $user): bool
+    {
+        return $user->isMaster() && $user->can(Permission::TenantsManage->value);
+    }
+}

@@ -1,0 +1,119 @@
+# ROADMAP — Barber Manager
+
+Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pendente.
+
+## FASE 01 — Fundação e arquitetura
+
+- [x] TASK-001 — Diagnóstico do ambiente
+- [x] TASK-002 — Instalação e configuração do Laravel 13
+- [x] TASK-003 — Configuração do banco de dados (PostgreSQL)
+- [x] TASK-004 — Instalação das dependências (Filament, Spatie Permission; PHPUnit/Pint já inclusos)
+- [x] TASK-005 — Configuração do Filament (painel `admin`)
+- [x] TASK-006 — Estrutura modular do projeto (definida; diretórios criados por módulo)
+- [x] TASK-007 — Design System (tokens e paleta; componentes evoluem por fase)
+- [x] TASK-008 — Documentação arquitetural inicial
+
+## FASE 02 — Multi-tenancy e autenticação
+
+- [x] TASK-009 — Modelagem de tenants
+- [x] TASK-010 — Modelagem de unidades (branches)
+- [x] TASK-011 — TenantContext
+- [x] TASK-012 — TenantResolver e middleware
+- [x] TASK-013 — TenantScope e proteção de dados
+- [x] TASK-014 — Autenticação
+- [x] TASK-015 — Perfis e permissões
+- [x] TASK-016 — Vínculos entre usuários, empresas e unidades
+- [x] TASK-017 — Testes de isolamento multi-tenant
+
+## FASE 03 — Painéis administrativos
+
+- [x] TASK-018 — Painel Master (gestão de empresas, usuários da plataforma e usuários por empresa)
+- [x] TASK-019 — Dashboard Master
+- [ ] TASK-020 — Cadastro de empresas
+- [ ] TASK-021 — Onboarding de empresas
+- [ ] TASK-022 — Cadastro de unidades
+- [ ] TASK-023 — Painel da barbearia
+- [ ] TASK-024 — Layout administrativo profissional
+- [ ] TASK-025 — Configurações da empresa
+
+## FASE 04 — Cadastros operacionais
+
+- [ ] TASK-026 — Cadastro de clientes
+- [ ] TASK-027 — Cadastro de profissionais
+- [ ] TASK-028 — Cadastro de categorias de serviços
+- [ ] TASK-029 — Cadastro de serviços
+- [ ] TASK-030 — Relacionamento entre profissionais e serviços
+- [ ] TASK-031 — Horários de trabalho
+- [ ] TASK-032 — Bloqueios e indisponibilidades
+
+## FASE 05 — Agenda
+
+- [ ] TASK-033 — Motor de disponibilidade
+- [ ] TASK-034 — Modelagem de agendamentos
+- [ ] TASK-035 — Prevenção de conflitos
+- [ ] TASK-036 — Calendário administrativo
+- [ ] TASK-037 — Fluxo de atendimento
+- [ ] TASK-038 — Cancelamento e reagendamento
+- [ ] TASK-039 — Portal público
+- [ ] TASK-040 — Confirmação de agendamentos
+- [ ] TASK-041 — Testes de concorrência
+
+## FASE 06 — Financeiro
+
+- [ ] TASK-042 — Categorias financeiras
+- [ ] TASK-043 — Métodos de pagamento
+- [ ] TASK-044 — Receitas e despesas
+- [ ] TASK-045 — Contas a pagar e receber
+- [ ] TASK-046 — Abertura e fechamento de caixa
+- [ ] TASK-047 — Pagamentos de atendimentos
+- [ ] TASK-048 — Comissões
+- [ ] TASK-049 — Pagamento de comissões
+- [ ] TASK-050 — Relatórios financeiros
+
+## FASE 07 — Estoque e fidelização
+
+- [ ] TASK-051 — Cadastro de produtos
+- [ ] TASK-052 — Cadastro de fornecedores
+- [ ] TASK-053 — Movimentações de estoque
+- [ ] TASK-054 — Controle de saldo
+- [ ] TASK-055 — Compras e vendas
+- [ ] TASK-056 — Programa de fidelidade
+- [ ] TASK-057 — Cupons
+- [ ] TASK-058 — Clube de assinatura da barbearia
+
+## FASE 08 — Comercialização SaaS
+
+- [ ] TASK-059 — Cadastro de planos
+- [ ] TASK-060 — Cadastro de assinaturas
+- [ ] TASK-061 — Controle de funcionalidades e limites
+- [ ] TASK-062 — Período de teste
+- [ ] TASK-063 — Upgrade e downgrade
+- [ ] TASK-064 — Integração com gateway de pagamento
+- [ ] TASK-065 — Webhooks
+- [ ] TASK-066 — Controle de inadimplência
+
+## FASE 09 — Integrações e indicadores
+
+- [ ] TASK-067 — Notificações internas
+- [ ] TASK-068 — Notificações por e-mail
+- [ ] TASK-069 — Integração com WhatsApp
+- [ ] TASK-070 — Lembretes automáticos
+- [ ] TASK-071 — Dashboard operacional
+- [ ] TASK-072 — Relatórios gerenciais
+- [ ] TASK-073 — Exportações
+
+## FASE 10 — Produção
+
+- [ ] TASK-074 — Auditoria de segurança
+- [ ] TASK-075 — Revisão de LGPD
+- [ ] TASK-076 — Otimização de consultas
+- [ ] TASK-077 — Testes completos
+- [ ] TASK-078 — Revisão de responsividade
+- [ ] TASK-079 — Backup e restauração
+- [ ] TASK-080 — Configuração da Hostinger
+- [ ] TASK-081 — Deploy
+- [ ] TASK-082 — Smoke tests em produção
+- [ ] TASK-083 — Revisão final e documentação
+
+> As tarefas podem ser reorganizadas conforme dependências técnicas, com registro neste arquivo e em
+> `PROJECT_STATUS.md`.

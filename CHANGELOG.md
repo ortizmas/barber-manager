@@ -1,0 +1,59 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto são registradas neste arquivo.
+
+O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
+
+## [Não lançado]
+
+### Adicionado — FASE 01 (Fundação e arquitetura)
+
+- Instalação do Laravel Framework **13.44.1** (esqueleto `laravel/laravel` 13).
+- Dependências: `filament/filament ^5.0`, `spatie/laravel-permission ^8.0`.
+- Painel Filament `admin` (`/admin`) instalado.
+- Configuração de banco **PostgreSQL 17** (`127.0.0.1:5432`; banco `barber_manager`, testes em
+  `barber_manager_test`). Ver [ADR-005](./docs/decisions/ADR-005-postgresql.md).
+- Ambiente de frontend: Vite 8 + Tailwind CSS 4 compilando com Node 22 (`.nvmrc`).
+- Documentação inicial: `AGENTS.md`, `README.md`, `docs/` e ADRs.
+- Design System: tokens da paleta (dourado/grafite) via Tailwind 4; cor primária do Filament.
+- Localização pt-BR (`APP_LOCALE=pt_BR`) e nome `Barber Manager`.
+
+### Adicionado — FASE 02 (Multi-tenancy e autenticação)
+
+- Modelos `Tenant` e `Branch` com migrations e factories; unicidade de nome por tenant.
+- Camada de tenancy: `TenantContext` (singleton), `TenantResolver`, `TenantScope` (global scope com
+  falha segura `1 = 0`), trait `BelongsToTenant` e middleware `EnsureTenantContext` (alias `tenant`).
+- Vínculos usuário ↔ empresa (`users.tenant_id`) e usuário ↔ unidade (pivot `branch_user`).
+- Perfis e permissões (Spatie): enum `Role` (Master, Owner, Manager, Receptionist, Barber) e enum
+  `Permission` (33 permissões), com `RolePermissionSeeder`.
+- Autenticação do painel Master (`/admin`): login/logout via Filament e `User::canAccessPanel`
+  restringindo o acesso a usuários master e ativos.
+- Redefinição de senha habilitada no painel Master (`passwordReset`), com SMTP configurável.
+- Comando `barber:master` para criar/atualizar o usuário Master da plataforma.
+- 40 testes automatizados (isolamento multi-tenant com 2+ tenants, IDOR, autenticação e permissões).
+
+### Adicionado — FASE 03 (Painéis administrativos)
+
+- Painel Master (`/admin`) com o grupo de navegação **Plataforma**:
+  - **Empresas** — CRUD de tenants (`TenantResource`), com contadores de unidades e usuários e
+    suporte a soft delete/restauração.
+  - **Usuários da plataforma** — somente usuários sem vínculo de empresa (`tenant_id` nulo).
+  - **Usuários por empresa** — usuários com `tenant_id` definido e vínculo às unidades da empresa
+    (pivot `branch_user`), com opções de unidades limitadas à empresa selecionada.
+- Autorização no backend por policies: `TenantPolicy` (plataforma) e `UserPolicy` (plataforma e
+  tenant, restrita ao próprio tenant quando aplicável).
+- Dashboard Master com o widget `MasterStatsOverview` (empresas ativas, unidades, usuários da
+  plataforma e usuários de empresas).
+- Teste de regressão `MasterPanelSmokeTest` (renderização das páginas do painel e escopo por tenant).
+- 42 testes automatizados no total.
+
+### Corrigido — FASE 02
+
+- Seeder de perfis/permissões (`RolePermissionSeeder`) falhava em banco vazio por cache obsoleto do
+  Spatie (suprimido por `WithoutModelEvents`); corrigido com `forgetCachedPermissions()` explícito e
+  coberto por teste de regressão (`DatabaseSeederTest`).
+
+### Pendente de infraestrutura
+
+- Definir provedor de produção compatível com **PostgreSQL** (a Hostinger Premium não oferece
+  PostgreSQL). Ver detalhes em [docs/PROJECT_STATUS.md](./docs/PROJECT_STATUS.md).

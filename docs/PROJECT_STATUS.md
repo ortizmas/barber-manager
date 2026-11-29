@@ -1,0 +1,105 @@
+# PROJECT STATUS — Barber Manager
+
+_Última atualização: 2026-11-29_
+
+## Fase atual
+
+**FASE 03 — Painéis administrativos (em andamento).** Painel Master (TASK-018) e Dashboard Master
+(TASK-019) concluídos; próximas tarefas: cadastro/onboarding de empresas.
+
+## Tarefas concluídas
+
+- TASK-001 — Diagnóstico do ambiente.
+- TASK-002 — Laravel 13.44.1 instalado e configurado.
+- TASK-003 — Banco PostgreSQL 17 configurado; migrations base executadas.
+- TASK-004 — Filament 5 e Spatie Laravel Permission 8 instalados (PHPUnit 12 e Pint já inclusos no esqueleto).
+- TASK-005 — Painel Filament `admin` (`/admin`) configurado.
+- TASK-006 — Estrutura modular definida (diretórios criados por módulo, sem diretórios vazios).
+- TASK-007 — Design System: tokens da paleta (Tailwind 4) + cor primária do Filament.
+- TASK-008 — Documentação inicial (`AGENTS.md`, `README.md`, `CHANGELOG.md`, `docs/`, ADRs).
+- TASK-009 — Modelagem de tenants (`Tenant`, migration, factory, estado de trial).
+- TASK-010 — Modelagem de unidades (`Branch`, `BelongsToTenant`, unicidade por tenant).
+- TASK-011 — `TenantContext` (singleton com `set/get/id/has/forget/run`).
+- TASK-012 — `TenantResolver` e middleware `EnsureTenantContext` (alias `tenant`).
+- TASK-013 — `TenantScope` (global scope) e falha segura sem contexto de tenant.
+- TASK-014 — Autenticação: login/logout do painel Master; acesso restrito a usuário master ativo.
+- TASK-015 — Perfis e permissões: 5 perfis e 33 permissões (Spatie); `RolePermissionSeeder`.
+- TASK-016 — Vínculos usuário ↔ empresa (`users.tenant_id`) e usuário ↔ unidade (pivot `branch_user`).
+- TASK-017 — Testes de isolamento multi-tenant (2+ tenants, IDOR cross-tenant, falha segura).
+- TASK-018 — Painel Master: grupo de navegação **Plataforma** com **Empresas** (`TenantResource`),
+  **Usuários da plataforma** (`tenant_id` nulo) e **Usuários por empresa** (`tenant_id` definido, com
+  vínculo a unidades via pivot `branch_user`); policies `TenantPolicy` e `UserPolicy`.
+- TASK-019 — Dashboard Master: widget `MasterStatsOverview` com métricas da plataforma
+  (empresas, unidades, usuários da plataforma e usuários de empresas).
+
+## Tarefas em andamento
+
+- FASE 03 (TASK-018/019 concluídas); próximas: TASK-020 (Cadastro de empresas) e TASK-021 (Onboarding).
+
+## Próximas tarefas
+
+- TASK-020 — Cadastro de empresas.
+- TASK-021 — Onboarding de empresas.
+
+## Notas de segurança (FASE 02)
+
+- O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
+  (`User::canAccessPanel`); usuários de empresa recebem **403** no painel Master.
+- Usuário inativo é bloqueado tanto no painel (403) quanto no middleware de tenant.
+- Sem contexto de tenant válido, consultas a modelos com `BelongsToTenant` **não retornam linhas**
+  (`1 = 0`) e a criação falha (`TenantNotResolvedException`).
+- Middleware `EnsureTenantContext` impede IDOR cross-tenant (usuário de empresa só acessa o próprio tenant).
+- **Redefinição de senha** habilitada no painel Master (`passwordReset`); o envio exige SMTP
+  configurado no ambiente (Mailgun em desenvolvimento).
+- Usuário Master criado via `php artisan barber:master {email}` (`tenant_id` nulo + role `master`).
+
+## Notas de segurança (FASE 03)
+
+- Os recursos do painel Master são autorizados no **backend** por policies: `TenantPolicy` (exige
+  `isMaster()` + permissão `tenants.manage`) e `UserPolicy` (master, ou usuário de empresa com
+  `users.manage`, sempre restrito ao próprio tenant). Ocultar a navegação não é controle de acesso.
+- Usuários **não** são excluídos: são desativados (`is_active`), preservando a auditoria — por isso
+  `UserPolicy` não concede `delete`.
+- No painel Master não há contexto de tenant; contagens sobre modelos com `BelongsToTenant`
+  (unidades) usam `withoutGlobalScope(TenantScope::class)` para não colapsarem em `1 = 0`.
+- As opções de unidades no formulário de **Usuários por empresa** são limitadas à empresa
+  selecionada (vínculo validado no backend, não no frontend).
+
+## Problemas conhecidos
+
+- Nenhum defeito conhecido no escopo implementado até o momento.
+
+## Decisões técnicas
+
+- ADR-001 — Arquitetura: monólito modular multi-tenant.
+- ADR-002 — Multi-tenancy por `tenant_id` (single database), sem Stancl Tenancy.
+- ADR-003 — Banco MySQL 8 (substituída por ADR-005).
+- ADR-004 — Deploy em hospedagem compartilhada (em revisão: provedor precisa suportar PostgreSQL).
+- ADR-005 — Banco PostgreSQL 17 (dev e produção); testes críticos em PostgreSQL (não apenas SQLite).
+- Framework de testes: **PHPUnit 12** (já incluso no esqueleto; sem custo/dependência extra).
+
+## Dependências
+
+- PHP 8.3+ (ambiente: 8.5) · Composer 2 · Node 22 (`.nvmrc`) · PostgreSQL 17.
+- Pacotes principais: `laravel/framework ^13.17`, `filament/filament ^5.0`, `spatie/laravel-permission ^8.0`.
+
+## Pendências de infraestrutura
+
+1. Definir o **provedor de produção** compatível com **PostgreSQL** — a Hostinger Premium
+   (hospedagem compartilhada) **não oferece PostgreSQL**. Ver [ADR-005](decisions/ADR-005-postgresql.md).
+2. Confirmar no provedor escolhido: versão do PHP e extensões (`pdo_pgsql`), versão do PostgreSQL,
+   disponibilidade de SSH, frequência de Cron Jobs, configuração de document root e permissões.
+3. Definir e-mail (SMTP) e credenciais de integrações (WhatsApp, gateway) quando aplicável.
+
+Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
+
+## Resultados de testes
+
+| Data | Comando | Resultado |
+|---|---|---|
+| 2026-11-29 | `php artisan test` | **42 testes, 134 assertions — PASS** (FASE 03, PostgreSQL) |
+| 2026-11-29 | `vendor/bin/pint` | **Pint PASS** (61 arquivos) |
+| 2026-11-29 | `php artisan test` | **40 testes, 125 assertions — PASS** (FASE 02, PostgreSQL) |
+| 2026-11-29 | `vendor/bin/pint --test` | **Pint PASS** (37 arquivos) |
+| 2026-11-29 | `npm run build` | Vite 8 build OK (assets gerados) |
+| 2026-11-29 | `php artisan migrate` | Migrations base OK em PostgreSQL 17 |
