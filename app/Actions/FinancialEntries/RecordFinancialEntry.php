@@ -8,6 +8,7 @@ use App\Enums\PaymentMethodType;
 use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\CashSession;
+use App\Models\Commission;
 use App\Models\FinancialCategory;
 use App\Models\FinancialEntry;
 use App\Models\FinancialObligation;
@@ -76,8 +77,39 @@ class RecordFinancialEntry
         });
     }
 
-    private function record(array $data, string $requestId, ?string $currency = null, ?Appointment $appointment = null): FinancialEntry
+    public function forCommission(Commission $commission, array $payment): FinancialEntry
     {
+        Gate::authorize('pay', $commission);
+
+        return DB::transaction(function () use ($commission, $payment): FinancialEntry {
+            $record = Commission::query()->lockForUpdate()->findOrFail($commission->id);
+
+            if ($record->payment()->exists()) {
+                throw ValidationException::withMessages(['data.payment_method_id' => 'Esta comissão já foi paga.']);
+            }
+
+            $tenant = app(TenantContext::class)->get();
+            $source = $record->financialEntry()->firstOrFail();
+
+            return $this->record([
+                'branch_id' => $source->branch_id,
+                'financial_category_id' => $payment['financial_category_id'] ?? null,
+                'type' => FinancialCategoryType::Expense,
+                'description' => 'Pagamento da comissão #'.$record->id,
+                'amount' => $record->amount,
+                'payment_method_id' => $payment['payment_method_id'] ?? null,
+                'occurred_on' => CarbonImmutable::now($tenant->timezone)->toDateString(),
+            ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'commission-payment:'.$record->id)->toString(), $record->currency, commission: $record);
+        });
+    }
+
+    private function record(
+        array $data,
+        string $requestId,
+        ?string $currency = null,
+        ?Appointment $appointment = null,
+        ?Commission $commission = null,
+    ): FinancialEntry {
         if ($appointment === null) {
             Gate::authorize('create', FinancialEntry::class);
         }
@@ -122,23 +154,27 @@ class RecordFinancialEntry
             'occurred_on' => $validated['occurred_on'],
             'created_by' => Auth::id(),
             'appointment_id' => $appointment?->id,
+            'commission_id' => $commission?->id,
         ];
 
-        return DB::transaction(function () use ($requestId, $attributes, $tenant, $currency, $today, $appointment): FinancialEntry {
+        $requiresCashSession = $appointment !== null || $commission !== null;
+        $historicalCategory = $currency !== null && ! $requiresCashSession;
+
+        return DB::transaction(function () use ($requestId, $attributes, $tenant, $currency, $today, $requiresCashSession, $historicalCategory): FinancialEntry {
             $key = ['request_id' => strtolower($requestId)];
             $entry = FinancialEntry::query()->where($key)->first();
 
             if ($entry === null) {
-                $method = $this->validateReferences($attributes, $currency !== null, $currency !== null && $appointment === null);
+                $method = $this->validateReferences($attributes, $currency !== null, $historicalCategory);
                 $entryCurrency = $currency ?? $tenant->currency;
                 $sessionId = $method->type === PaymentMethodType::Cash && $attributes['occurred_on'] === $today
                     ? CashSession::query()->where('branch_id', $attributes['branch_id'])->where('currency', $entryCurrency)
                         ->whereNull('closed_at')->value('id')
                     : null;
 
-                if ($appointment !== null && $method->type === PaymentMethodType::Cash && $sessionId === null) {
+                if ($requiresCashSession && $method->type === PaymentMethodType::Cash && $sessionId === null) {
                     throw ValidationException::withMessages([
-                        'data.payment_method_id' => 'Abra um caixa na unidade e na moeda do atendimento para receber em dinheiro.',
+                        'data.payment_method_id' => 'Abra um caixa na unidade e na moeda da movimentação para usar dinheiro.',
                     ]);
                 }
 

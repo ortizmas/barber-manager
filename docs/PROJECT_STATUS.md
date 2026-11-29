@@ -11,8 +11,8 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-048 — Comissões](tasks/TASK-048.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-049 — Pagamento de comissões.
+[TASK-049 — Pagamento de comissões](tasks/TASK-049.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-050 — Relatórios financeiros.
 
 ## Tarefas concluídas
 
@@ -140,6 +140,9 @@ Próxima tarefa do roadmap: TASK-049 — Pagamento de comissões.
 - TASK-048 — Comissões por profissional, geradas na transação de recebimento, com percentual
   histórico, arredondamento decimal e acesso restrito ao extrato financeiro.
 
+- TASK-049 — Pagamento de comissões com despesa única vinculada, valor e moeda preservados
+  e integração ao caixa para dinheiro.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -213,6 +216,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de pagamento de comissões e regressões financeiras | **18 testes, 113 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **249 testes, 1426 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de comissões, pagamentos e concorrência | **15 testes, 82 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **245 testes, 1398 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de pagamentos, agenda, caixa e financeiro | **32 testes, 256 asserções — PASS** (PostgreSQL) |

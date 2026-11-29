@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-049 — Quitação individual de comissões pelo painel, com despesa única, histórico
+  e integração ao caixa em pagamentos em dinheiro.
+
 - TASK-048 — Percentuais por profissional e geração automática de comissões em atendimentos
   recebidos, com histórico de configuração e cálculo.
 
