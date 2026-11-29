@@ -34,6 +34,10 @@ class VoidFinancialEntry
                 throw ValidationException::withMessages(['reason' => 'Este lançamento pertence a um caixa fechado.']);
             }
 
+            if ($record->appointment_id !== null) {
+                throw ValidationException::withMessages(['reason' => 'Este lançamento está vinculado a um pagamento de atendimento.']);
+            }
+
             if ($record->obligation()->exists()) {
                 throw ValidationException::withMessages(['reason' => 'Este lançamento está vinculado à baixa de uma conta.']);
             }

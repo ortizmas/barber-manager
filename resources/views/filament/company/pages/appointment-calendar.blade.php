@@ -97,6 +97,22 @@
                                     {{ $appointment->status->getLabel() }}
                                 </x-filament::badge>
 
+                                @if ($appointment->payment_exists)
+                                    <x-filament::badge color="success" size="sm">Pago</x-filament::badge>
+                                @elseif ($appointment->status === \App\Enums\AppointmentStatus::Completed && $appointment->price === '0.00')
+                                    <x-filament::badge color="gray" size="sm">Sem cobrança</x-filament::badge>
+                                @elseif ($appointment->canReceivePayment())
+                                    @can('pay', $appointment)
+                                        <x-filament::button
+                                            size="xs"
+                                            class="mt-1 w-full whitespace-normal"
+                                            wire:click="mountAction('recordPayment', { appointment: {{ $appointment->id }} })"
+                                        >
+                                            Registrar pagamento
+                                        </x-filament::button>
+                                    @endcan
+                                @endif
+
                                 @can('update', $appointment)
                                     @if ($appointment->canConfirm($now))
                                         <x-filament::button

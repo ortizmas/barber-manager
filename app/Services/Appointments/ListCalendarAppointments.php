@@ -26,6 +26,7 @@ class ListCalendarAppointments
             ->when($branchId !== null, fn (Builder $query) => $query->where('branch_id', $branchId))
             ->when($professionalId !== null, fn (Builder $query) => $query->where('professional_id', $professionalId))
             ->when($status !== null, fn (Builder $query) => $query->where('status', $status->value))
+            ->withExists('payment')
             ->with(['branch:id,name', 'customer:id,name', 'professional:id,name', 'service:id,name'])
             ->orderBy('starts_at')
             ->orderBy('id')

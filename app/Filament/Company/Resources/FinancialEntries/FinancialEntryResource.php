@@ -94,7 +94,7 @@ class FinancialEntryResource extends Resource
             ->recordActions([
                 Action::make('void')->label('Cancelar')->color('danger')->icon(Heroicon::OutlinedXCircle)
                     ->authorize(fn (?FinancialEntry $record) => $record !== null && Gate::allows('void', $record))
-                    ->visible(fn (?FinancialEntry $record) => $record !== null && $record->voided_at === null && ! $record->obligation_exists)
+                    ->visible(fn (?FinancialEntry $record) => $record !== null && $record->voided_at === null && ! $record->obligation_exists && $record->appointment_id === null)
                     ->modalHeading('Cancelar lançamento')
                     ->modalSubmitActionLabel('Confirmar cancelamento')
                     ->schema([Textarea::make('reason')->label('Motivo do cancelamento')->required()->maxLength(255)])

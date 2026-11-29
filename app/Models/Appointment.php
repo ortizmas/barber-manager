@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['branch_id', 'customer_id', 'professional_id', 'service_id', 'starts_at', 'ends_at', 'status', 'price', 'currency'])]
 #[Hidden(['confirmation_token_hash', 'confirmation_expires_at'])]
@@ -44,6 +45,16 @@ class Appointment extends Model
     {
         return in_array($target, $this->status->attendanceTransitions(), true)
             && ($target !== AppointmentStatus::NoShow || $at >= $this->starts_at);
+    }
+
+    public function payment(): HasOne
+    {
+        return $this->hasOne(FinancialEntry::class);
+    }
+
+    public function canReceivePayment(): bool
+    {
+        return $this->status === AppointmentStatus::Completed && $this->price !== '0.00';
     }
 
     public function canConfirm(CarbonImmutable $at): bool

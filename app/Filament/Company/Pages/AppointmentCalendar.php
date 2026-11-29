@@ -6,10 +6,14 @@ use App\Actions\Appointments\BookAppointment;
 use App\Actions\Appointments\ChangeAppointmentStatus;
 use App\Actions\Appointments\IssueAppointmentConfirmation;
 use App\Actions\Appointments\RescheduleAppointment;
+use App\Actions\FinancialEntries\RecordFinancialEntry;
 use App\Enums\AppointmentStatus;
+use App\Enums\FinancialCategoryType;
 use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\Customer;
+use App\Models\FinancialCategory;
+use App\Models\PaymentMethod;
 use App\Models\Professional;
 use App\Models\Service;
 use App\Models\WorkSchedule;
@@ -33,6 +37,7 @@ use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -283,6 +288,36 @@ class AppointmentCalendar extends Page
                 }
 
                 $this->setDate($appointment->starts_at->setTimezone($this->timezone)->toDateString());
+            });
+    }
+
+    public function recordPaymentAction(): Action
+    {
+        return Action::make('recordPayment')
+            ->record(fn (array $arguments): ?Appointment => $this->appointmentFromArguments($arguments))
+            ->authorize(fn (?Appointment $record) => $record !== null && Gate::allows('pay', $record))
+            ->modalHeading('Registrar pagamento')
+            ->modalDescription(fn (Appointment $record): string => 'Valor do atendimento: '.Number::currency($record->price, in: $record->currency, locale: 'pt_BR'))
+            ->modalSubmitActionLabel('Confirmar recebimento')
+            ->schema([
+                $this->recordSelect('financial_category_id', 'Categoria de receita', fn () => FinancialCategory::query()
+                    ->where('is_active', true)->where('type', FinancialCategoryType::Income->value))->required(),
+                $this->recordSelect('payment_method_id', 'Método de pagamento', fn () => PaymentMethod::query()
+                    ->where('is_active', true))->required(),
+            ])
+            ->successNotificationTitle('Pagamento registrado')
+            ->action(function (Appointment $record, array $data): void {
+                try {
+                    app(RecordFinancialEntry::class)->forAppointment($record, $data);
+                } catch (ValidationException $exception) {
+                    $path = $this->getMountedActionSchema()->getStatePath();
+                    $errors = collect($exception->errors())
+                        ->mapWithKeys(fn (array $messages, string $field) => [$path.'.'.str_replace('data.', '', $field) => $messages]);
+
+                    throw ValidationException::withMessages($errors->all());
+                }
+
+                $this->refreshPeriod();
             });
     }
 

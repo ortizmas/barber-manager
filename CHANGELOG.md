@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-047 — Pagamento integral de atendimentos concluídos pela Agenda, com receita única
+  vinculada e integração ao caixa para dinheiro.
+
 - TASK-046 — Abertura e fechamento de caixa por unidade, com saldo esperado, valor contado
   e diferença registrados no histórico.
 

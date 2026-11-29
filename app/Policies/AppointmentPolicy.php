@@ -29,6 +29,11 @@ class AppointmentPolicy
         return $appointment->tenant_id === $user->tenant_id && $this->create($user);
     }
 
+    public function pay(User $user, Appointment $appointment): bool
+    {
+        return $this->view($user, $appointment) && $user->can(Permission::CashierManage->value);
+    }
+
     private function allows(User $user, Permission $permission): bool
     {
         $tenant = app(TenantContext::class)->get();

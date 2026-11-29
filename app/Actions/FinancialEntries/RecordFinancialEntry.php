@@ -4,6 +4,7 @@ namespace App\Actions\FinancialEntries;
 
 use App\Enums\FinancialCategoryType;
 use App\Enums\PaymentMethodType;
+use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\CashSession;
 use App\Models\FinancialCategory;
@@ -43,9 +44,38 @@ class RecordFinancialEntry
         ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'financial-obligation:'.$obligation->request_id)->toString(), $obligation->currency);
     }
 
-    private function record(array $data, string $requestId, ?string $currency = null): FinancialEntry
+    public function forAppointment(Appointment $appointment, array $payment): FinancialEntry
     {
-        Gate::authorize('create', FinancialEntry::class);
+        Gate::authorize('pay', $appointment);
+
+        return DB::transaction(function () use ($appointment, $payment): FinancialEntry {
+            $record = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+
+            if (! $record->canReceivePayment() || $record->payment()->exists()) {
+                throw ValidationException::withMessages([
+                    'data.payment_method_id' => 'Somente atendimentos concluídos, com valor positivo e ainda não pagos podem receber pagamento.',
+                ]);
+            }
+
+            $tenant = app(TenantContext::class)->get();
+
+            return $this->record([
+                'branch_id' => $record->branch_id,
+                'financial_category_id' => $payment['financial_category_id'] ?? null,
+                'type' => FinancialCategoryType::Income,
+                'description' => 'Pagamento do atendimento #'.$record->id,
+                'amount' => $record->price,
+                'payment_method_id' => $payment['payment_method_id'] ?? null,
+                'occurred_on' => CarbonImmutable::now($tenant->timezone)->toDateString(),
+            ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'appointment-payment:'.$record->id)->toString(), $record->currency, $record);
+        });
+    }
+
+    private function record(array $data, string $requestId, ?string $currency = null, ?Appointment $appointment = null): FinancialEntry
+    {
+        if ($appointment === null) {
+            Gate::authorize('create', FinancialEntry::class);
+        }
         $tenant = app(TenantContext::class)->get();
         $today = CarbonImmutable::now($tenant->timezone)->toDateString();
 
@@ -86,19 +116,26 @@ class RecordFinancialEntry
             'amount' => FinancialAmount::decimal($validated['amount']),
             'occurred_on' => $validated['occurred_on'],
             'created_by' => Auth::id(),
+            'appointment_id' => $appointment?->id,
         ];
 
-        return DB::transaction(function () use ($requestId, $attributes, $tenant, $currency, $today): FinancialEntry {
+        return DB::transaction(function () use ($requestId, $attributes, $tenant, $currency, $today, $appointment): FinancialEntry {
             $key = ['request_id' => strtolower($requestId)];
             $entry = FinancialEntry::query()->where($key)->first();
 
             if ($entry === null) {
-                $method = $this->validateReferences($attributes, $currency !== null);
+                $method = $this->validateReferences($attributes, $currency !== null, $currency !== null && $appointment === null);
                 $entryCurrency = $currency ?? $tenant->currency;
                 $sessionId = $method->type === PaymentMethodType::Cash && $attributes['occurred_on'] === $today
                     ? CashSession::query()->where('branch_id', $attributes['branch_id'])->where('currency', $entryCurrency)
                         ->whereNull('closed_at')->value('id')
                     : null;
+
+                if ($appointment !== null && $method->type === PaymentMethodType::Cash && $sessionId === null) {
+                    throw ValidationException::withMessages([
+                        'data.payment_method_id' => 'Abra um caixa na unidade e na moeda do atendimento para receber em dinheiro.',
+                    ]);
+                }
 
                 $entry = FinancialEntry::query()->createOrFirst($key, $attributes + [
                     'currency' => $entryCurrency, 'cash_session_id' => $sessionId,
@@ -115,13 +152,13 @@ class RecordFinancialEntry
         });
     }
 
-    private function validateReferences(array $attributes, bool $forObligation): PaymentMethod
+    private function validateReferences(array $attributes, bool $historicalBranch, bool $historicalCategory): PaymentMethod
     {
         $references = [
-            'branch_id' => $forObligation ? Branch::withTrashed() : Branch::query()->where('is_active', true),
+            'branch_id' => $historicalBranch ? Branch::withTrashed() : Branch::query()->where('is_active', true),
         ];
 
-        if (! $forObligation) {
+        if (! $historicalCategory) {
             $references['financial_category_id'] = FinancialCategory::query()
                 ->where('type', $attributes['type']->value)->where('is_active', true);
         }
