@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-041 — Testes de concorrência da agenda com processos PHP e conexões independentes
+  ao PostgreSQL, incluindo reservas, reagendamentos, cancelamentos e confirmações.
+
 - TASK-040 — Confirmação de reservas pela agenda ou por link individual com prazo limitado,
   registro no histórico e invalidação após reagendamento.
 

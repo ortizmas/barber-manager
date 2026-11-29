@@ -56,7 +56,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-038 — Cancelamento e reagendamento
 - [x] TASK-039 — Portal público
 - [x] TASK-040 — Confirmação de agendamentos
-- [ ] TASK-041 — Testes de concorrência
+- [x] TASK-041 — Testes de concorrência
 
 ## FASE 06 — Financeiro
 
