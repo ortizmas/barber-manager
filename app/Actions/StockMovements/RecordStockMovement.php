@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Supplier;
+use App\Services\Inventory\StockBalance;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -63,13 +64,22 @@ class RecordStockMovement
             'reason' => $validated['reason'],
         ];
 
-        return DB::transaction(function () use ($requestId, $attributes): StockMovement {
+        return DB::transaction(function () use ($requestId, $attributes, $tenant): StockMovement {
             $key = ['request_id' => strtolower($requestId)];
             $movement = StockMovement::query()->where($key)->first();
 
             if ($movement === null) {
-                $this->validateReferences($attributes);
-                $movement = StockMovement::query()->createOrFirst($key, $attributes);
+                // Check the ledger after acquiring the lock so competing writes see committed quantities.
+                DB::selectOne('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [
+                    "stock-movement:{$tenant->id}:{$attributes['branch_id']}:{$attributes['product_id']}",
+                ]);
+                $movement = StockMovement::query()->where($key)->first();
+
+                if ($movement === null) {
+                    $this->validateReferences($attributes);
+                    $this->validateBalance($attributes);
+                    $movement = StockMovement::query()->createOrFirst($key, $attributes);
+                }
             }
 
             if ($movement->fill($attributes)->isDirty()) {
@@ -80,6 +90,21 @@ class RecordStockMovement
 
             return $movement;
         });
+    }
+
+    private function validateBalance(array $attributes): void
+    {
+        if ($attributes['type'] !== StockMovementType::Outbound) {
+            return;
+        }
+
+        $available = max(0, app(StockBalance::class)->available($attributes['branch_id'], $attributes['product_id']));
+
+        if ($attributes['quantity'] > $available) {
+            throw ValidationException::withMessages([
+                'data.quantity' => "Saldo insuficiente. Disponível nesta unidade: {$available}.",
+            ]);
+        }
     }
 
     private function validateReferences(array $attributes): void

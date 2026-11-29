@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-054 — Consulta de saldo atual por produto e unidade, com bloqueio de saídas acima
+  do disponível inclusive em registros concorrentes.
+
 - TASK-053 — Registro e histórico de entradas e saídas de produtos por unidade, com
   rastreabilidade e proteção contra envios duplicados.
 
