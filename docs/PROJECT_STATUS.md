@@ -4,8 +4,9 @@ _Última atualização: 2026-11-29_
 
 ## Fase atual
 
-**FASE 03 — Painéis administrativos (em andamento).** Painel Master (TASK-018) e Dashboard Master
-(TASK-019) concluídos; próximas tarefas: cadastro/onboarding de empresas.
+**FASE 03 — Painéis administrativos (em andamento).** Painel Master (TASK-018), Dashboard Master
+(TASK-019), cadastro de empresas (TASK-020) e onboarding de empresas (TASK-021) concluídos;
+próximas tarefas: cadastro de unidades e painel da barbearia.
 
 ## Tarefas concluídas
 
@@ -31,15 +32,26 @@ _Última atualização: 2026-11-29_
   vínculo a unidades via pivot `branch_user`); policies `TenantPolicy` e `UserPolicy`.
 - TASK-019 — Dashboard Master: widget `MasterStatsOverview` com métricas da plataforma
   (empresas, unidades, usuários da plataforma e usuários de empresas).
+- TASK-020 — Cadastro de empresas: regras em **Actions** `CreateTenant`/`UpdateTenant`
+  (`app/Actions/Tenants`), com defaults de status/timezone/moeda, `trial_ends_at` configurável via
+  `config/tenant.php` e geração de **slug único**. Validação de **CNPJ** em
+  `Support\Documents\Cnpj` + `Rules\Cnpj`; o formulário do painel (`TenantForm`) permanece apenas
+  como camada de apresentação e delega às Actions.
+- TASK-021 — Onboarding de empresas: Action `OnboardTenant` cria, em **transação única**, a empresa,
+  a **unidade principal** e o **usuário proprietário** (`role owner`, senha aleatória, `is_active`),
+  e envia **convite por e-mail** (`TenantOwnerInvitation`) após o commit, com link assinado de
+  expiração configurável e **página de aceite própria** (`AcceptInvitationController` +
+  `accept-invitation.blade.php`) para o proprietário definir a senha.
 
 ## Tarefas em andamento
 
-- FASE 03 (TASK-018/019 concluídas); próximas: TASK-020 (Cadastro de empresas) e TASK-021 (Onboarding).
+- FASE 03 (TASK-018/019/020/021 concluídas); próximas: TASK-022 (Cadastro de unidades) e
+  TASK-023 (Painel da barbearia).
 
 ## Próximas tarefas
 
-- TASK-020 — Cadastro de empresas.
-- TASK-021 — Onboarding de empresas.
+- TASK-022 — Cadastro de unidades.
+- TASK-023 — Painel da barbearia.
 
 ## Notas de segurança (FASE 02)
 
@@ -64,6 +76,13 @@ _Última atualização: 2026-11-29_
   (unidades) usam `withoutGlobalScope(TenantScope::class)` para não colapsarem em `1 = 0`.
 - As opções de unidades no formulário de **Usuários por empresa** são limitadas à empresa
   selecionada (vínculo validado no backend, não no frontend).
+- **Convite do proprietário (TASK-021):** o convite usa **rota assinada** (`signed`, expira conforme
+  `tenant.invitation.expires_days`) combinada com o **token do password broker** do Laravel; a página
+  de aceite aceita apenas usuário **não-master** com `role owner` e token válido (caso contrário, 403).
+  A senha do convite é aleatória e nunca trafega por e-mail — o proprietário define a sua própria
+  senha no aceite (`Password::min(8)` + confirmação), e o token é invalidado após o uso.
+- A notificação de convite é disparada **fora da transação** do onboarding: se a criação de
+  empresa/unidade/proprietário falhar, nenhum e-mail é enviado (coberto por teste).
 
 ## Problemas conhecidos
 
@@ -97,6 +116,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test` | **73 testes, 227 assertions — PASS** (FASE 03: TASK-018…TASK-021, PostgreSQL) |
+| 2026-11-29 | `vendor/bin/pint app database tests config routes` | **Pint PASS** (88 arquivos) |
 | 2026-11-29 | `php artisan test` | **42 testes, 134 assertions — PASS** (FASE 03, PostgreSQL) |
 | 2026-11-29 | `vendor/bin/pint` | **Pint PASS** (61 arquivos) |
 | 2026-11-29 | `php artisan test` | **40 testes, 125 assertions — PASS** (FASE 02, PostgreSQL) |

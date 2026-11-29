@@ -45,7 +45,14 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 - Dashboard Master com o widget `MasterStatsOverview` (empresas ativas, unidades, usuários da
   plataforma e usuários de empresas).
 - Teste de regressão `MasterPanelSmokeTest` (renderização das páginas do painel e escopo por tenant).
-- 42 testes automatizados no total.
+- **Cadastro de empresas (TASK-020):** regras de negócio em Actions `CreateTenant`/`UpdateTenant`
+  (`app/Actions/Tenants`), com defaults de status/timezone/moeda, `trial_ends_at` configurável
+  (`config/tenant.php`) e slug único; validação de CNPJ (`Support\Documents\Cnpj` + `Rules\Cnpj`).
+- **Onboarding de empresas (TASK-021):** Action `OnboardTenant` cria empresa, unidade principal e
+  usuário proprietário (`role owner`) em transação e envia convite por e-mail
+  (`TenantOwnerInvitation`) com rota assinada; página de aceite própria
+  (`AcceptInvitationController` + `accept-invitation.blade.php`) para o proprietário definir a senha.
+- 73 testes automatizados no total.
 
 ### Corrigido — FASE 02
 

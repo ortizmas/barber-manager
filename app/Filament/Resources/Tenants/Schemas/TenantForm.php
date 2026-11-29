@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Tenants\Schemas;
 
 use App\Enums\TenantStatus;
+use App\Models\User;
+use App\Rules\Cnpj;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -38,8 +40,10 @@ class TenantForm
                             ->unique(ignoreRecord: true)
                             ->helperText('Usado na URL e como chave da empresa.'),
                         TextInput::make('document')
-                            ->label('CNPJ / documento')
-                            ->maxLength(32),
+                            ->label('CNPJ')
+                            ->maxLength(32)
+                            ->rules([new Cnpj])
+                            ->helperText('Opcional. Informe um CNPJ válido (com ou sem pontuação).'),
                         TextInput::make('email')
                             ->label('E-mail')
                             ->email()
@@ -48,6 +52,27 @@ class TenantForm
                             ->label('Telefone')
                             ->tel()
                             ->maxLength(32),
+                    ]),
+
+                Section::make('Acesso do proprietário')
+                    ->description('Ao salvar, a unidade principal e o usuário proprietário são criados automaticamente. Um convite por e-mail é enviado para a definição da senha.')
+                    ->columns(2)
+                    ->visible(fn (string $operation): bool => $operation === 'create')
+                    ->schema([
+                        TextInput::make('owner_name')
+                            ->label('Nome do proprietário')
+                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->maxLength(255),
+                        TextInput::make('owner_email')
+                            ->label('E-mail do proprietário')
+                            ->email()
+                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->maxLength(255)
+                            ->unique(table: User::class, column: 'email'),
+                        TextInput::make('branch_name')
+                            ->label('Nome da unidade principal')
+                            ->maxLength(255)
+                            ->helperText('Opcional. Deixe em branco para usar o nome da empresa.'),
                     ]),
 
                 Section::make('Operação')
