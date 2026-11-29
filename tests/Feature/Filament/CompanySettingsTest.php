@@ -118,6 +118,25 @@ class CompanySettingsTest extends TestCase
         $this->assertSame($tenant->getAttributes(), $tenant->fresh()->getAttributes());
     }
 
+    public function test_owner_can_enable_only_their_own_public_booking_portal(): void
+    {
+        $tenant = Tenant::factory()->create()->refresh();
+        $other = Tenant::factory()->create()->refresh();
+        $portal = route('public-booking.show', ['tenant' => $tenant]);
+        $this->get($portal)->assertNotFound();
+        $this->signIn($tenant, Role::Owner);
+
+        $page = $this->get($this->settingsUrl($tenant))->assertOk()->assertSee('Habilitar reservas pelo portal');
+        $this->saveSettings($page, [
+            'data.public_booking_enabled' => true,
+            'data.tenant_id' => $other->id,
+        ])->assertOk();
+
+        $this->assertTrue($tenant->fresh()->public_booking_enabled);
+        $this->assertFalse($other->fresh()->public_booking_enabled);
+        $this->get($portal)->assertOk();
+    }
+
     private function signIn(Tenant $tenant, Role $role): User
     {
         $user = User::factory()->forTenant($tenant)->create();

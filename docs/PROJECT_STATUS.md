@@ -11,8 +11,8 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-038 — Cancelamento e reagendamento](tasks/TASK-038.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-039 — Portal público.
+[TASK-039 — Portal público](tasks/TASK-039.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-040 — Confirmação de agendamentos.
 
 ## Tarefas concluídas
 
@@ -110,6 +110,9 @@ Próxima tarefa do roadmap: TASK-039 — Portal público.
 - TASK-038 — Cancelamento com motivo e reagendamento na agenda, com revalidação do horário,
   histórico transacional e preservação das condições acordadas.
 
+- TASK-039 — Portal por slug, com ativação por empresa, consulta pública de horários e reserva
+  sem conta. Rotas protegidas por rate limiting, CSRF e revalidação da reserva.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -183,6 +186,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes do portal, configurações, conflitos e disponibilidade | **28 testes, 189 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **197 testes, 1025 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de agenda, disponibilidade, conflitos e estados de atendimento | **33 testes, 196 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **188 testes, 909 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de `ChangeAppointmentStatusTest` e `AppointmentCalendarTest` | **13 testes, 105 asserções — PASS** (PostgreSQL) |

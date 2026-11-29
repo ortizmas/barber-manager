@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\AcceptInvitationController;
+use App\Http\Controllers\PublicBookingController;
+use App\Http\Middleware\ResolvePublicBookingTenant;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -22,5 +24,18 @@ Route::middleware('throttle:30,1')
 
         Route::post('{user}', [AcceptInvitationController::class, 'store'])
             ->middleware('signed')
+            ->name('store');
+    });
+
+Route::prefix('agendar/{tenant:slug}')
+    ->name('public-booking.')
+    ->middleware(ResolvePublicBookingTenant::class)
+    ->group(function (): void {
+        Route::get('/', [PublicBookingController::class, 'show'])
+            ->middleware('throttle:60,1,public-booking-read')
+            ->name('show');
+
+        Route::post('/', [PublicBookingController::class, 'store'])
+            ->middleware('throttle:8,1,public-booking-write')
             ->name('store');
     });

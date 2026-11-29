@@ -25,7 +25,7 @@ trait NormalizesTenantData
     {
         $attributes = [];
 
-        foreach (['name', 'slug', 'document', 'email', 'phone', 'status', 'timezone', 'currency', 'primary_color', 'secondary_color', 'trial_ends_at'] as $key) {
+        foreach (['name', 'slug', 'document', 'email', 'phone', 'status', 'timezone', 'currency', 'primary_color', 'secondary_color', 'trial_ends_at', 'public_booking_enabled'] as $key) {
             if (! array_key_exists($key, $data)) {
                 continue;
             }
@@ -37,6 +37,7 @@ trait NormalizesTenantData
                 'status' => $this->normalizeStatus($data[$key]),
                 'timezone' => $this->normalizeTimezone($data[$key]),
                 'currency' => $this->normalizeCurrency($data[$key]),
+                'public_booking_enabled' => filter_var($data[$key], FILTER_VALIDATE_BOOLEAN),
                 default => $this->normalizeString($data[$key]),
             };
         }

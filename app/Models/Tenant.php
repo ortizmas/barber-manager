@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'primary_color',
     'secondary_color',
     'trial_ends_at',
+    'public_booking_enabled',
 ])]
 class Tenant extends Model
 {
@@ -39,6 +40,7 @@ class Tenant extends Model
         return [
             'status' => TenantStatus::class,
             'trial_ends_at' => 'datetime',
+            'public_booking_enabled' => 'boolean',
         ];
     }
 

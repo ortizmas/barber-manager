@@ -3,6 +3,7 @@
 namespace App\Services\Appointments;
 
 use App\Models\Appointment;
+use App\Models\Service;
 use App\Services\Availability\FindAvailableSlots;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -31,6 +32,40 @@ class ReserveAppointmentSlot
             $professionalId,
             $rescheduling,
         );
+
+        return $this->matchSlot($slots, $startsAt);
+    }
+
+    /** @return array{professional_id: int, starts_at: CarbonImmutable, ends_at: CarbonImmutable} */
+    public function requirePublicSlot(int $branchId, int $serviceId, int $professionalId, CarbonImmutable $startsAt): array
+    {
+        $timezone = app(TenantContext::class)->get()->timezone;
+
+        return $this->matchSlot($this->availability->forPublicBooking(
+            $branchId,
+            $serviceId,
+            $startsAt->setTimezone($timezone)->toDateString(),
+            $professionalId,
+        ), $startsAt);
+    }
+
+    /** @param array{professional_id: int, starts_at: CarbonImmutable, ends_at: CarbonImmutable} $slot */
+    public function create(int $branchId, int $customerId, Service $service, array $slot): Appointment
+    {
+        return Appointment::query()->create([
+            'branch_id' => $branchId,
+            'customer_id' => $customerId,
+            'professional_id' => $slot['professional_id'],
+            'service_id' => $service->id,
+            'starts_at' => $slot['starts_at'],
+            'ends_at' => $slot['ends_at'],
+            'price' => $service->price,
+            'currency' => app(TenantContext::class)->get()->currency,
+        ]);
+    }
+
+    private function matchSlot(array $slots, CarbonImmutable $startsAt): array
+    {
         $slot = collect($slots)->first(fn (array $slot): bool => $slot['starts_at']->equalTo($startsAt));
 
         return $slot ?? throw $this->unavailable();

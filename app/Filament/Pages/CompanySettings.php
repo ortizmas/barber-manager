@@ -7,9 +7,11 @@ use App\Models\Tenant;
 use App\Rules\Cnpj;
 use App\Support\Documents\Cnpj as CnpjDocument;
 use App\Support\Tenancy\TenantContext;
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Pages\Tenancy\EditTenantProfile;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -22,7 +24,7 @@ class CompanySettings extends EditTenantProfile
     protected static ?string $slug = 'configuracoes';
 
     private const EDITABLE_ATTRIBUTES = [
-        'name', 'document', 'email', 'phone', 'timezone', 'currency', 'primary_color', 'secondary_color',
+        'name', 'document', 'email', 'phone', 'timezone', 'currency', 'primary_color', 'secondary_color', 'public_booking_enabled',
     ];
 
     public static function getLabel(): string
@@ -96,6 +98,16 @@ class CompanySettings extends EditTenantProfile
                         ->required()
                         ->regex('/^[A-Za-z]{3}$/')
                         ->helperText('Informe um código de três letras, como BRL.'),
+                ]),
+            Section::make('Agendamento público')
+                ->schema([
+                    Toggle::make('public_booking_enabled')
+                        ->label('Habilitar reservas pelo portal')
+                        ->helperText(fn (): string => route('public-booking.show', ['tenant' => Filament::getTenant()]))
+                        ->hintAction(Action::make('openBookingPortal')
+                            ->label('Abrir portal')
+                            ->url(fn (): string => route('public-booking.show', ['tenant' => Filament::getTenant()]), shouldOpenInNewTab: true)
+                            ->visible(fn (): bool => Filament::getTenant()->public_booking_enabled)),
                 ]),
             Section::make('Identidade visual')
                 ->columns(2)

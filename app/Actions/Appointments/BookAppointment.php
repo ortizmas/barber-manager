@@ -6,7 +6,6 @@ use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\Service;
 use App\Services\Appointments\ReserveAppointmentSlot;
-use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -37,16 +36,7 @@ class BookAppointment
 
             $slot = $this->reservation->requireSlot($branchId, $serviceId, $professionalId, $startsAt);
 
-            return Appointment::query()->create([
-                'branch_id' => $branchId,
-                'customer_id' => $customerId,
-                'professional_id' => $professionalId,
-                'service_id' => $serviceId,
-                'starts_at' => $slot['starts_at'],
-                'ends_at' => $slot['ends_at'],
-                'price' => $service->price,
-                'currency' => app(TenantContext::class)->get()->currency,
-            ]);
+            return $this->reservation->create($branchId, $customerId, $service, $slot);
         });
     }
 }

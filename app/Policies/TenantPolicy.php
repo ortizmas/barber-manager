@@ -16,6 +16,11 @@ use App\Models\User;
  */
 class TenantPolicy
 {
+    public function bookPublicly(?User $user, Tenant $tenant): bool
+    {
+        return ! $tenant->trashed() && $tenant->isActive() && $tenant->public_booking_enabled;
+    }
+
     public function manageSettings(User $user, Tenant $tenant): bool
     {
         return ! $tenant->trashed()

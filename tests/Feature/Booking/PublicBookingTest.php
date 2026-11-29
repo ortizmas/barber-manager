@@ -1,0 +1,239 @@
+<?php
+
+namespace Tests\Feature\Booking;
+
+use App\Actions\Appointments\BookPublicAppointment;
+use App\Enums\AppointmentStatus;
+use App\Enums\TenantStatus;
+use App\Models\Appointment;
+use App\Models\Branch;
+use App\Models\Customer;
+use App\Models\Professional;
+use App\Models\Service;
+use App\Models\ServiceCategory;
+use App\Models\Tenant;
+use App\Models\WorkSchedule;
+use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
+use Tests\TestCase;
+
+class PublicBookingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Tenant $tenant;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->tenant = Tenant::factory()->create([
+            'name' => 'Barbearia Aurora',
+            'public_booking_enabled' => true,
+            'timezone' => 'America/Manaus',
+            'currency' => 'BRL',
+        ]);
+        $this->travelTo(CarbonImmutable::parse('2026-12-07 12:00:00 UTC'));
+    }
+
+    public function test_guest_sees_only_public_active_catalogue_and_local_slots(): void
+    {
+        $selection = $this->catalogue($this->tenant, 'Local');
+        $this->catalogue(Tenant::factory()->create(['public_booking_enabled' => true]), 'Externo');
+
+        app(TenantContext::class)->run($this->tenant, function (): void {
+            Branch::factory()->for($this->tenant)->create(['name' => 'Unidade Inativa', 'is_active' => false]);
+            Professional::query()->create(['name' => 'Profissional Inativo', 'is_active' => false]);
+            $category = ServiceCategory::query()->sole();
+            Service::query()->create([
+                'name' => 'Serviço Inativo',
+                'service_category_id' => $category->id,
+                'price' => '10.00',
+                'duration_minutes' => 15,
+                'is_active' => false,
+            ]);
+            Customer::query()->create(['name' => 'Cliente Privado', 'phone' => '11988887777']);
+        });
+
+        $context = app(TenantContext::class);
+        $this->get($this->url($selection))->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee('Barbearia Aurora')
+            ->assertSee('Profissional Local')
+            ->assertSee('09:00')
+            ->assertSee('2026-12-07T13:00:00+00:00')
+            ->assertSee('name="_token"', false)
+            ->assertDontSee('Externo')
+            ->assertDontSee('Inativo')
+            ->assertDontSee('Inativa')
+            ->assertDontSee('Cliente Privado')
+            ->assertDontSee('11988887777');
+        $this->assertFalse($context->has());
+        $this->assertFalse(Gate::allows('create', Appointment::class));
+    }
+
+    public function test_guest_can_book_and_the_confirmation_exposes_no_customer_details(): void
+    {
+        $selection = $this->catalogue($this->tenant, 'Local');
+
+        $response = $this->from($this->url($selection))->post($this->url(), $this->bookingData($selection) + [
+            'tenant_id' => Tenant::factory()->create()->id,
+            'price' => '0',
+            'status' => AppointmentStatus::Confirmed->value,
+        ]);
+
+        $response->assertRedirect($this->url())->assertSessionHas('booking-created', true);
+        $this->get($this->url())->assertOk()->assertSee('Agendamento registrado')
+            ->assertDontSee('Cliente Visitante')->assertDontSee('11987654321');
+
+        $context = app(TenantContext::class);
+        $context->run($this->tenant, function () use ($selection): void {
+            $appointment = Appointment::query()->with('customer')->sole();
+            $this->assertSame($this->tenant->id, $appointment->tenant_id);
+            $this->assertSame($selection['professional_id'], $appointment->professional_id);
+            $this->assertSame(AppointmentStatus::Scheduled, $appointment->status);
+            $this->assertSame('45.50', $appointment->price);
+            $this->assertSame('2026-12-07 13:30:00', $appointment->ends_at->toDateTimeString());
+            $this->assertSame('Cliente Visitante', $appointment->customer->name);
+            $this->assertSame('11987654321', $appointment->customer->phone);
+        });
+        $this->assertFalse($context->has());
+    }
+
+    public function test_foreign_and_stale_choices_are_rejected_without_orphan_customers(): void
+    {
+        $local = $this->catalogue($this->tenant, 'Local');
+        $foreign = $this->catalogue(Tenant::factory()->create(['public_booking_enabled' => true]), 'Externo');
+
+        $this->get($this->url($foreign))->assertOk()->assertSee('Nenhum horário disponível')
+            ->assertDontSee('Profissional Externo');
+        $this->postJson($this->url(), $this->bookingData($foreign))
+            ->assertUnprocessable()->assertJsonValidationErrors('service_id');
+
+        foreach (['branch_id', 'professional_id'] as $key) {
+            $this->postJson($this->url(), array_replace($this->bookingData($local), [$key => $foreign[$key]]))
+                ->assertUnprocessable()->assertJsonValidationErrors('starts_at');
+        }
+
+        $this->post($this->url(), $this->bookingData($local))->assertRedirect($this->url());
+        $this->post($this->url(), $this->bookingData($local))
+            ->assertRedirect($this->url($local))->assertSessionHasErrors('starts_at');
+        $this->assertDatabaseCount('appointments', 1);
+        $this->assertDatabaseCount('customers', 1);
+    }
+
+    public function test_reusing_someone_elses_phone_does_not_modify_or_reuse_their_customer_record(): void
+    {
+        $selection = $this->catalogue($this->tenant, 'Local');
+        $existing = app(TenantContext::class)->run($this->tenant, fn () => Customer::query()->create([
+            'name' => 'Cadastro anterior',
+            'phone' => '11987654321',
+        ]));
+
+        $this->post($this->url(), $this->bookingData($selection))->assertRedirect($this->url());
+
+        $this->assertDatabaseHas('customers', ['id' => $existing->id, 'name' => 'Cadastro anterior']);
+        $this->assertDatabaseMissing('appointments', ['customer_id' => $existing->id]);
+        $this->assertDatabaseCount('customers', 2);
+    }
+
+    public function test_disabled_suspended_and_missing_portals_are_unavailable(): void
+    {
+        $selection = $this->catalogue($this->tenant, 'Local');
+        $this->tenant->update(['public_booking_enabled' => false]);
+        $this->get($this->url())->assertNotFound();
+        $this->post($this->url(), $this->bookingData($selection))->assertNotFound();
+
+        $this->tenant->update(['public_booking_enabled' => true, 'status' => TenantStatus::Suspended]);
+        $this->get($this->url())->assertNotFound();
+        $this->post($this->url(), $this->bookingData($selection))->assertNotFound();
+
+        $this->get('/agendar/barbearia-que-nao-existe')->assertNotFound();
+        $this->assertDatabaseEmpty('appointments');
+    }
+
+    public function test_rejects_invalid_contact_and_time_and_limits_write_requests_separately(): void
+    {
+        $selection = $this->catalogue($this->tenant, 'Local');
+        $payload = array_replace($this->bookingData($selection), [
+            'starts_at' => 'amanhã',
+            'phone' => '123',
+            'customer_name' => '',
+        ]);
+
+        for ($i = 0; $i < 8; $i++) {
+            $this->postJson($this->url(), $payload)->assertUnprocessable()
+                ->assertJsonValidationErrors(['starts_at', 'phone', 'customer_name']);
+        }
+
+        $this->postJson($this->url(), $this->bookingData($selection))->assertTooManyRequests();
+        $this->get($this->url($selection))->assertOk();
+        $this->assertDatabaseEmpty('appointments');
+        $this->assertDatabaseEmpty('customers');
+    }
+
+    public function test_public_post_rejects_a_missing_csrf_token(): void
+    {
+        $selection = $this->catalogue($this->tenant, 'Local');
+        $this->app->instance('env', 'local');
+
+        try {
+            $this->post($this->url(), $this->bookingData($selection))->assertStatus(419);
+        } finally {
+            $this->app->instance('env', 'testing');
+        }
+
+        $this->assertDatabaseEmpty('appointments');
+        $this->assertDatabaseEmpty('customers');
+    }
+
+    public function test_public_action_requires_a_tenant_context(): void
+    {
+        $this->expectException(AuthorizationException::class);
+
+        app(BookPublicAppointment::class)->handle(1, 1, 1, CarbonImmutable::now(), 'Visitante', '11987654321');
+    }
+
+    private function catalogue(Tenant $tenant, string $suffix): array
+    {
+        return app(TenantContext::class)->run($tenant, function () use ($tenant, $suffix): array {
+            $branch = Branch::factory()->for($tenant)->create(['name' => 'Unidade '.$suffix, 'is_active' => true]);
+            $professional = Professional::query()->create(['name' => 'Profissional '.$suffix]);
+            $category = ServiceCategory::query()->create(['name' => 'Categoria '.$suffix]);
+            $service = Service::query()->create([
+                'service_category_id' => $category->id,
+                'name' => 'Corte '.$suffix,
+                'price' => '45.50',
+                'duration_minutes' => 30,
+            ]);
+            $professional->services()->attach($service->id, ['tenant_id' => $tenant->id]);
+            WorkSchedule::query()->create([
+                'branch_id' => $branch->id,
+                'professional_id' => $professional->id,
+                'weekday' => 1,
+                'starts_at' => '09:00',
+                'ends_at' => '10:00',
+                'is_active' => true,
+            ]);
+
+            return ['branch_id' => $branch->id, 'service_id' => $service->id, 'professional_id' => $professional->id];
+        });
+    }
+
+    private function bookingData(array $selection): array
+    {
+        return $selection + [
+            'starts_at' => '2026-12-07T13:00:00+00:00',
+            'customer_name' => 'Cliente Visitante',
+            'phone' => '(11) 98765-4321',
+        ];
+    }
+
+    private function url(array $selection = []): string
+    {
+        return route('public-booking.show', ['tenant' => $this->tenant] + ($selection === [] ? [] : $selection + ['date' => '2026-12-07']));
+    }
+}

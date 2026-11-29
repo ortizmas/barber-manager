@@ -6,11 +6,13 @@ use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\ScheduleBlock;
 use App\Models\Service;
+use App\Models\Tenant;
 use App\Models\WorkSchedule;
 use App\Support\LocalDateTime;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use DateTimeZone;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -38,6 +40,26 @@ class FindAvailableSlots
             }
         }
 
+        return $this->find($branchId, $serviceId, $date, $professionalId, $rescheduling);
+    }
+
+    /** @return list<array{professional_id: int, starts_at: CarbonImmutable, ends_at: CarbonImmutable}> */
+    public function forPublicBooking(int $branchId, int $serviceId, string $date, int $professionalId): array
+    {
+        $tenant = app(TenantContext::class)->get();
+
+        if (! $tenant instanceof Tenant) {
+            throw new AuthorizationException;
+        }
+
+        Gate::authorize('bookPublicly', $tenant);
+
+        return $this->find($branchId, $serviceId, $date, $professionalId);
+    }
+
+    /** @return list<array{professional_id: int, starts_at: CarbonImmutable, ends_at: CarbonImmutable}> */
+    private function find(int $branchId, int $serviceId, string $date, ?int $professionalId, ?Appointment $rescheduling = null): array
+    {
         Validator::make(['date' => $date], [
             'date' => ['required', 'date_format:Y-m-d', 'not_regex:/^0000-/'],
         ], [], ['date' => 'data'])->validate();
