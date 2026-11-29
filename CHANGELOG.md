@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-027 — Cadastro de profissionais no painel da barbearia, com busca, filtro por situação,
+  edição, inativação e reativação restritas à própria empresa.
+
 - TASK-026 — Cadastro de clientes no painel da barbearia, com busca, filtro por situação, edição
   e inativação restritos à própria empresa.
 

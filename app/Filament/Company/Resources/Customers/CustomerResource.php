@@ -2,11 +2,11 @@
 
 namespace App\Filament\Company\Resources\Customers;
 
-use App\Actions\Customers\SaveCustomer;
 use App\Filament\Company\Resources\Customers\Pages\CreateCustomer;
 use App\Filament\Company\Resources\Customers\Pages\EditCustomer;
 use App\Filament\Company\Resources\Customers\Pages\ListCustomers;
 use App\Models\Customer;
+use App\Support\ContactDetails;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -43,9 +43,9 @@ class CustomerResource extends Resource
                 ->columnSpanFull()
                 ->columns(2)
                 ->schema([
-                    TextInput::make('name')->label('Nome')->required()->maxLength(SaveCustomer::NAME_MAX_LENGTH),
-                    TextInput::make('phone')->label('Telefone')->tel()->maxLength(SaveCustomer::PHONE_MAX_LENGTH),
-                    TextInput::make('email')->label('E-mail')->email()->maxLength(SaveCustomer::EMAIL_MAX_LENGTH),
+                    TextInput::make('name')->label('Nome')->required()->maxLength(ContactDetails::NAME_MAX_LENGTH),
+                    TextInput::make('phone')->label('Telefone')->tel()->maxLength(ContactDetails::PHONE_MAX_LENGTH),
+                    TextInput::make('email')->label('E-mail')->email()->maxLength(ContactDetails::EMAIL_MAX_LENGTH),
                     Toggle::make('is_active')->label('Ativo')->default(true),
                 ]),
         ]);

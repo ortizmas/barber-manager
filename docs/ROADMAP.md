@@ -39,7 +39,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 ## FASE 04 — Cadastros operacionais
 
 - [x] TASK-026 — Cadastro de clientes
-- [ ] TASK-027 — Cadastro de profissionais
+- [x] TASK-027 — Cadastro de profissionais
 - [ ] TASK-028 — Cadastro de categorias de serviços
 - [ ] TASK-029 — Cadastro de serviços
 - [ ] TASK-030 — Relacionamento entre profissionais e serviços
