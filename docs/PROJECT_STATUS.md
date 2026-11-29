@@ -11,8 +11,8 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-042 — Categorias financeiras](tasks/TASK-042.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-043 — Métodos de pagamento.
+[TASK-043 — Métodos de pagamento](tasks/TASK-043.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-044 — Receitas e despesas.
 
 ## Tarefas concluídas
 
@@ -122,6 +122,9 @@ Próxima tarefa do roadmap: TASK-043 — Métodos de pagamento.
 - TASK-042 — Cadastro de categorias financeiras de receitas e despesas com unicidade por tipo
   e empresa, protegido pelas permissões de financeiro.
 
+- TASK-043 — Métodos de pagamento com sete tipos, filtros e unicidade de nome por empresa,
+  protegidos pelas permissões de financeiro.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -195,6 +198,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de métodos de pagamento e categorias | **19 testes, 185 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **221 testes, 1235 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de categorias financeiras e de serviços | **12 testes, 122 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **214 testes, 1172 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --group=concurrency` | **3 execuções, 5 testes e 29 asserções por execução — PASS** (PostgreSQL) |

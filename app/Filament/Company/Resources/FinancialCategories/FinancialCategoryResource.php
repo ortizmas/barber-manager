@@ -7,7 +7,7 @@ use App\Filament\Company\Resources\FinancialCategories\Pages\CreateFinancialCate
 use App\Filament\Company\Resources\FinancialCategories\Pages\EditFinancialCategory;
 use App\Filament\Company\Resources\FinancialCategories\Pages\ListFinancialCategories;
 use App\Models\FinancialCategory;
-use App\Support\CategoryDetails;
+use App\Support\CatalogEntryDetails;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -50,10 +50,10 @@ class FinancialCategoryResource extends Resource
                 ->columnSpanFull()
                 ->columns(2)
                 ->schema([
-                    TextInput::make('name')->label('Nome')->required()->maxLength(CategoryDetails::NAME_MAX_LENGTH),
+                    TextInput::make('name')->label('Nome')->required()->maxLength(CatalogEntryDetails::NAME_MAX_LENGTH),
                     Select::make('type')->label('Tipo')->required()->options(FinancialCategoryType::class),
                     Toggle::make('is_active')->label('Ativo')->default(true),
-                    Textarea::make('description')->label('Descrição')->maxLength(CategoryDetails::DESCRIPTION_MAX_LENGTH)->columnSpanFull(),
+                    Textarea::make('description')->label('Descrição')->maxLength(CatalogEntryDetails::DESCRIPTION_MAX_LENGTH)->columnSpanFull(),
                 ]),
         ]);
     }

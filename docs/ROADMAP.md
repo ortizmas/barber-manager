@@ -61,7 +61,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 ## FASE 06 — Financeiro
 
 - [x] TASK-042 — Categorias financeiras
-- [ ] TASK-043 — Métodos de pagamento
+- [x] TASK-043 — Métodos de pagamento
 - [ ] TASK-044 — Receitas e despesas
 - [ ] TASK-045 — Contas a pagar e receber
 - [ ] TASK-046 — Abertura e fechamento de caixa

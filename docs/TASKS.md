@@ -71,6 +71,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 ## FASE 06 — Financeiro
 
 - [TASK-042 — Categorias financeiras](tasks/TASK-042.md) — `COMPLETED`.
+- [TASK-043 — Métodos de pagamento](tasks/TASK-043.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

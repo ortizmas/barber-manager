@@ -4,7 +4,7 @@ namespace App\Support;
 
 use Illuminate\Support\Facades\Validator;
 
-class CategoryDetails
+class CatalogEntryDetails
 {
     public const NAME_MAX_LENGTH = 255;
 

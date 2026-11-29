@@ -4,7 +4,7 @@ namespace App\Actions\FinancialCategories;
 
 use App\Enums\FinancialCategoryType;
 use App\Models\FinancialCategory;
-use App\Support\CategoryDetails;
+use App\Support\CatalogEntryDetails;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -19,7 +19,7 @@ class SaveFinancialCategory
     {
         Gate::authorize($category === null ? 'create' : 'update', $category ?? FinancialCategory::class);
 
-        $attributes = CategoryDetails::validate($data, [
+        $attributes = CatalogEntryDetails::validate($data, [
             'data.type' => ['required', Rule::enum(FinancialCategoryType::class)],
         ], [
             'data.type' => 'tipo',

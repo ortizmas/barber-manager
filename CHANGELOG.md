@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-043 — Cadastro de métodos de pagamento por empresa, com classificação por tipo, busca
+  e filtros.
+
 - TASK-042 — Categorias financeiras de receitas e despesas, com busca, filtros e unicidade
   por empresa e tipo.
 
