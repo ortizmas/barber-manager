@@ -4,18 +4,18 @@ _Última atualização: 2026-11-29_
 
 ## Fase atual
 
-**FASE 06 — Financeiro concluído.** Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
+**FASE 07 — Estoque e fidelização em andamento.** Financeiro concluído na FASE 06. Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
 configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de clientes (TASK-026), profissionais (TASK-027), categorias de serviços (TASK-028) e serviços (TASK-029) estão concluídos. O vínculo entre profissionais e serviços (TASK-030), os horários de trabalho (TASK-031) e os bloqueios (TASK-032) também foram concluídos.
 
 ## Tarefa atual
 
-[TASK-050 — Relatórios financeiros](tasks/TASK-050.md) — `COMPLETED`.
+[TASK-051 — Cadastro de produtos](tasks/TASK-051.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-051 — Cadastro de produtos (FASE 07 — Estoque e fidelização).
+TASK-052 — Cadastro de fornecedores.
 
 ## Tarefas concluídas
 
@@ -149,6 +149,9 @@ TASK-051 — Cadastro de produtos (FASE 07 — Estoque e fidelização).
 - TASK-050 — Relatórios financeiros por período e unidade, com totais por moeda, contas
   em aberto e vencidas e detalhamento paginado por categoria.
 
+- TASK-051 — Cadastro de produtos com SKU único por tenant, preço de venda decimal,
+  busca por nome/SKU, edição e inativação. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -222,6 +225,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test --filter=ProductPanelTest` | **4 testes, 48 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **257 testes, 1511 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-11-29 | `php artisan test --filter=FinancialReportPanelTest` | **4 testes, 37 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **253 testes, 1463 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

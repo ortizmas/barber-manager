@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-051 — Catálogo de produtos por empresa, com SKU único, preço de venda, busca e inativação.
+
 - TASK-050 — Relatórios financeiros por período e unidade. Exibem receitas, despesas, saldo
   realizado por moeda, contas em aberto e vencidas, além de movimentações por categoria.
 

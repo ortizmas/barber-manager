@@ -80,6 +80,10 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-049 — Pagamento de comissões](tasks/TASK-049.md) — `COMPLETED`.
 - [TASK-050 — Relatórios financeiros](tasks/TASK-050.md) — `COMPLETED`.
 
+## FASE 07 — Estoque e fidelização
+
+- [TASK-051 — Cadastro de produtos](tasks/TASK-051.md) — `COMPLETED`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.

@@ -11,6 +11,7 @@ use App\Filament\Company\Resources\FinancialCategories\FinancialCategoryResource
 use App\Filament\Company\Resources\FinancialEntries\FinancialEntryResource;
 use App\Filament\Company\Resources\FinancialObligations\FinancialObligationResource;
 use App\Filament\Company\Resources\PaymentMethods\PaymentMethodResource;
+use App\Filament\Company\Resources\Products\ProductResource;
 use App\Filament\Company\Resources\Professionals\ProfessionalResource;
 use App\Filament\Company\Resources\ScheduleBlocks\ScheduleBlockResource;
 use App\Filament\Company\Resources\ServiceCategories\ServiceCategoryResource;
@@ -67,7 +68,7 @@ class AppPanelProvider extends PanelProvider
                 AppointmentCalendar::class,
                 FinancialReports::class,
             ])
-            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class])
+            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class])
             ->widgets([
                 AccountWidget::class,
             ])
