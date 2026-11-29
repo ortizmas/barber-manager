@@ -4,15 +4,15 @@ _Última atualização: 2026-11-30_
 
 ## Fase atual
 
-**FASE 05 — Agenda concluída.** Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
+**FASE 06 — Financeiro em andamento.** Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
 configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de clientes (TASK-026), profissionais (TASK-027), categorias de serviços (TASK-028) e serviços (TASK-029) estão concluídos. O vínculo entre profissionais e serviços (TASK-030), os horários de trabalho (TASK-031) e os bloqueios (TASK-032) também foram concluídos.
 
 ## Tarefa atual
 
-[TASK-041 — Testes de concorrência](tasks/TASK-041.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-042 — Categorias financeiras.
+[TASK-042 — Categorias financeiras](tasks/TASK-042.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-043 — Métodos de pagamento.
 
 ## Tarefas concluídas
 
@@ -119,6 +119,9 @@ Próxima tarefa do roadmap: TASK-042 — Categorias financeiras.
 - TASK-041 — Cinco cenários de concorrência com processos PHP independentes e verificação
   de bloqueios reais no PostgreSQL.
 
+- TASK-042 — Cadastro de categorias financeiras de receitas e despesas com unicidade por tipo
+  e empresa, protegido pelas permissões de financeiro.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -192,6 +195,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de categorias financeiras e de serviços | **12 testes, 122 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **214 testes, 1172 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --group=concurrency` | **3 execuções, 5 testes e 29 asserções por execução — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **208 testes, 1110 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de confirmação, agenda, transições e portal público | **32 testes, 309 asserções — PASS** (PostgreSQL) |

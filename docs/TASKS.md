@@ -68,6 +68,10 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-040 — Confirmação de agendamentos](tasks/TASK-040.md) — `COMPLETED`.
 - [TASK-041 — Testes de concorrência](tasks/TASK-041.md) — `COMPLETED`.
 
+## FASE 06 — Financeiro
+
+- [TASK-042 — Categorias financeiras](tasks/TASK-042.md) — `COMPLETED`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.

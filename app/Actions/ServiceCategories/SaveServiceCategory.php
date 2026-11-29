@@ -3,16 +3,16 @@
 namespace App\Actions\ServiceCategories;
 
 use App\Models\ServiceCategory;
+use App\Support\CategoryDetails;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class SaveServiceCategory
 {
-    public const NAME_MAX_LENGTH = 255;
+    public const NAME_MAX_LENGTH = CategoryDetails::NAME_MAX_LENGTH;
 
-    public const DESCRIPTION_MAX_LENGTH = 500;
+    public const DESCRIPTION_MAX_LENGTH = CategoryDetails::DESCRIPTION_MAX_LENGTH;
 
     /**
      * @param  array<string, mixed>  $data
@@ -21,21 +21,7 @@ class SaveServiceCategory
     {
         Gate::authorize($category === null ? 'create' : 'update', $category ?? ServiceCategory::class);
 
-        if (is_string($data['name'] ?? null)) {
-            $data['name'] = trim($data['name']);
-        }
-
-        $attributes = Validator::make(['data' => $data], [
-            'data.name' => ['bail', 'required', 'string', 'max:'.self::NAME_MAX_LENGTH, 'not_regex:/\x00/'],
-            'data.description' => ['nullable', 'string', 'max:'.self::DESCRIPTION_MAX_LENGTH, 'not_regex:/\x00/'],
-            'data.is_active' => ['required', 'boolean'],
-        ], [
-            'not_regex' => 'O campo :attribute contém um caractere inválido.',
-        ], [
-            'data.name' => 'nome',
-            'data.description' => 'descrição',
-            'data.is_active' => 'situação',
-        ])->validate()['data'];
+        $attributes = CategoryDetails::validate($data);
 
         $category ??= new ServiceCategory;
 
