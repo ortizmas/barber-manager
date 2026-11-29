@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-031 — Horários de trabalho semanais por profissional e unidade no painel da barbearia,
+  com validação de sobreposição de turnos ativos.
+
 - TASK-030 — Seleção de serviços oferecidos no cadastro de profissionais, com vínculos restritos
   a registros da própria empresa.
 
