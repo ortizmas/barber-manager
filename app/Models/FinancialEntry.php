@@ -7,6 +7,7 @@ use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['branch_id', 'financial_category_id', 'payment_method_id', 'created_by', 'request_id', 'type', 'description', 'amount', 'currency', 'occurred_on'])]
 class FinancialEntry extends Model
@@ -21,6 +22,11 @@ class FinancialEntry extends Model
             'occurred_on' => 'immutable_date',
             'voided_at' => 'immutable_datetime',
         ];
+    }
+
+    public function obligation(): HasOne
+    {
+        return $this->hasOne(FinancialObligation::class);
     }
 
     public function branch(): BelongsTo

@@ -27,6 +27,10 @@ class VoidFinancialEntry
                 throw ValidationException::withMessages(['reason' => 'Este lançamento já foi cancelado.']);
             }
 
+            if ($record->obligation()->exists()) {
+                throw ValidationException::withMessages(['reason' => 'Este lançamento está vinculado à baixa de uma conta.']);
+            }
+
             $record->forceFill([
                 'voided_at' => CarbonImmutable::now('UTC'),
                 'voided_by' => Auth::id(),

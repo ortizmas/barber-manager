@@ -35,7 +35,7 @@ class SaveFinancialCategory
                 'data.name' => 'Já existe uma categoria financeira com este nome e tipo nesta empresa.',
             ]);
         } catch (QueryException $exception) {
-            if ($exception->getCode() !== '23503' || ! str_contains($exception->getMessage(), 'financial_entries_category_foreign')) {
+            if ($exception->getCode() !== '23503' || ! preg_match('/financial_(entries|obligations)_category_foreign/', $exception->getMessage())) {
                 throw $exception;
             }
 

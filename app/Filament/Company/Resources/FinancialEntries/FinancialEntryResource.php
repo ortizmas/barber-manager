@@ -74,6 +74,7 @@ class FinancialEntryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->withExists('obligation'))
             ->columns([
                 TextColumn::make('occurred_on')->label('Data')->date('d/m/Y')->sortable(),
                 TextColumn::make('description')->label('Descrição')->searchable()->wrap(),
@@ -93,7 +94,7 @@ class FinancialEntryResource extends Resource
             ->recordActions([
                 Action::make('void')->label('Cancelar')->color('danger')->icon(Heroicon::OutlinedXCircle)
                     ->authorize(fn (?FinancialEntry $record) => $record !== null && Gate::allows('void', $record))
-                    ->visible(fn (?FinancialEntry $record) => $record !== null && $record->voided_at === null)
+                    ->visible(fn (?FinancialEntry $record) => $record !== null && $record->voided_at === null && ! $record->obligation_exists)
                     ->modalHeading('Cancelar lançamento')
                     ->modalSubmitActionLabel('Confirmar cancelamento')
                     ->schema([Textarea::make('reason')->label('Motivo do cancelamento')->required()->maxLength(255)])

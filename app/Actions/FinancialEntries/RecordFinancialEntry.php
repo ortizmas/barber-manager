@@ -6,7 +6,9 @@ use App\Enums\FinancialCategoryType;
 use App\Models\Branch;
 use App\Models\FinancialCategory;
 use App\Models\FinancialEntry;
+use App\Models\FinancialObligation;
 use App\Models\PaymentMethod;
+use App\Support\FinancialAmount;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -15,30 +17,50 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Ramsey\Uuid\Uuid;
 
 class RecordFinancialEntry
 {
     public function handle(array $data, string $requestId): FinancialEntry
     {
+        return $this->record($data, $requestId);
+    }
+
+    public function forObligation(FinancialObligation $obligation, array $payment): FinancialEntry
+    {
+        Gate::authorize('update', $obligation);
+
+        return $this->record([
+            'branch_id' => $obligation->branch_id,
+            'financial_category_id' => $obligation->financial_category_id,
+            'type' => $obligation->type,
+            'description' => $obligation->description,
+            'amount' => $obligation->amount,
+            'payment_method_id' => $payment['payment_method_id'] ?? null,
+            'occurred_on' => $payment['occurred_on'] ?? null,
+        ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'financial-obligation:'.$obligation->request_id)->toString(), $obligation->currency);
+    }
+
+    private function record(array $data, string $requestId, ?string $currency = null): FinancialEntry
+    {
         Gate::authorize('create', FinancialEntry::class);
         $tenant = app(TenantContext::class)->get();
         $today = CarbonImmutable::now($tenant->timezone)->toDateString();
 
-        if (is_string($data['amount'] ?? null)) {
-            $data['amount'] = str_replace(',', '.', trim($data['amount']));
-        }
+        $data['amount'] = FinancialAmount::normalize($data['amount'] ?? null);
 
         $data['description'] = is_string($data['description'] ?? null) ? trim($data['description']) : ($data['description'] ?? null);
 
-        $validated = Validator::make(['data' => $data, 'request_id' => $requestId], [
+        $validated = Validator::make(['data' => $data, 'request_id' => $requestId, 'currency' => $currency], [
             'data.branch_id' => ['required', 'integer', 'min:1'],
             'data.financial_category_id' => ['required', 'integer', 'min:1'],
             'data.payment_method_id' => ['required', 'integer', 'min:1'],
             'data.type' => ['required', Rule::enum(FinancialCategoryType::class)],
             'data.description' => ['required', 'string', 'max:255', 'not_regex:/\x00/'],
-            'data.amount' => ['bail', 'required', 'string', 'regex:/\A[0-9]{1,10}(?:\.[0-9]{1,2})?\z/', 'numeric', 'gt:0'],
+            'data.amount' => FinancialAmount::RULES,
             'data.occurred_on' => ['bail', 'required', 'date_format:Y-m-d', 'not_regex:/^0000-/', 'before_or_equal:'.$today],
             'request_id' => ['required', 'uuid'],
+            'currency' => ['nullable', 'regex:/^[A-Z]{3}$/'],
         ], [
             'data.amount.regex' => 'Informe um valor positivo com até duas casas decimais.',
         ], [
@@ -53,28 +75,27 @@ class RecordFinancialEntry
 
         $type = $validated['type'] instanceof FinancialCategoryType
             ? $validated['type'] : FinancialCategoryType::from($validated['type']);
-        [$integer, $fraction] = array_pad(explode('.', $validated['amount']), 2, '');
         $attributes = [
             'branch_id' => (int) $validated['branch_id'],
             'financial_category_id' => (int) $validated['financial_category_id'],
             'payment_method_id' => (int) $validated['payment_method_id'],
             'type' => $type,
             'description' => $validated['description'],
-            'amount' => (ltrim($integer, '0') ?: '0').'.'.str_pad($fraction, 2, '0'),
+            'amount' => FinancialAmount::decimal($validated['amount']),
             'occurred_on' => $validated['occurred_on'],
             'created_by' => Auth::id(),
         ];
 
-        return DB::transaction(function () use ($requestId, $attributes, $tenant): FinancialEntry {
+        return DB::transaction(function () use ($requestId, $attributes, $tenant, $currency): FinancialEntry {
             $key = ['request_id' => strtolower($requestId)];
             $entry = FinancialEntry::query()->where($key)->first();
 
             if ($entry === null) {
-                $this->validateReferences($attributes);
-                $entry = FinancialEntry::query()->createOrFirst($key, $attributes + ['currency' => $tenant->currency]);
+                $this->validateReferences($attributes, $currency !== null);
+                $entry = FinancialEntry::query()->createOrFirst($key, $attributes + ['currency' => $currency ?? $tenant->currency]);
             }
 
-            if ($entry->fill($attributes)->isDirty()) {
+            if ($entry->fill($attributes)->isDirty() || ($currency !== null && $entry->currency !== $currency)) {
                 throw ValidationException::withMessages([
                     'data.description' => 'Esta solicitação já gerou outro lançamento. Abra um novo formulário.',
                 ]);
@@ -84,13 +105,17 @@ class RecordFinancialEntry
         });
     }
 
-    private function validateReferences(array $attributes): void
+    private function validateReferences(array $attributes, bool $forObligation): void
     {
-        foreach ([
-            'branch_id' => Branch::query(),
-            'financial_category_id' => FinancialCategory::query()->where('type', $attributes['type']->value),
-            'payment_method_id' => PaymentMethod::query(),
-        ] as $field => $query) {
+        $references = ['payment_method_id' => PaymentMethod::query()];
+        if (! $forObligation) {
+            $references = [
+                'branch_id' => Branch::query(),
+                'financial_category_id' => FinancialCategory::query()->where('type', $attributes['type']->value),
+            ] + $references;
+        }
+
+        foreach ($references as $field => $query) {
             if ($query->where('is_active', true)->sharedLock()->find($attributes[$field]) === null) {
                 throw ValidationException::withMessages([
                     'data.'.$field => 'Selecione uma opção ativa e compatível desta empresa.',

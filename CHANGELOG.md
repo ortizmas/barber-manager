@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-045 — Contas a pagar e receber com vencimento, cancelamento auditável e baixa integral
+  vinculada a um único lançamento financeiro.
+
 - TASK-044 — Registro de receitas e despesas realizadas por unidade, com valor decimal,
   proteção contra duplicação de requisições e cancelamento auditável.
 
