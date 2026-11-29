@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-035 — A disponibilidade desconta agendamentos ocupantes. A gravação revalida a escolha
+  e o PostgreSQL impede sobreposições para o mesmo profissional.
+
 - TASK-034 — Modelo de agendamentos com período em UTC, estados, valor acordado e
   referências restritas à própria empresa pelo PostgreSQL.
 

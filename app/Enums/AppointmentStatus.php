@@ -10,4 +10,10 @@ enum AppointmentStatus: string
     case Completed = 'completed';
     case Canceled = 'canceled';
     case NoShow = 'no_show';
+
+    /** @return list<string> */
+    public static function occupyingValues(): array
+    {
+        return [self::Scheduled->value, self::Confirmed->value, self::InProgress->value, self::Completed->value];
+    }
 }

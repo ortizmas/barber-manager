@@ -11,8 +11,8 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-034 — Modelagem de agendamentos](tasks/TASK-034.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-035 — Prevenção de conflitos.
+[TASK-035 — Prevenção de conflitos](tasks/TASK-035.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-036 — Calendário administrativo.
 
 ## Tarefas concluídas
 
@@ -98,6 +98,9 @@ Próxima tarefa do roadmap: TASK-035 — Prevenção de conflitos.
 - TASK-034 — Persistência de agendamentos em UTC, com estados, preço e moeda acordados,
   referências protegidas por chaves compostas e policy de agendamentos.
 
+- TASK-035 — A disponibilidade considera agendamentos ocupantes. A Action revalida o horário
+  e uma constraint de exclusão no PostgreSQL impede sobreposição por profissional.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -171,6 +174,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de `AppointmentConflictTest`, `AppointmentTest` e `FindAvailableSlotsTest` | **20 testes, 97 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **170 testes, 765 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --filter=AppointmentTest` | **5 testes, 45 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **164 testes, 734 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de `FindAvailableSlotsTest` e `ScheduleBlockPanelTest` | **15 testes, 73 asserções — PASS** (PostgreSQL) |

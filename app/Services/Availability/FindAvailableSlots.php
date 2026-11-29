@@ -2,6 +2,7 @@
 
 namespace App\Services\Availability;
 
+use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\ScheduleBlock;
 use App\Models\Service;
@@ -69,13 +70,23 @@ class FindAvailableSlots
             ->get(['professional_id', 'starts_at', 'ends_at'])
             ->groupBy(fn (ScheduleBlock $block): int => $block->professional_id ?? 0);
 
+        $appointments = Appointment::query()->occupying()
+            ->whereIn('professional_id', $shifts->keys())
+            ->where('starts_at', '<', $dayEnd)
+            ->where('ends_at', '>', $day->utc())
+            ->get(['professional_id', 'starts_at', 'ends_at'])
+            ->groupBy('professional_id');
+
         $slots = [];
 
         foreach ($shifts as $id => $professionalShifts) {
-            $professionalBlocks = collect($blocks->get(0, []))->concat($blocks->get($id, []));
-            $unavailable = $this->mergeIntervals($professionalBlocks->map(fn (ScheduleBlock $block): array => [
-                $block->starts_at,
-                $block->ends_at,
+            $occupied = collect($blocks->get(0, []))
+                ->concat($blocks->get($id, []))
+                ->concat($appointments->get($id, []));
+
+            $unavailable = $this->mergeIntervals($occupied->map(fn (ScheduleBlock|Appointment $record): array => [
+                $record->starts_at,
+                $record->ends_at,
             ])->all());
             $blockIndex = 0;
 

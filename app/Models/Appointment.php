@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\AppointmentStatus;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -25,6 +27,12 @@ class Appointment extends Model
             'status' => AppointmentStatus::class,
             'price' => 'decimal:2',
         ];
+    }
+
+    #[Scope]
+    protected function occupying(Builder $query): void
+    {
+        $query->whereIn('status', AppointmentStatus::occupyingValues());
     }
 
     public function fromDateTime($value)
