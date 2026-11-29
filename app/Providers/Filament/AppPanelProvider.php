@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Http\Middleware\EnsureTenantContext;
+use App\Models\Tenant;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Pages\Dashboard;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Widgets\AccountWidget;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+/**
+ * Company (barbearia) panel, served under `/painel/{tenant:slug}`.
+ *
+ * Native Filament tenancy is used here only to build the tenant aware routes
+ * and URLs. Data isolation is never delegated to Filament: it is enforced by
+ * the project's own tenancy layer (TenantContext / TenantScope) which the
+ * EnsureTenantContext middleware activates inside the tenant middleware stack.
+ */
+class AppPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->id('app')
+            ->path('painel')
+            ->login()
+            ->passwordReset()
+            ->brandName(config('app.name'))
+            ->colors([
+                'primary' => '#c6a15b',
+            ])
+            ->tenant(Tenant::class, 'slug')
+            ->pages([
+                Dashboard::class,
+            ])
+            ->widgets([
+                AccountWidget::class,
+            ])
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ])
+            ->tenantMiddleware([
+                EnsureTenantContext::class,
+            ], isPersistent: true);
+    }
+}

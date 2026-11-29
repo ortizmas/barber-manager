@@ -52,7 +52,19 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
   usuário proprietário (`role owner`) em transação e envia convite por e-mail
   (`TenantOwnerInvitation`) com rota assinada; página de aceite própria
   (`AcceptInvitationController` + `accept-invitation.blade.php`) para o proprietário definir a senha.
-- 73 testes automatizados no total.
+- **Cadastro de unidades (TASK-022):** CRUD de unidades (`Branch`) no painel Master, no grupo
+  **Plataforma** (`Branches`), escopado por empresa. Regras de negócio nas Actions
+  `CreateBranch`/`UpdateBranch` (`app/Actions/Branches` + `Concerns\NormalizesBranchData`), com a
+  empresa sempre definida pelo chamador (nunca pelo payload), CNPJ validado/normalizado e nome único
+  por empresa; autorização pelo `BranchPolicy` (master ou `branches.view`/`branches.manage`) e
+  soft delete das unidades.
+- **Painel da barbearia (TASK-023):** painel Filament `app` em `/painel/{tenant:slug}` com login,
+  redefinição de senha e dashboard. `User` passa a implementar `HasTenants`
+  (`canAccessTenant`/`getTenants`) e `canAccessPanel` libera o painel de empresa apenas para usuários
+  de empresa ativos; a tenancy nativa do Filament é usada **apenas para rota/URL**, mantendo o
+  isolamento de dados na camada própria do projeto (`EnsureTenantContext` na pilha de tenant do
+  painel, também persistente para o Livewire).
+- 101 testes automatizados no total.
 
 ### Corrigido — FASE 02
 

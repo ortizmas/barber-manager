@@ -1,12 +1,13 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-11-29_
+_Última atualização: 2026-11-30_
 
 ## Fase atual
 
 **FASE 03 — Painéis administrativos (em andamento).** Painel Master (TASK-018), Dashboard Master
-(TASK-019), cadastro de empresas (TASK-020) e onboarding de empresas (TASK-021) concluídos;
-próximas tarefas: cadastro de unidades e painel da barbearia.
+(TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
+(TASK-022) e painel da barbearia (TASK-023) concluídos; próximas tarefas: layout administrativo
+profissional e configurações da empresa.
 
 ## Tarefas concluídas
 
@@ -42,16 +43,29 @@ próximas tarefas: cadastro de unidades e painel da barbearia.
   e envia **convite por e-mail** (`TenantOwnerInvitation`) após o commit, com link assinado de
   expiração configurável e **página de aceite própria** (`AcceptInvitationController` +
   `accept-invitation.blade.php`) para o proprietário definir a senha.
+- TASK-022 — Cadastro de unidades: CRUD de unidades (`Branch`) no painel **Master**, no grupo
+  `Plataforma` (`Branches`), escopado por empresa. Regras de negócio nas **Actions** `CreateBranch`/
+  `UpdateBranch` (`app/Actions/Branches`, com `Concerns\NormalizesBranchData`): a empresa é sempre
+  definida pelo chamador (nunca pelo payload), o CNPJ é validado/normalizado
+  (`Support\Documents\Cnpj`) e o nome é **único por empresa** (inclui soft deletes). Autorização pelo
+  `BranchPolicy` (master ou `branches.view`/`branches.manage`, restrito ao próprio tenant); unidades
+  são **soft deleted** (sem exclusão física).
+- TASK-023 — Painel da barbearia: painel Filament `app` em `/painel/{tenant:slug}`
+  (`AppPanelProvider`), com login, redefinição de senha e dashboard. O `User` passou a implementar
+  `Filament\Models\Contracts\HasTenants` (`canAccessTenant`/`getTenants`) e `canAccessPanel` libera o
+  painel `app` somente para usuários de empresa **ativos**. A tenancy nativa do Filament é usada
+  **apenas para rota/URL**; o isolamento de dados continua no projeto (`TenantContext`/`TenantScope`),
+  ativado na pilha de tenant do painel pelo `EnsureTenantContext` (também persistente para Livewire).
 
 ## Tarefas em andamento
 
-- FASE 03 (TASK-018/019/020/021 concluídas); próximas: TASK-022 (Cadastro de unidades) e
-  TASK-023 (Painel da barbearia).
+- FASE 03 (TASK-018…TASK-023 concluídas); próximas: TASK-024 (Layout administrativo profissional) e
+  TASK-025 (Configurações da empresa).
 
 ## Próximas tarefas
 
-- TASK-022 — Cadastro de unidades.
-- TASK-023 — Painel da barbearia.
+- TASK-024 — Layout administrativo profissional.
+- TASK-025 — Configurações da empresa.
 
 ## Notas de segurança (FASE 02)
 
@@ -83,6 +97,16 @@ próximas tarefas: cadastro de unidades e painel da barbearia.
   senha no aceite (`Password::min(8)` + confirmação), e o token é invalidado após o uso.
 - A notificação de convite é disparada **fora da transação** do onboarding: se a criação de
   empresa/unidade/proprietário falhar, nenhum e-mail é enviado (coberto por teste).
+- **Unidades (TASK-022):** a empresa da unidade nunca vem do payload do formulário — a página resolve
+  a empresa selecionada e a passa explicitamente à Action; o `tenant_id` enviado no payload é
+  ignorado. O nome é único por empresa (validação de formulário, guarda na Action e constraint do
+  banco). Unidades são **soft deleted**, preservando o histórico.
+- **Painel da barbearia (TASK-023):** o painel `app` (`/painel/{tenant:slug}`) só é acessível pelo
+  usuário **de empresa ativo**; o `HasTenants` limita o usuário à sua própria empresa ativa, de modo
+  que acessar outra empresa (ou empresa inativa) resulta em **404**, e o usuário master recebe
+  **403**. O isolamento de dados permanece na camada própria do projeto, ativada pelo
+  `EnsureTenantContext` dentro da pilha de tenant do painel (e como middleware persistente do
+  Livewire), sem depender do Filament.
 
 ## Problemas conhecidos
 
@@ -116,6 +140,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-30 | `php artisan test` | **101 testes, 295 assertions — PASS** (FASE 03: TASK-018…TASK-023, PostgreSQL) |
+| 2026-11-30 | `vendor/bin/pint --dirty` | **Pint PASS** (17 arquivos) |
 | 2026-11-29 | `php artisan test` | **73 testes, 227 assertions — PASS** (FASE 03: TASK-018…TASK-021, PostgreSQL) |
 | 2026-11-29 | `vendor/bin/pint app database tests config routes` | **Pint PASS** (88 arquivos) |
 | 2026-11-29 | `php artisan test` | **42 testes, 134 assertions — PASS** (FASE 03, PostgreSQL) |

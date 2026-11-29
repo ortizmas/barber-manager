@@ -31,8 +31,8 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-019 — Dashboard Master
 - [x] TASK-020 — Cadastro de empresas
 - [x] TASK-021 — Onboarding de empresas
-- [ ] TASK-022 — Cadastro de unidades
-- [ ] TASK-023 — Painel da barbearia
+- [x] TASK-022 — Cadastro de unidades
+- [x] TASK-023 — Painel da barbearia
 - [ ] TASK-024 — Layout administrativo profissional
 - [ ] TASK-025 — Configurações da empresa
 

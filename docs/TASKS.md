@@ -37,15 +37,17 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 | TASK-019 | Dashboard Master | ✅ Concluída | `MasterStatsOverview` (empresas, unidades, usuários da plataforma e de empresas) |
 | TASK-020 | Cadastro de empresas | ✅ Concluída | Actions `CreateTenant`/`UpdateTenant` (regras de negócio fora do Filament), validação de **CNPJ** (`Support\Documents\Cnpj` + `Rules\Cnpj`), slug único, trial configurável (`config/tenant.php`) |
 | TASK-021 | Onboarding de empresas | ✅ Concluída | Action `OnboardTenant`: cria empresa + unidade principal + proprietário (`role owner`) em transação e envia **convite por e-mail** com rota assinada e página de aceite própria |
+| TASK-022 | Cadastro de unidades | ✅ Concluída | CRUD de unidades no painel **Master** (grupo `Plataforma`), escopado por empresa; Actions `CreateBranch`/`UpdateBranch` (normalização em `Concerns\NormalizesBranchData`), `BranchPolicy` e validação de CNPJ |
+| TASK-023 | Painel da barbearia | ✅ Concluída | Painel Filament `app` em `/painel/{tenant:slug}`; `User` implementa `HasTenants` (`canAccessTenant`/`getTenants`); tenancy nativa usada apenas para rota/URL, isolamento mantido por `EnsureTenantContext` |
 
 ## Próximas tarefas desbloqueadas
 
-- TASK-022 — Cadastro de unidades.
-- TASK-023 — Painel da barbearia.
+- TASK-024 — Layout administrativo profissional.
+- TASK-025 — Configurações da empresa.
 
 ## Concluídas recentemente
 
-- FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021.
+- FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023.
 - FASE 02 completa: TASK-009 … TASK-017.
 - FASE 01 completa: TASK-001 … TASK-008.
 
