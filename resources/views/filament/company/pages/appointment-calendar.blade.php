@@ -13,7 +13,8 @@
         $periodStart = $this->periodStart;
         $periodEnd = $this->periodEnd;
         $appointments = $this->appointments;
-        $today = \Carbon\CarbonImmutable::now($this->timezone)->toDateString();
+        $now = \Carbon\CarbonImmutable::now($this->timezone);
+        $today = $now->toDateString();
     @endphp
 
     <section aria-labelledby="calendar-period" class="space-y-4">
@@ -95,6 +96,21 @@
                                 <x-filament::badge :color="$appointment->status->color()" size="sm">
                                     {{ $appointment->status->getLabel() }}
                                 </x-filament::badge>
+
+                                @can('update', $appointment)
+                                    @foreach ($appointment->status->attendanceTransitions() as $target)
+                                        @if ($appointment->canChangeAttendanceStatus($target, $now))
+                                            <x-filament::button
+                                                size="xs"
+                                                :color="$target === \App\Enums\AppointmentStatus::NoShow ? 'gray' : 'primary'"
+                                                class="mt-1 w-full whitespace-normal"
+                                                wire:click="mountAction('transitionAppointment', { appointment: {{ $appointment->id }}, status: '{{ $target->value }}' })"
+                                            >
+                                                {{ $target->attendanceActionLabel() }}
+                                            </x-filament::button>
+                                        @endif
+                                    @endforeach
+                                @endcan
                             </li>
                         @empty
                             <li class="text-sm text-gray-600 dark:text-gray-400">Sem agendamentos</li>

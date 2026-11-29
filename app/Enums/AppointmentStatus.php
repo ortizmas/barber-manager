@@ -36,6 +36,26 @@ enum AppointmentStatus: string implements HasLabel
         };
     }
 
+    /** @return list<self> */
+    public function attendanceTransitions(): array
+    {
+        return match ($this) {
+            self::Scheduled, self::Confirmed => [self::InProgress, self::NoShow],
+            self::InProgress => [self::Completed],
+            default => [],
+        };
+    }
+
+    public function attendanceActionLabel(): ?string
+    {
+        return match ($this) {
+            self::InProgress => 'Iniciar atendimento',
+            self::Completed => 'Concluir atendimento',
+            self::NoShow => 'Registrar ausência',
+            default => null,
+        };
+    }
+
     /** @return list<string> */
     public static function occupyingValues(): array
     {

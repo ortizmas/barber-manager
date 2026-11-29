@@ -52,7 +52,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-034 — Modelagem de agendamentos
 - [x] TASK-035 — Prevenção de conflitos
 - [x] TASK-036 — Calendário administrativo
-- [ ] TASK-037 — Fluxo de atendimento
+- [x] TASK-037 — Fluxo de atendimento
 - [ ] TASK-038 — Cancelamento e reagendamento
 - [ ] TASK-039 — Portal público
 - [ ] TASK-040 — Confirmação de agendamentos

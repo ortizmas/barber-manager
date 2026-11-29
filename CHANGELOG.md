@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-037 — Início e conclusão de atendimento e registro de ausência na agenda administrativa,
+  com histórico de situação e identificação do operador.
+
 - TASK-036 — Agenda administrativa diária e semanal, com filtros e criação de agendamentos
   a partir dos horários disponíveis.
 

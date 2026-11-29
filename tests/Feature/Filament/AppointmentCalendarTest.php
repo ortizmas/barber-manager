@@ -172,6 +172,67 @@ class AppointmentCalendarTest extends TestCase
         $this->assertStringNotContainsString('Cliente Externo', $html);
     }
 
+    public function test_manager_can_start_and_complete_an_appointment_from_the_calendar(): void
+    {
+        $actor = $this->signIn(Role::Manager);
+        $data = $this->catalogue($this->tenant, 'Cliente Atendimento');
+        $this->appointment($this->tenant, $data, '2026-12-07 13:00:00', '2026-12-07 13:30:00');
+        $appointmentId = app(TenantContext::class)->run($this->tenant, fn () => Appointment::query()->where('customer_id', $data['customer_id'])->value('id'));
+
+        $page = $this->get($this->url())->assertOk()->assertSee('Iniciar atendimento')->assertDontSee('Registrar ausência');
+        $mount = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'transitionAppointment', ['appointment' => $appointmentId, 'status' => AppointmentStatus::InProgress->value],
+        ])->assertOk();
+        $response = $this->updateSnapshot($this->snapshot($mount), [], 'callMountedAction')->assertOk();
+        $this->assertDatabaseHas('appointments', ['id' => $appointmentId, 'status' => AppointmentStatus::InProgress->value]);
+        $this->assertStringContainsString('Concluir atendimento', $response->json('components.0.effects.html'));
+
+        $mount = $this->updateSnapshot($this->snapshot($response), [], 'mountAction', [
+            'transitionAppointment', ['appointment' => $appointmentId, 'status' => AppointmentStatus::Completed->value],
+        ])->assertOk();
+        $this->updateSnapshot($this->snapshot($mount), [], 'callMountedAction')->assertOk();
+        $this->assertDatabaseHas('appointments', ['id' => $appointmentId, 'status' => AppointmentStatus::Completed->value]);
+        $this->assertDatabaseHas('appointment_status_changes', [
+            'appointment_id' => $appointmentId,
+            'actor_id' => $actor->id,
+            'previous_status' => AppointmentStatus::InProgress->value,
+            'new_status' => AppointmentStatus::Completed->value,
+        ]);
+    }
+
+    public function test_workflow_cannot_be_mounted_for_a_foreign_appointment_or_by_a_viewer(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-07 13:00:00 UTC'));
+        $local = $this->catalogue($this->tenant, 'Cliente Local');
+        $foreign = $this->catalogue($this->other, 'Cliente Externo');
+        $this->appointment($this->tenant, $local, '2026-12-07 13:00:00', '2026-12-07 13:30:00');
+        $this->appointment($this->other, $foreign, '2026-12-07 13:00:00', '2026-12-07 13:30:00');
+        $localId = app(TenantContext::class)->run($this->tenant, fn () => Appointment::query()->where('customer_id', $local['customer_id'])->value('id'));
+        $foreignId = app(TenantContext::class)->run($this->other, fn () => Appointment::query()->where('customer_id', $foreign['customer_id'])->value('id'));
+
+        $this->signIn(Role::Barber);
+        $page = $this->get($this->url())->assertOk()->assertDontSee('Registrar ausência');
+        $response = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'transitionAppointment', ['appointment' => $localId, 'status' => AppointmentStatus::NoShow->value],
+        ])->assertOk();
+        $this->assertEmpty(json_decode($this->snapshot($response), true, flags: JSON_THROW_ON_ERROR)['data']['mountedActions'][0]);
+
+        $this->signIn(Role::Manager);
+        $page = $this->get($this->url())->assertOk()->assertSee('Registrar ausência');
+        $response = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'transitionAppointment', ['appointment' => $foreignId, 'status' => AppointmentStatus::NoShow->value],
+        ])->assertOk();
+        $this->assertEmpty(json_decode($this->snapshot($response), true, flags: JSON_THROW_ON_ERROR)['data']['mountedActions'][0]);
+        $this->assertDatabaseEmpty('appointment_status_changes');
+
+        $mount = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'transitionAppointment', ['appointment' => $localId, 'status' => AppointmentStatus::NoShow->value],
+        ])->assertOk();
+        $this->updateSnapshot($this->snapshot($mount), [], 'callMountedAction')->assertOk();
+        $this->assertDatabaseHas('appointments', ['id' => $localId, 'status' => AppointmentStatus::NoShow->value]);
+        $this->assertDatabaseHas('appointments', ['id' => $foreignId, 'status' => AppointmentStatus::Scheduled->value]);
+    }
+
     private function openBooking(TestResponse $page, array $data): TestResponse
     {
         $mounted = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', ['book'])->assertOk();

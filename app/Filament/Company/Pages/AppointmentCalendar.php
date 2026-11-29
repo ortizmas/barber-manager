@@ -3,6 +3,7 @@
 namespace App\Filament\Company\Pages;
 
 use App\Actions\Appointments\BookAppointment;
+use App\Actions\Appointments\ChangeAppointmentStatus;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Branch;
@@ -18,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -184,6 +186,42 @@ class AppointmentCalendar extends Page
                 ->successNotificationTitle('Agendamento criado')
                 ->action(fn (array $data) => $this->book($data)),
         ];
+    }
+
+    public function transitionAppointmentAction(): Action
+    {
+        return Action::make('transitionAppointment')
+            ->record(function (array $arguments): ?Appointment {
+                $id = filter_var($arguments['appointment'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+                return $id === false ? null : Appointment::query()->find($id);
+            })
+            ->authorize(fn (?Appointment $record, array $arguments): bool => $record !== null
+                && Gate::allows('update', $record)
+                && $this->attendanceTarget($arguments)?->attendanceActionLabel() !== null)
+            ->requiresConfirmation()
+            ->modalHeading(fn (array $arguments): ?string => $this->attendanceTarget($arguments)?->attendanceActionLabel())
+            ->modalSubmitActionLabel('Confirmar')
+            ->action(function (Appointment $record, array $arguments): void {
+                try {
+                    $target = $this->attendanceTarget($arguments);
+                    abort_unless($target?->attendanceActionLabel() !== null, 422);
+
+                    app(ChangeAppointmentStatus::class)->handle($record, $target);
+                    Notification::make()->success()->title('Situação atualizada')->send();
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title($exception->errors()['status'][0])->send();
+                }
+
+                $this->refreshPeriod();
+            });
+    }
+
+    private function attendanceTarget(array $arguments): ?AppointmentStatus
+    {
+        $status = $arguments['status'] ?? null;
+
+        return is_string($status) ? AppointmentStatus::tryFrom($status) : null;
     }
 
     private function setDate(string $date): void
