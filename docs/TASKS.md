@@ -56,6 +56,10 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-031 — Horários de trabalho](tasks/TASK-031.md) — `COMPLETED`.
 - [TASK-032 — Bloqueios e indisponibilidades](tasks/TASK-032.md) — `COMPLETED`.
 
+## FASE 05 — Agenda
+
+- [TASK-033 — Motor de disponibilidade](tasks/TASK-033.md) — `COMPLETED`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.

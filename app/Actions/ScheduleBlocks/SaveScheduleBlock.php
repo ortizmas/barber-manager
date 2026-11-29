@@ -5,6 +5,7 @@ namespace App\Actions\ScheduleBlocks;
 use App\Models\Branch;
 use App\Models\Professional;
 use App\Models\ScheduleBlock;
+use App\Support\LocalDateTime;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use DateTimeZone;
@@ -14,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class SaveScheduleBlock
 {
-    public const LOCAL_DATETIME_FORMAT = 'Y-m-d\TH:i';
+    public const LOCAL_DATETIME_FORMAT = LocalDateTime::FORMAT;
 
     public const REASON_MAX_LENGTH = 255;
 
@@ -78,24 +79,16 @@ class SaveScheduleBlock
 
     private function toUtc(string $value, DateTimeZone $timezone, string $field): CarbonImmutable
     {
-        $date = CarbonImmutable::createFromFormat('!'.self::LOCAL_DATETIME_FORMAT, $value, $timezone);
+        $instants = LocalDateTime::instants($value, $timezone);
 
-        if ($date->format(self::LOCAL_DATETIME_FORMAT) !== $value) {
+        if ($instants === []) {
             throw ValidationException::withMessages([$field => 'Este horário local não existe no fuso da barbearia.']);
         }
 
-        $timestamp = $date->getTimestamp();
-        $transitions = $timezone->getTransitions($timestamp - 86400, $timestamp + 86400) ?: [];
-
-        // Another offset can map the same wall time to a different instant when clocks move back.
-        foreach ($transitions as $transition) {
-            $offset = $transition['offset'];
-            if ($offset !== $date->getOffset() && $date->setTimestamp($timestamp + $date->getOffset() - $offset)
-                ->format(self::LOCAL_DATETIME_FORMAT) === $value) {
-                throw ValidationException::withMessages([$field => 'Este horário local ocorre duas vezes no fuso da barbearia. Escolha outro horário.']);
-            }
+        if (count($instants) > 1) {
+            throw ValidationException::withMessages([$field => 'Este horário local ocorre duas vezes no fuso da barbearia. Escolha outro horário.']);
         }
 
-        return $date->utc();
+        return $instants[0];
     }
 }

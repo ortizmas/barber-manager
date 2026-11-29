@@ -4,15 +4,15 @@ _Última atualização: 2026-11-30_
 
 ## Fase atual
 
-**FASE 04 — Cadastros operacionais concluídos.** Na FASE 03, Painel Master (TASK-018), Dashboard Master
+**FASE 05 — Agenda em andamento.** Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
 configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de clientes (TASK-026), profissionais (TASK-027), categorias de serviços (TASK-028) e serviços (TASK-029) estão concluídos. O vínculo entre profissionais e serviços (TASK-030), os horários de trabalho (TASK-031) e os bloqueios (TASK-032) também foram concluídos.
 
 ## Tarefa atual
 
-[TASK-032 — Bloqueios e indisponibilidades](tasks/TASK-032.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-033 — Motor de disponibilidade.
+[TASK-033 — Motor de disponibilidade](tasks/TASK-033.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-034 — Modelagem de agendamentos.
 
 ## Tarefas concluídas
 
@@ -92,6 +92,9 @@ Próxima tarefa do roadmap: TASK-033 — Motor de disponibilidade.
 - TASK-032 — Bloqueios por profissional, unidade ou ambos, com período armazenado em UTC e
   apresentação no fuso da empresa. Referências protegidas por chaves compostas.
 
+- TASK-033 — Consulta de disponibilidade por unidade, serviço e data local, com profissional
+  opcional, grade de 15 minutos, duração do serviço e bloqueios ativos.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -165,6 +168,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de `FindAvailableSlotsTest` e `ScheduleBlockPanelTest` | **15 testes, 73 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **159 testes, 689 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --filter=ScheduleBlockPanelTest` | **6 testes, 52 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **150 testes, 668 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --filter=WorkSchedulePanelTest` | **6 testes, 47 asserções — PASS** (PostgreSQL) |

@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-033 — Motor de disponibilidade por data, unidade e serviço, com profissional opcional.
+  O cálculo considera duração, turnos ativos e bloqueios.
+
 - TASK-032 — Bloqueios de horário por profissional, unidade ou ambos, com horário local no painel
   e persistência em UTC.
 
