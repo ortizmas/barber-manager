@@ -74,6 +74,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-043 — Métodos de pagamento](tasks/TASK-043.md) — `COMPLETED`.
 - [TASK-044 — Receitas e despesas](tasks/TASK-044.md) — `COMPLETED`.
 - [TASK-045 — Contas a pagar e receber](tasks/TASK-045.md) — `COMPLETED`.
+- [TASK-046 — Abertura e fechamento de caixa](tasks/TASK-046.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

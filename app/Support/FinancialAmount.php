@@ -4,7 +4,9 @@ namespace App\Support;
 
 final class FinancialAmount
 {
-    public const RULES = ['bail', 'required', 'string', 'regex:/\A[0-9]{1,10}(?:\.[0-9]{1,2})?\z/', 'numeric', 'gt:0'];
+    public const NON_NEGATIVE_RULES = ['bail', 'required', 'string', 'regex:/\A[0-9]{1,10}(?:\.[0-9]{1,2})?\z/', 'numeric'];
+
+    public const RULES = [...self::NON_NEGATIVE_RULES, 'gt:0'];
 
     public static function normalize(mixed $value): mixed
     {

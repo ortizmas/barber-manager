@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['branch_id', 'financial_category_id', 'payment_method_id', 'created_by', 'request_id', 'type', 'description', 'amount', 'currency', 'occurred_on'])]
+#[Fillable(['branch_id', 'financial_category_id', 'payment_method_id', 'created_by', 'cash_session_id', 'request_id', 'type', 'description', 'amount', 'currency', 'occurred_on'])]
 class FinancialEntry extends Model
 {
     use BelongsToTenant;

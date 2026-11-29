@@ -11,8 +11,8 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-045 — Contas a pagar e receber](tasks/TASK-045.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-046 — Abertura e fechamento de caixa.
+[TASK-046 — Abertura e fechamento de caixa](tasks/TASK-046.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-047 — Pagamentos de atendimentos.
 
 ## Tarefas concluídas
 
@@ -131,6 +131,9 @@ Próxima tarefa do roadmap: TASK-046 — Abertura e fechamento de caixa.
 - TASK-045 — Contas a pagar e receber com vencimento, cancelamento auditável e baixa integral
   atômica vinculada a um lançamento realizado.
 
+- TASK-046 — Abertura e fechamento de caixa por unidade, vínculo de lançamentos em dinheiro
+  e conferência auditável de saldo esperado, contado e diferença.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -204,6 +207,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de caixa, lançamentos e contas | **14 testes, 110 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **235 testes, 1345 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de contas, lançamentos e categorias | **16 testes, 140 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **231 testes, 1313 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de lançamentos, categorias financeiras e métodos de pagamento | **18 testes, 165 asserções — PASS** (PostgreSQL) |

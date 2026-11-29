@@ -3,7 +3,9 @@
 namespace App\Actions\FinancialEntries;
 
 use App\Enums\FinancialCategoryType;
+use App\Enums\PaymentMethodType;
 use App\Models\Branch;
+use App\Models\CashSession;
 use App\Models\FinancialCategory;
 use App\Models\FinancialEntry;
 use App\Models\FinancialObligation;
@@ -86,13 +88,21 @@ class RecordFinancialEntry
             'created_by' => Auth::id(),
         ];
 
-        return DB::transaction(function () use ($requestId, $attributes, $tenant, $currency): FinancialEntry {
+        return DB::transaction(function () use ($requestId, $attributes, $tenant, $currency, $today): FinancialEntry {
             $key = ['request_id' => strtolower($requestId)];
             $entry = FinancialEntry::query()->where($key)->first();
 
             if ($entry === null) {
-                $this->validateReferences($attributes, $currency !== null);
-                $entry = FinancialEntry::query()->createOrFirst($key, $attributes + ['currency' => $currency ?? $tenant->currency]);
+                $method = $this->validateReferences($attributes, $currency !== null);
+                $entryCurrency = $currency ?? $tenant->currency;
+                $sessionId = $method->type === PaymentMethodType::Cash && $attributes['occurred_on'] === $today
+                    ? CashSession::query()->where('branch_id', $attributes['branch_id'])->where('currency', $entryCurrency)
+                        ->whereNull('closed_at')->value('id')
+                    : null;
+
+                $entry = FinancialEntry::query()->createOrFirst($key, $attributes + [
+                    'currency' => $entryCurrency, 'cash_session_id' => $sessionId,
+                ]);
             }
 
             if ($entry->fill($attributes)->isDirty() || ($currency !== null && $entry->currency !== $currency)) {
@@ -105,22 +115,29 @@ class RecordFinancialEntry
         });
     }
 
-    private function validateReferences(array $attributes, bool $forObligation): void
+    private function validateReferences(array $attributes, bool $forObligation): PaymentMethod
     {
-        $references = ['payment_method_id' => PaymentMethod::query()];
+        $references = [
+            'branch_id' => $forObligation ? Branch::withTrashed() : Branch::query()->where('is_active', true),
+        ];
+
         if (! $forObligation) {
-            $references = [
-                'branch_id' => Branch::query(),
-                'financial_category_id' => FinancialCategory::query()->where('type', $attributes['type']->value),
-            ] + $references;
+            $references['financial_category_id'] = FinancialCategory::query()
+                ->where('type', $attributes['type']->value)->where('is_active', true);
         }
 
         foreach ($references as $field => $query) {
-            if ($query->where('is_active', true)->sharedLock()->find($attributes[$field]) === null) {
+            if ($query->sharedLock()->find($attributes[$field]) === null) {
                 throw ValidationException::withMessages([
                     'data.'.$field => 'Selecione uma opção ativa e compatível desta empresa.',
                 ]);
             }
         }
+
+        $method = PaymentMethod::query()->where('is_active', true)->sharedLock()->find($attributes['payment_method_id']);
+
+        return $method ?? throw ValidationException::withMessages([
+            'data.payment_method_id' => 'Selecione uma opção ativa e compatível desta empresa.',
+        ]);
     }
 }

@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-046 — Abertura e fechamento de caixa por unidade, com saldo esperado, valor contado
+  e diferença registrados no histórico.
+
 - TASK-045 — Contas a pagar e receber com vencimento, cancelamento auditável e baixa integral
   vinculada a um único lançamento financeiro.
 

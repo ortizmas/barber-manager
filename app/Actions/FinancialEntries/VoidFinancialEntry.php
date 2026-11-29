@@ -2,6 +2,8 @@
 
 namespace App\Actions\FinancialEntries;
 
+use App\Models\Branch;
+use App\Models\CashSession;
 use App\Models\FinancialEntry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -21,10 +23,15 @@ class VoidFinancialEntry
         ], [], ['reason' => 'motivo'])->validate()['reason'];
 
         return DB::transaction(function () use ($entry, $reason): FinancialEntry {
+            Branch::withTrashed()->sharedLock()->findOrFail($entry->branch_id);
             $record = FinancialEntry::query()->lockForUpdate()->findOrFail($entry->id);
 
             if ($record->voided_at !== null) {
                 throw ValidationException::withMessages(['reason' => 'Este lançamento já foi cancelado.']);
+            }
+
+            if ($record->cash_session_id !== null && CashSession::query()->whereKey($record->cash_session_id)->whereNotNull('closed_at')->exists()) {
+                throw ValidationException::withMessages(['reason' => 'Este lançamento pertence a um caixa fechado.']);
             }
 
             if ($record->obligation()->exists()) {

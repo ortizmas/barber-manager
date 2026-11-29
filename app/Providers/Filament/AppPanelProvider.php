@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Company\Pages\AppointmentCalendar;
+use App\Filament\Company\Resources\CashSessions\CashSessionResource;
 use App\Filament\Company\Resources\Customers\CustomerResource;
 use App\Filament\Company\Resources\FinancialCategories\FinancialCategoryResource;
 use App\Filament\Company\Resources\FinancialEntries\FinancialEntryResource;
@@ -63,7 +64,7 @@ class AppPanelProvider extends PanelProvider
                 Dashboard::class,
                 AppointmentCalendar::class,
             ])
-            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class])
+            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class])
             ->widgets([
                 AccountWidget::class,
             ])
