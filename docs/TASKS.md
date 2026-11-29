@@ -43,7 +43,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 
 ## Próximas tarefas desbloqueadas
 
-- TASK-025 — Configurações da empresa.
+- [TASK-025 — Configurações da empresa](tasks/TASK-025.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

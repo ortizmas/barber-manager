@@ -16,6 +16,13 @@ use App\Models\User;
  */
 class TenantPolicy
 {
+    public function manageSettings(User $user, Tenant $tenant): bool
+    {
+        return ! $tenant->trashed()
+            && $user->canAccessTenant($tenant)
+            && $user->can(Permission::SettingsManage->value);
+    }
+
     public function viewAny(User $user): bool
     {
         return $this->manage($user);

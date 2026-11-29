@@ -7,7 +7,7 @@ _Última atualização: 2026-11-30_
 **FASE 03 — Painéis administrativos (em andamento).** Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
-próxima tarefa: configurações da empresa.
+configurações da empresa (TASK-025) concluídas.
 
 ## Tarefas concluídas
 
@@ -62,14 +62,9 @@ próxima tarefa: configurações da empresa.
   os tokens e aplica **sidebar lateral esquerda escura** (`ink` `#111827`) com destaques dourados,
   superfície de conteúdo em `canvas` — registrado via `viteTheme` nos painéis `admin` (Master) e
   `app` (barbearia), com fonte *Instrument Sans*, `Width::Full` e sidebar recolhível no desktop.
-
-## Tarefas em andamento
-
-- FASE 03 (TASK-018…TASK-024 concluídas); próxima: TASK-025 (Configurações da empresa).
-
-## Próximas tarefas
-
-- TASK-025 — Configurações da empresa.
+- TASK-025 — Configurações da empresa (`COMPLETED`): perfil da própria empresa no painel da barbearia,
+  com edição de identificação, contatos, fuso, moeda e cores via `UpdateTenant`. A policy
+  exige `settings.manage` e vínculo ativo. Ver [especificação e validações](tasks/TASK-025.md).
 
 ## Notas de segurança (FASE 02)
 
@@ -144,6 +139,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test --filter=CompanySettingsTest` | **4 testes, 21 assertions — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **111 testes, 335 assertions — PASS** (PostgreSQL) |
 | 2026-11-30 | `php artisan test` | **107 testes, 314 assertions — PASS** (FASE 03: TASK-018…TASK-024, PostgreSQL) |
 | 2026-11-30 | `vendor/bin/pint --test` | **Pint PASS** (107 arquivos) |
 | 2026-11-30 | `npm run build` | Vite 8 build OK — tema dos painéis `theme--83Iuf_z.css` (714 kB / 72,7 kB gzip) |

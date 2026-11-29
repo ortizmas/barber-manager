@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\CompanySettings;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Models\Tenant;
 use Filament\Http\Middleware\Authenticate;
@@ -46,6 +47,7 @@ class AppPanelProvider extends PanelProvider
             ->maxContentWidth(Width::Full)
             ->sidebarCollapsibleOnDesktop()
             ->tenant(Tenant::class, 'slug')
+            ->tenantProfile(CompanySettings::class)
             ->pages([
                 Dashboard::class,
             ])
