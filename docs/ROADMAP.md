@@ -68,7 +68,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-047 — Pagamentos de atendimentos
 - [x] TASK-048 — Comissões
 - [x] TASK-049 — Pagamento de comissões
-- [ ] TASK-050 — Relatórios financeiros
+- [x] TASK-050 — Relatórios financeiros
 
 ## FASE 07 — Estoque e fidelização
 

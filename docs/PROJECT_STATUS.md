@@ -1,18 +1,21 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-11-30_
+_Última atualização: 2026-11-29_
 
 ## Fase atual
 
-**FASE 06 — Financeiro em andamento.** Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
+**FASE 06 — Financeiro concluído.** Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
 configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de clientes (TASK-026), profissionais (TASK-027), categorias de serviços (TASK-028) e serviços (TASK-029) estão concluídos. O vínculo entre profissionais e serviços (TASK-030), os horários de trabalho (TASK-031) e os bloqueios (TASK-032) também foram concluídos.
 
 ## Tarefa atual
 
-[TASK-049 — Pagamento de comissões](tasks/TASK-049.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-050 — Relatórios financeiros.
+[TASK-050 — Relatórios financeiros](tasks/TASK-050.md) — `COMPLETED`.
+
+## Próximo passo
+
+TASK-051 — Cadastro de produtos (FASE 07 — Estoque e fidelização).
 
 ## Tarefas concluídas
 
@@ -143,6 +146,9 @@ Próxima tarefa do roadmap: TASK-050 — Relatórios financeiros.
 - TASK-049 — Pagamento de comissões com despesa única vinculada, valor e moeda preservados
   e integração ao caixa para dinheiro.
 
+- TASK-050 — Relatórios financeiros por período e unidade, com totais por moeda, contas
+  em aberto e vencidas e detalhamento paginado por categoria.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -216,6 +222,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test --filter=FinancialReportPanelTest` | **4 testes, 37 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **253 testes, 1463 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-11-29 | Testes de pagamento de comissões e regressões financeiras | **18 testes, 113 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **249 testes, 1426 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de comissões, pagamentos e concorrência | **15 testes, 82 asserções — PASS** (PostgreSQL) |
