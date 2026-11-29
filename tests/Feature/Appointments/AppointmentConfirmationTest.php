@@ -1,0 +1,268 @@
+<?php
+
+namespace Tests\Feature\Appointments;
+
+use App\Actions\Appointments\ChangeAppointmentStatus;
+use App\Actions\Appointments\IssueAppointmentConfirmation;
+use App\Actions\Appointments\RescheduleAppointment;
+use App\Enums\AppointmentStatus;
+use App\Enums\Role;
+use App\Enums\TenantStatus;
+use App\Filament\Company\Pages\AppointmentCalendar;
+use App\Models\Appointment;
+use App\Models\Branch;
+use App\Models\Customer;
+use App\Models\Professional;
+use App\Models\Service;
+use App\Models\ServiceCategory;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Models\WorkSchedule;
+use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Tests\Feature\Filament\UpdatesLivewirePage;
+use Tests\TestCase;
+
+class AppointmentConfirmationTest extends TestCase
+{
+    use RefreshDatabase;
+    use UpdatesLivewirePage;
+
+    private Tenant $tenant;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
+        $this->tenant = Tenant::factory()->create(['timezone' => 'America/Manaus']);
+        $this->travelTo(CarbonImmutable::parse('2026-12-07 12:00:00 UTC'));
+    }
+
+    public function test_operator_can_confirm_a_reservation_from_the_calendar(): void
+    {
+        $actor = $this->signIn(Role::Receptionist);
+        $appointment = $this->appointment($this->tenant);
+        $page = $this->get($this->calendarUrl())->assertOk()->assertSee('Confirmar')->assertSee('Gerar link');
+        $mounted = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'transitionAppointment', ['appointment' => $appointment->id, 'status' => AppointmentStatus::Confirmed->value],
+        ])->assertOk();
+
+        $this->updateSnapshot($mounted->json('components.0.snapshot'), [], 'callMountedAction')
+            ->assertOk()->assertSee('Confirmado');
+        $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'status' => AppointmentStatus::Confirmed->value]);
+        $this->assertDatabaseHas('appointment_status_changes', [
+            'appointment_id' => $appointment->id,
+            'actor_id' => $actor->id,
+            'previous_status' => AppointmentStatus::Scheduled->value,
+            'new_status' => AppointmentStatus::Confirmed->value,
+        ]);
+    }
+
+    public function test_confirmation_link_generated_in_the_calendar_requires_post_and_is_idempotent(): void
+    {
+        $this->signIn(Role::Manager);
+        $appointment = $this->appointment($this->tenant);
+        $page = $this->get($this->calendarUrl())->assertOk();
+        $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'confirmationLink', ['appointment' => $appointment->id],
+        ])->assertOk();
+        $state = json_decode($modal->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR);
+        $link = $state['data']['mountedActions'][0][0][0]['data'][0]['link'];
+        $token = basename($link);
+
+        $this->assertSame(48, strlen($token));
+        $this->assertDatabaseHas('appointments', [
+            'id' => $appointment->id,
+            'confirmation_token_hash' => hash('sha256', $token),
+            'confirmation_expires_at' => '2026-12-07 13:00:00',
+        ]);
+        $record = app(TenantContext::class)->run($this->tenant, fn () => Appointment::query()->findOrFail($appointment->id));
+        $this->assertArrayNotHasKey('confirmation_token_hash', $record->toArray());
+
+        $this->app['auth']->forgetGuards();
+        $this->assertGuest();
+
+        $this->get($link)->assertOk()
+            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee('Confirmar agendamento')
+            ->assertSee('07/12/2026 09:00')
+            ->assertDontSee('Cliente Confidencial')
+            ->assertDontSee('11999990000');
+        $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'status' => AppointmentStatus::Scheduled->value]);
+
+        $this->post($link)->assertRedirect($link);
+        $this->get($link)->assertOk()->assertSee('Agendamento confirmado.');
+        $this->post($link)->assertRedirect($link);
+        $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'status' => AppointmentStatus::Confirmed->value]);
+        $this->assertDatabaseHas('appointment_status_changes', [
+            'appointment_id' => $appointment->id,
+            'actor_id' => null,
+            'previous_status' => AppointmentStatus::Scheduled->value,
+            'new_status' => AppointmentStatus::Confirmed->value,
+        ]);
+        $this->assertDatabaseCount('appointment_status_changes', 1);
+        $this->assertFalse(app(TenantContext::class)->has());
+    }
+
+    public function test_link_rotation_expiry_and_foreign_company_are_rejected(): void
+    {
+        $this->signIn(Role::Manager);
+        $appointment = $this->appointment($this->tenant, '2026-12-11 13:00:00');
+        $oldLink = $this->issue($appointment);
+        $link = $this->issue($appointment);
+        $this->get($oldLink)->assertNotFound();
+        $this->assertDatabaseHas('appointments', [
+            'id' => $appointment->id,
+            'confirmation_expires_at' => '2026-12-09 12:00:00',
+        ]);
+
+        $foreign = Tenant::factory()->create();
+        $this->get(route('appointment-confirmation.show', [
+            'tenant' => $foreign, 'appointment' => $appointment->id, 'token' => basename($link),
+        ]))->assertNotFound();
+
+        $token = basename($link);
+        $tampered = substr($token, 0, -1).(str_ends_with($token, 'A') ? 'B' : 'A');
+        $this->post(str_replace($token, $tampered, $link))->assertNotFound();
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-09 12:00:00 UTC'));
+        $this->get($link)->assertNotFound();
+        $this->post($link)->assertNotFound();
+        $this->assertDatabaseEmpty('appointment_status_changes');
+    }
+
+    public function test_rescheduling_invalidates_the_previous_confirmation_link(): void
+    {
+        $this->signIn(Role::Manager);
+        $appointment = $this->appointment($this->tenant);
+        $link = $this->issue($appointment);
+
+        $context = app(TenantContext::class);
+        $context->run($this->tenant, function () use ($appointment): void {
+            WorkSchedule::query()->create([
+                'branch_id' => $appointment->branch_id,
+                'professional_id' => $appointment->professional_id,
+                'weekday' => 1,
+                'starts_at' => '09:00',
+                'ends_at' => '11:00',
+                'is_active' => true,
+            ]);
+
+            app(RescheduleAppointment::class)->handle(
+                $appointment, $appointment->branch_id, $appointment->professional_id, CarbonImmutable::parse('2026-12-07 13:15:00 UTC'),
+            );
+        });
+
+        $this->get($link)->assertNotFound();
+        $this->post($link)->assertNotFound();
+        $this->assertDatabaseHas('appointments', [
+            'id' => $appointment->id,
+            'status' => AppointmentStatus::Scheduled->value,
+            'confirmation_token_hash' => null,
+            'confirmation_expires_at' => null,
+        ]);
+    }
+
+    public function test_read_only_staff_cannot_generate_a_link_and_csrf_is_required_for_confirmation(): void
+    {
+        $this->signIn(Role::Barber);
+        $appointment = $this->appointment($this->tenant);
+
+        $page = $this->get($this->calendarUrl())->assertOk()->assertDontSee('Gerar link');
+        $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'confirmationLink', ['appointment' => $appointment->id],
+        ])->assertOk();
+        $state = json_decode($modal->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertEmpty($state['data']['mountedActions'][0]);
+
+        $this->signIn(Role::Manager);
+        $link = $this->issue($appointment);
+        $this->app->instance('env', 'local');
+
+        try {
+            $this->post($link)->assertStatus(419);
+        } finally {
+            $this->app->instance('env', 'testing');
+        }
+
+        $this->tenant->update(['status' => TenantStatus::Suspended]);
+        $this->get($link)->assertNotFound();
+        $this->assertDatabaseEmpty('appointment_status_changes');
+    }
+
+    public function test_canceling_a_reservation_or_reaching_its_start_prevents_confirmation(): void
+    {
+        $this->signIn(Role::Manager);
+        $canceled = $this->appointment($this->tenant);
+        $link = $this->issue($canceled);
+        $context = app(TenantContext::class);
+        $context->run($this->tenant, fn () => app(ChangeAppointmentStatus::class)->cancel($canceled, 'Pedido do cliente'));
+        $this->get($link)->assertNotFound();
+        $this->post($link)->assertNotFound();
+
+        $due = $this->appointment($this->tenant, '2026-12-07 14:00:00');
+        $this->travelTo(CarbonImmutable::parse('2026-12-07 14:00:00 UTC'));
+
+        try {
+            $context->run($this->tenant, fn () => app(ChangeAppointmentStatus::class)->handle($due, AppointmentStatus::Confirmed));
+            self::fail('A confirmação foi aceita após o início do agendamento.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
+        $this->assertDatabaseHas('appointments', ['id' => $due->id, 'status' => AppointmentStatus::Scheduled->value]);
+        $this->assertDatabaseCount('appointment_status_changes', 1);
+    }
+
+    private function issue(Appointment $appointment): string
+    {
+        return app(TenantContext::class)->run($this->tenant, fn () => app(IssueAppointmentConfirmation::class)->handle($appointment));
+    }
+
+    private function calendarUrl(): string
+    {
+        return '/painel/'.$this->tenant->slug.'/agenda';
+    }
+
+    private function signIn(Role $role): User
+    {
+        $user = User::factory()->forTenant($this->tenant)->create();
+        $user->assignRole($role->value);
+        $this->actingAs($user);
+
+        return $user;
+    }
+
+    private function appointment(Tenant $tenant, string $start = '2026-12-07 13:00:00'): Appointment
+    {
+        return app(TenantContext::class)->run($tenant, function () use ($tenant, $start): Appointment {
+            $branch = Branch::factory()->for($tenant)->create();
+            $customer = Customer::query()->create(['name' => 'Cliente Confidencial', 'phone' => '11999990000']);
+            $professional = Professional::query()->create(['name' => 'Profissional']);
+            $category = ServiceCategory::query()->firstOrCreate(['name' => 'Categoria']);
+            $service = Service::query()->firstOrCreate(['name' => 'Corte'], [
+                'service_category_id' => $category->id,
+                'price' => '45.00',
+                'duration_minutes' => 30,
+            ]);
+            $professional->services()->attach($service->id, ['tenant_id' => $tenant->id]);
+            $startsAt = CarbonImmutable::parse($start, 'UTC');
+
+            return Appointment::query()->create([
+                'branch_id' => $branch->id,
+                'customer_id' => $customer->id,
+                'professional_id' => $professional->id,
+                'service_id' => $service->id,
+                'starts_at' => $startsAt,
+                'ends_at' => $startsAt->addMinutes(30),
+                'price' => $service->price,
+                'currency' => $tenant->currency,
+            ]);
+        });
+    }
+}

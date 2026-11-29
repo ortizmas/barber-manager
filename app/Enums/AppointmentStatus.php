@@ -46,9 +46,10 @@ enum AppointmentStatus: string implements HasLabel
         };
     }
 
-    public function attendanceActionLabel(): ?string
+    public function calendarActionLabel(): ?string
     {
         return match ($this) {
+            self::Confirmed => 'Confirmar agendamento',
             self::InProgress => 'Iniciar atendimento',
             self::Completed => 'Concluir atendimento',
             self::NoShow => 'Registrar ausência',

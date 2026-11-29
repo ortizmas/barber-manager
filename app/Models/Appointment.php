@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['branch_id', 'customer_id', 'professional_id', 'service_id', 'starts_at', 'ends_at', 'status', 'price', 'currency'])]
+#[Hidden(['confirmation_token_hash', 'confirmation_expires_at'])]
 class Appointment extends Model
 {
     use BelongsToTenant;
@@ -28,6 +30,7 @@ class Appointment extends Model
             'ends_at' => 'immutable_datetime',
             'status' => AppointmentStatus::class,
             'price' => 'decimal:2',
+            'confirmation_expires_at' => 'immutable_datetime',
         ];
     }
 
@@ -41,6 +44,21 @@ class Appointment extends Model
     {
         return in_array($target, $this->status->attendanceTransitions(), true)
             && ($target !== AppointmentStatus::NoShow || $at >= $this->starts_at);
+    }
+
+    public function canConfirm(CarbonImmutable $at): bool
+    {
+        return $this->status === AppointmentStatus::Scheduled && $at < $this->starts_at;
+    }
+
+    public function acceptsConfirmationToken(string $token, CarbonImmutable $at): bool
+    {
+        return ($this->canConfirm($at) || $this->status === AppointmentStatus::Confirmed)
+            && $at < $this->starts_at
+            && $this->confirmation_expires_at !== null
+            && $at < $this->confirmation_expires_at
+            && $this->confirmation_token_hash !== null
+            && hash_equals($this->confirmation_token_hash, hash('sha256', $token));
     }
 
     public function canChangeReservation(): bool

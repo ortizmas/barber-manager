@@ -98,6 +98,24 @@
                                 </x-filament::badge>
 
                                 @can('update', $appointment)
+                                    @if ($appointment->canConfirm($now))
+                                        <x-filament::button
+                                            size="xs"
+                                            color="gray"
+                                            class="mt-1 w-full"
+                                            wire:click="mountAction('transitionAppointment', { appointment: {{ $appointment->id }}, status: 'confirmed' })"
+                                        >
+                                            Confirmar
+                                        </x-filament::button>
+                                        <x-filament::button
+                                            size="xs"
+                                            color="gray"
+                                            class="mt-1 w-full"
+                                            wire:click="mountAction('confirmationLink', { appointment: {{ $appointment->id }} })"
+                                        >
+                                            Gerar link
+                                        </x-filament::button>
+                                    @endif
                                     @foreach ($appointment->status->attendanceTransitions() as $target)
                                         @if ($appointment->canChangeAttendanceStatus($target, $now))
                                             <x-filament::button
@@ -106,7 +124,7 @@
                                                 class="mt-1 w-full whitespace-normal"
                                                 wire:click="mountAction('transitionAppointment', { appointment: {{ $appointment->id }}, status: '{{ $target->value }}' })"
                                             >
-                                                {{ $target->attendanceActionLabel() }}
+                                                {{ $target->calendarActionLabel() }}
                                             </x-filament::button>
                                         @endif
                                     @endforeach

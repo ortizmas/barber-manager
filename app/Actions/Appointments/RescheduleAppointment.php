@@ -55,6 +55,8 @@ class RescheduleAppointment
                 'status' => AppointmentStatus::Scheduled,
             ]);
 
+            $record->forceFill(['confirmation_token_hash' => null, 'confirmation_expires_at' => null]);
+
             if (! $record->save() || ! $history->save()) {
                 throw new RuntimeException('The appointment reschedule could not be saved.');
             }

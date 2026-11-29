@@ -65,6 +65,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-037 — Fluxo de atendimento](tasks/TASK-037.md) — `COMPLETED`.
 - [TASK-038 — Cancelamento e reagendamento](tasks/TASK-038.md) — `COMPLETED`.
 - [TASK-039 — Portal público](tasks/TASK-039.md) — `COMPLETED`.
+- [TASK-040 — Confirmação de agendamentos](tasks/TASK-040.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

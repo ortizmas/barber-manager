@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppointmentConfirmationController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\PublicBookingController;
 use App\Http\Middleware\ResolvePublicBookingTenant;
@@ -39,3 +40,9 @@ Route::prefix('agendar/{tenant:slug}')
             ->middleware('throttle:8,1,public-booking-write')
             ->name('store');
     });
+
+Route::match(['GET', 'POST'], 'confirmar-agendamento/{tenant:slug}/{appointment}/{token}', AppointmentConfirmationController::class)
+    ->whereNumber('appointment')
+    ->where('token', '[A-Za-z0-9]{48}')
+    ->middleware('throttle:30,1,appointment-confirmation')
+    ->name('appointment-confirmation.show');

@@ -4,6 +4,7 @@ namespace App\Filament\Company\Pages;
 
 use App\Actions\Appointments\BookAppointment;
 use App\Actions\Appointments\ChangeAppointmentStatus;
+use App\Actions\Appointments\IssueAppointmentConfirmation;
 use App\Actions\Appointments\RescheduleAppointment;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
@@ -21,6 +22,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
@@ -182,14 +184,14 @@ class AppointmentCalendar extends Page
             ->record(fn (array $arguments): ?Appointment => $this->appointmentFromArguments($arguments))
             ->authorize(fn (?Appointment $record, array $arguments): bool => $record !== null
                 && Gate::allows('update', $record)
-                && $this->attendanceTarget($arguments)?->attendanceActionLabel() !== null)
+                && $this->transitionTarget($arguments)?->calendarActionLabel() !== null)
             ->requiresConfirmation()
-            ->modalHeading(fn (array $arguments): ?string => $this->attendanceTarget($arguments)?->attendanceActionLabel())
+            ->modalHeading(fn (array $arguments): ?string => $this->transitionTarget($arguments)?->calendarActionLabel())
             ->modalSubmitActionLabel('Confirmar')
             ->action(function (Appointment $record, array $arguments): void {
                 try {
-                    $target = $this->attendanceTarget($arguments);
-                    abort_unless($target?->attendanceActionLabel() !== null, 422);
+                    $target = $this->transitionTarget($arguments);
+                    abort_unless($target?->calendarActionLabel() !== null, 422);
 
                     app(ChangeAppointmentStatus::class)->handle($record, $target);
                     Notification::make()->success()->title('Situação atualizada')->send();
@@ -198,6 +200,29 @@ class AppointmentCalendar extends Page
                 }
 
                 $this->refreshPeriod();
+            });
+    }
+
+    public function confirmationLinkAction(): Action
+    {
+        return Action::make('confirmationLink')
+            ->record(fn (array $arguments): ?Appointment => $this->appointmentFromArguments($arguments))
+            ->authorize(fn (?Appointment $record): bool => $record !== null && Gate::allows('update', $record)
+                && $record->canConfirm(CarbonImmutable::now('UTC')))
+            ->modalHeading('Link de confirmação')
+            ->modalDescription('Compartilhe o link apenas com o cliente. Gerar outro link invalida o anterior.')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Fechar')
+            ->schema([
+                TextInput::make('link')->label('Link para o cliente')->readOnly()->dehydrated(false)->copyable(copyMessage: 'Link copiado'),
+            ])
+            ->mountUsing(function (Action $action, Schema $schema, Appointment $record): void {
+                try {
+                    $schema->fill(['link' => app(IssueAppointmentConfirmation::class)->handle($record)]);
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title($exception->errors()['status'][0])->send();
+                    $action->halt();
+                }
             });
     }
 
@@ -268,7 +293,7 @@ class AppointmentCalendar extends Page
         return $id === false ? null : Appointment::query()->find($id);
     }
 
-    private function attendanceTarget(array $arguments): ?AppointmentStatus
+    private function transitionTarget(array $arguments): ?AppointmentStatus
     {
         $status = $arguments['status'] ?? null;
 

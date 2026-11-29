@@ -4,6 +4,8 @@ namespace App\Actions\Appointments;
 
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
+use App\Models\Tenant;
+use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +26,27 @@ class ChangeAppointmentStatus
         return $this->transition($appointment, AppointmentStatus::Canceled, $reason);
     }
 
+    public function confirmWithToken(int $appointmentId, string $token): Appointment
+    {
+        $tenant = app(TenantContext::class)->get();
+        abort_unless($tenant?->isActive(), 404);
+
+        return DB::transaction(function () use ($appointmentId, $token, $tenant): Appointment {
+            abort_unless(Tenant::query()->sharedLock()->find($tenant->id)?->isActive(), 404);
+
+            $record = Appointment::query()->lockForUpdate()->findOrFail($appointmentId);
+            $now = CarbonImmutable::now('UTC');
+
+            abort_unless($record->acceptsConfirmationToken($token, $now), 404);
+
+            if ($record->status === AppointmentStatus::Confirmed) {
+                return $record;
+            }
+
+            return $this->saveTransition($record, AppointmentStatus::Confirmed, $now, null);
+        });
+    }
+
     private function transition(Appointment $appointment, AppointmentStatus $target, ?string $reason = null): Appointment
     {
         Gate::authorize('update', $appointment);
@@ -38,39 +61,53 @@ class ChangeAppointmentStatus
             $record = Appointment::query()->lockForUpdate()->findOrFail($appointment->getKey());
             $now = CarbonImmutable::now('UTC');
 
-            $allowed = $reason === null
-                ? $record->canChangeAttendanceStatus($target, $now)
-                : $record->canChangeReservation();
+            $allowed = match (true) {
+                $reason !== null => $record->canChangeReservation(),
+                $target === AppointmentStatus::Confirmed => $record->canConfirm($now),
+                default => $record->canChangeAttendanceStatus($target, $now),
+            };
 
             if (! $allowed) {
                 throw ValidationException::withMessages([
-                    'status' => $reason === null
-                        ? 'Esta ação não está disponível para o estado e o horário atuais do agendamento.'
-                        : 'Somente agendamentos agendados ou confirmados podem ser cancelados.',
+                    'status' => match (true) {
+                        $reason !== null => 'Somente agendamentos agendados ou confirmados podem ser cancelados.',
+                        $target === AppointmentStatus::Confirmed => 'Somente reservas agendadas podem ser confirmadas antes do início.',
+                        default => 'Esta ação não está disponível para o estado e o horário atuais do agendamento.',
+                    },
                 ]);
             }
 
-            $previous = $record->status;
-            $record->status = $target;
-
-            if (! $record->save()) {
-                throw new RuntimeException('The appointment status could not be saved.');
-            }
-
-            $change = $record->statusChanges()->create([
-                'branch_id' => $record->branch_id,
-                'actor_id' => Auth::id(),
-                'previous_status' => $previous,
-                'new_status' => $target,
-                'occurred_at' => $now,
-                'reason' => $reason,
-            ]);
-
-            if (! $change->exists) {
-                throw new RuntimeException('The appointment status history could not be saved.');
-            }
-
-            return $record;
+            return $this->saveTransition($record, $target, $now, Auth::id(), $reason);
         });
+    }
+
+    private function saveTransition(
+        Appointment $record,
+        AppointmentStatus $target,
+        CarbonImmutable $now,
+        ?int $actorId,
+        ?string $reason = null,
+    ): Appointment {
+        $previous = $record->status;
+        $record->status = $target;
+
+        if (! $record->save()) {
+            throw new RuntimeException('The appointment status could not be saved.');
+        }
+
+        $change = $record->statusChanges()->create([
+            'branch_id' => $record->branch_id,
+            'actor_id' => $actorId,
+            'previous_status' => $previous,
+            'new_status' => $target,
+            'occurred_at' => $now,
+            'reason' => $reason,
+        ]);
+
+        if (! $change->exists) {
+            throw new RuntimeException('The appointment status history could not be saved.');
+        }
+
+        return $record;
     }
 }

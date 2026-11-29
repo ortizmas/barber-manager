@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-040 — Confirmação de reservas pela agenda ou por link individual com prazo limitado,
+  registro no histórico e invalidação após reagendamento.
+
 - TASK-039 — Portal de agendamento por barbearia com ativação nas configurações da empresa,
   consulta de horários e reserva por visitantes.
 
