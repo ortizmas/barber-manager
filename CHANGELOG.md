@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-034 — Modelo de agendamentos com período em UTC, estados, valor acordado e
+  referências restritas à própria empresa pelo PostgreSQL.
+
 - TASK-033 — Motor de disponibilidade por data, unidade e serviço, com profissional opcional.
   O cálculo considera duração, turnos ativos e bloqueios.
 

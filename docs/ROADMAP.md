@@ -49,7 +49,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 ## FASE 05 — Agenda
 
 - [x] TASK-033 — Motor de disponibilidade
-- [ ] TASK-034 — Modelagem de agendamentos
+- [x] TASK-034 — Modelagem de agendamentos
 - [ ] TASK-035 — Prevenção de conflitos
 - [ ] TASK-036 — Calendário administrativo
 - [ ] TASK-037 — Fluxo de atendimento

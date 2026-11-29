@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AppointmentStatus;
+use App\Support\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Fillable(['branch_id', 'customer_id', 'professional_id', 'service_id', 'starts_at', 'ends_at', 'status', 'price', 'currency'])]
+class Appointment extends Model
+{
+    use BelongsToTenant;
+
+    protected $attributes = [
+        'status' => AppointmentStatus::Scheduled->value,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'immutable_datetime',
+            'ends_at' => 'immutable_datetime',
+            'status' => AppointmentStatus::class,
+            'price' => 'decimal:2',
+        ];
+    }
+
+    public function fromDateTime($value)
+    {
+        return empty($value) ? $value : $this->asDateTime($value)->avoidMutation()->utc()->format($this->getDateFormat());
+    }
+
+    /** @return BelongsTo<Branch, $this> */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class)->withTrashed();
+    }
+
+    /** @return BelongsTo<Customer, $this> */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    /** @return BelongsTo<Professional, $this> */
+    public function professional(): BelongsTo
+    {
+        return $this->belongsTo(Professional::class);
+    }
+
+    /** @return BelongsTo<Service, $this> */
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
+}

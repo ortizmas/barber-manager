@@ -59,6 +59,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 ## FASE 05 — Agenda
 
 - [TASK-033 — Motor de disponibilidade](tasks/TASK-033.md) — `COMPLETED`.
+- [TASK-034 — Modelagem de agendamentos](tasks/TASK-034.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

@@ -11,8 +11,8 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-033 — Motor de disponibilidade](tasks/TASK-033.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-034 — Modelagem de agendamentos.
+[TASK-034 — Modelagem de agendamentos](tasks/TASK-034.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-035 — Prevenção de conflitos.
 
 ## Tarefas concluídas
 
@@ -95,6 +95,9 @@ Próxima tarefa do roadmap: TASK-034 — Modelagem de agendamentos.
 - TASK-033 — Consulta de disponibilidade por unidade, serviço e data local, com profissional
   opcional, grade de 15 minutos, duração do serviço e bloqueios ativos.
 
+- TASK-034 — Persistência de agendamentos em UTC, com estados, preço e moeda acordados,
+  referências protegidas por chaves compostas e policy de agendamentos.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -168,6 +171,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test --filter=AppointmentTest` | **5 testes, 45 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **164 testes, 734 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de `FindAvailableSlotsTest` e `ScheduleBlockPanelTest` | **15 testes, 73 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **159 testes, 689 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --filter=ScheduleBlockPanelTest` | **6 testes, 52 asserções — PASS** (PostgreSQL) |
