@@ -26,9 +26,9 @@ use Ramsey\Uuid\Uuid;
 
 class RecordFinancialEntry
 {
-    public function handle(array $data, string $requestId): FinancialEntry
+    public function handle(array $data, string $requestId, bool $requireOpenCashSession = false): FinancialEntry
     {
-        return $this->record($data, $requestId);
+        return $this->record($data, $requestId, requireOpenCashSession: $requireOpenCashSession);
     }
 
     public function forObligation(FinancialObligation $obligation, array $payment): FinancialEntry
@@ -109,6 +109,7 @@ class RecordFinancialEntry
         ?string $currency = null,
         ?Appointment $appointment = null,
         ?Commission $commission = null,
+        bool $requireOpenCashSession = false,
     ): FinancialEntry {
         if ($appointment === null) {
             Gate::authorize('create', FinancialEntry::class);
@@ -157,7 +158,7 @@ class RecordFinancialEntry
             'commission_id' => $commission?->id,
         ];
 
-        $requiresCashSession = $appointment !== null || $commission !== null;
+        $requiresCashSession = $requireOpenCashSession || $appointment !== null || $commission !== null;
         $historicalCategory = $currency !== null && ! $requiresCashSession;
 
         return DB::transaction(function () use ($requestId, $attributes, $tenant, $currency, $today, $requiresCashSession, $historicalCategory): FinancialEntry {

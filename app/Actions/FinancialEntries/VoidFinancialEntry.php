@@ -42,6 +42,10 @@ class VoidFinancialEntry
                 throw ValidationException::withMessages(['reason' => 'Este lançamento está vinculado ao pagamento de uma comissão.']);
             }
 
+            if ($record->inventoryOrder()->exists()) {
+                throw ValidationException::withMessages(['reason' => 'Este lançamento está vinculado a uma compra ou venda de produtos.']);
+            }
+
             if ($record->obligation()->exists()) {
                 throw ValidationException::withMessages(['reason' => 'Este lançamento está vinculado à baixa de uma conta.']);
             }

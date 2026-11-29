@@ -64,15 +64,13 @@ class RecordStockMovement
             'reason' => $validated['reason'],
         ];
 
-        return DB::transaction(function () use ($requestId, $attributes, $tenant): StockMovement {
+        return DB::transaction(function () use ($requestId, $attributes): StockMovement {
             $key = ['request_id' => strtolower($requestId)];
             $movement = StockMovement::query()->where($key)->first();
 
             if ($movement === null) {
                 // Check the ledger after acquiring the lock so competing writes see committed quantities.
-                DB::selectOne('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [
-                    "stock-movement:{$tenant->id}:{$attributes['branch_id']}:{$attributes['product_id']}",
-                ]);
+                app(StockBalance::class)->lockForMovement($attributes['branch_id'], $attributes['product_id']);
                 $movement = StockMovement::query()->where($key)->first();
 
                 if ($movement === null) {

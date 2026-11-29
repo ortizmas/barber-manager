@@ -11,6 +11,7 @@ use App\Filament\Company\Resources\Customers\CustomerResource;
 use App\Filament\Company\Resources\FinancialCategories\FinancialCategoryResource;
 use App\Filament\Company\Resources\FinancialEntries\FinancialEntryResource;
 use App\Filament\Company\Resources\FinancialObligations\FinancialObligationResource;
+use App\Filament\Company\Resources\InventoryOrders\InventoryOrderResource;
 use App\Filament\Company\Resources\PaymentMethods\PaymentMethodResource;
 use App\Filament\Company\Resources\Products\ProductResource;
 use App\Filament\Company\Resources\Professionals\ProfessionalResource;
@@ -72,7 +73,7 @@ class AppPanelProvider extends PanelProvider
                 FinancialReports::class,
                 StockBalances::class,
             ])
-            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class])
+            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class, InventoryOrderResource::class])
             ->widgets([
                 AccountWidget::class,
             ])

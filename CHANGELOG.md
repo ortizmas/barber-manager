@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-055 — Compras e vendas à vista com vários produtos, histórico e integração
+  transacional ao estoque, financeiro e caixa.
+
 - TASK-054 — Consulta de saldo atual por produto e unidade, com bloqueio de saídas acima
   do disponível inclusive em registros concorrentes.
 

@@ -11,11 +11,11 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-054 — Controle de saldo](tasks/TASK-054.md) — `COMPLETED`.
+[TASK-055 — Compras e vendas](tasks/TASK-055.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-055 — Compras e vendas.
+TASK-056 — Programa de fidelidade.
 
 ## Tarefas concluídas
 
@@ -161,6 +161,9 @@ TASK-055 — Compras e vendas.
 - TASK-054 — Consulta de saldo por produto e unidade e bloqueio de saídas acima do disponível,
   inclusive em requisições concorrentes. O histórico existente é a fonte de saldo.
 
+- TASK-055 — Compras e vendas à vista com vários produtos, histórico e integração
+  transacional ao estoque, financeiro e caixa. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -234,6 +237,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | `php artisan test --filter=InventoryOrderPanelTest` | **5 testes, 69 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test -d memory_limit=256M` | **274 testes e 1722 asserções — PASS** (PostgreSQL). A primeira execução atingiu 128 MB. |
+| 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-11-29 | Testes de saldo, movimentações e concorrência | **8 testes, 97 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **269 testes e 1653 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

@@ -24,6 +24,11 @@ class FinancialEntry extends Model
         ];
     }
 
+    public function inventoryOrder(): HasOne
+    {
+        return $this->hasOne(InventoryOrder::class);
+    }
+
     public function obligation(): HasOne
     {
         return $this->hasOne(FinancialObligation::class);
