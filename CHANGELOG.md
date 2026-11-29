@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-032 — Bloqueios de horário por profissional, unidade ou ambos, com horário local no painel
+  e persistência em UTC.
+
 - TASK-031 — Horários de trabalho semanais por profissional e unidade no painel da barbearia,
   com validação de sobreposição de turnos ativos.
 

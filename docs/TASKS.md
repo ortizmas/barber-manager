@@ -54,6 +54,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-029 — Cadastro de serviços](tasks/TASK-029.md) — `COMPLETED`.
 - [TASK-030 — Relacionamento entre profissionais e serviços](tasks/TASK-030.md) — `COMPLETED`.
 - [TASK-031 — Horários de trabalho](tasks/TASK-031.md) — `COMPLETED`.
+- [TASK-032 — Bloqueios e indisponibilidades](tasks/TASK-032.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 
