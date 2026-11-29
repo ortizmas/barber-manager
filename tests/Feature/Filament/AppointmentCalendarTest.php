@@ -1,0 +1,253 @@
+<?php
+
+namespace Tests\Feature\Filament;
+
+use App\Enums\AppointmentStatus;
+use App\Enums\Role;
+use App\Filament\Company\Pages\AppointmentCalendar;
+use App\Models\Appointment;
+use App\Models\Branch;
+use App\Models\Customer;
+use App\Models\Professional;
+use App\Models\Service;
+use App\Models\ServiceCategory;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Models\WorkSchedule;
+use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use Tests\TestCase;
+
+class AppointmentCalendarTest extends TestCase
+{
+    use RefreshDatabase;
+    use UpdatesLivewirePage;
+
+    private Tenant $tenant;
+
+    private Tenant $other;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
+        $this->tenant = Tenant::factory()->create(['timezone' => 'America/Manaus', 'currency' => 'BRL']);
+        $this->other = Tenant::factory()->create();
+        $this->travelTo(CarbonImmutable::parse('2026-12-07 12:00:00 UTC'));
+    }
+
+    public function test_local_week_and_day_exclude_other_tenants_and_respect_midnight_boundaries(): void
+    {
+        $this->signIn(Role::Barber);
+        $local = $this->catalogue($this->tenant, 'Cliente Local');
+        $nextDay = $this->catalogue($this->tenant, 'Cliente Terça');
+        $foreign = $this->catalogue($this->other, 'Cliente Externo');
+        $this->appointment($this->tenant, $local, '2026-12-07 03:45:00', '2026-12-07 04:15:00');
+        $this->appointment($this->tenant, $nextDay, '2026-12-08 04:00:00', '2026-12-08 04:30:00');
+        $this->appointment($this->other, $foreign, '2026-12-07 13:00:00', '2026-12-07 13:30:00');
+
+        $page = $this->get($this->url())->assertOk()
+            ->assertSee('07/12/2026')->assertSee('13/12/2026')
+            ->assertSee('Cliente Local')->assertSee('00:15')->assertSee('Cliente Terça')
+            ->assertDontSee('Cliente Externo')->assertDontSee('Novo agendamento');
+        $response = $this->updatePage($page, AppointmentCalendar::class, [], 'setMode', ['day'])->assertOk();
+        $html = $response->json('components.0.effects.html');
+        $this->assertStringContainsString('Cliente Local', $html);
+        $this->assertStringNotContainsString('Cliente Terça', $html);
+        $this->assertStringNotContainsString('Cliente Externo', $html);
+
+        $next = $this->updateSnapshot($this->snapshot($response), [], 'movePeriod', [1])->assertOk();
+        $html = $next->json('components.0.effects.html');
+        $this->assertStringContainsString('Cliente Terça', $html);
+        $this->assertStringNotContainsString('Cliente Local', $html);
+    }
+
+    public function test_filters_apply_to_the_selected_period_and_reject_a_foreign_option(): void
+    {
+        $this->signIn(Role::Manager);
+        $first = $this->catalogue($this->tenant, 'Cliente Selecionado');
+        $second = $this->catalogue($this->tenant, 'Cliente Ignorado');
+        $foreign = $this->catalogue($this->other, 'Cliente Externo');
+        $this->appointment($this->tenant, $first, '2026-12-07 13:00:00', '2026-12-07 13:30:00', AppointmentStatus::Confirmed);
+        $this->appointment($this->tenant, $second, '2026-12-07 13:00:00', '2026-12-07 13:30:00');
+
+        $page = $this->get($this->url())->assertOk()->assertSee('Cliente Selecionado')->assertSee('Cliente Ignorado');
+        $response = $this->updatePage($page, AppointmentCalendar::class, [
+            'filters.branch_id' => $first['branch_id'],
+            'filters.professional_id' => $first['professional_id'],
+            'filters.status' => AppointmentStatus::Confirmed->value,
+        ], 'applyFilters')->assertOk();
+        $html = $response->json('components.0.effects.html');
+        $this->assertStringContainsString('Cliente Selecionado', $html);
+        $this->assertStringNotContainsString('Cliente Ignorado', $html);
+
+        $response = $this->updateSnapshot($this->snapshot($response), [
+            'filters.branch_id' => $foreign['branch_id'],
+        ], 'applyFilters')->assertOk();
+        $this->assertArrayHasKey('filters.branch_id', $this->errors($response));
+    }
+
+    public function test_permission_for_every_request_and_booking_action(): void
+    {
+        $this->signIn(Role::Barber);
+        $page = $this->get($this->url())->assertOk();
+        $this->get('/painel/'.$this->other->slug.'/agenda')->assertNotFound();
+
+        $response = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', ['book'])->assertOk();
+        $this->assertEmpty(json_decode($this->snapshot($response), true, flags: JSON_THROW_ON_ERROR)['data']['mountedActions'][0]);
+
+        $user = $this->signIn(Role::Manager);
+        $page = $this->get($this->url())->assertOk()->assertSee('Novo agendamento');
+        $user->syncRoles([]);
+
+        $this->updatePage($page, AppointmentCalendar::class, [], 'goToToday')->assertForbidden();
+        $this->get($this->url())->assertForbidden();
+    }
+
+    public function test_manager_can_book_a_slot_from_the_calendar_modal(): void
+    {
+        $this->signIn(Role::Manager);
+        $data = $this->catalogue($this->tenant, 'Cliente Reserva');
+        $page = $this->get($this->url())->assertOk();
+        $modal = $this->openBooking($page, $data);
+        $html = implode('', $modal->json('components.0.effects.partials') ?? []).$modal->json('components.0.effects.html');
+        $this->assertStringContainsString('09:00 -04:00', $html);
+
+        $response = $this->updateSnapshot($this->snapshot($modal), [
+            'mountedActions.0.data.customer_id' => $data['customer_id'],
+            'mountedActions.0.data.starts_at' => '2026-12-07T13:00:00+00:00',
+        ], 'callMountedAction')->assertOk();
+
+        $this->assertSame([], $this->errors($response));
+        $this->assertDatabaseHas('appointments', $data + [
+            'tenant_id' => $this->tenant->id,
+            'starts_at' => '2026-12-07 13:00:00',
+            'ends_at' => '2026-12-07 13:30:00',
+            'price' => '45.00',
+        ]);
+        $this->assertStringContainsString('Cliente Reserva', $response->json('components.0.effects.html'));
+    }
+
+    public function test_manager_gets_a_field_error_when_the_slot_is_taken_after_opening_the_modal(): void
+    {
+        $this->signIn(Role::Manager);
+        $data = $this->catalogue($this->tenant, 'Cliente Reserva');
+        $modal = $this->openBooking($this->get($this->url())->assertOk(), $data);
+        $this->appointment($this->tenant, $data, '2026-12-07 13:00:00', '2026-12-07 13:30:00');
+
+        $response = $this->updateSnapshot($this->snapshot($modal), [
+            'mountedActions.0.data.customer_id' => $data['customer_id'],
+            'mountedActions.0.data.starts_at' => '2026-12-07T13:00:00+00:00',
+        ], 'callMountedAction')->assertOk();
+
+        $this->assertArrayHasKey('mountedActions.0.data.starts_at', $this->errors($response));
+        $this->assertDatabaseCount('appointments', 1);
+    }
+
+    public function test_pagination_keeps_the_calendar_period_and_does_not_show_foreign_records(): void
+    {
+        $this->signIn(Role::Barber);
+        $first = $this->catalogue($this->tenant, 'Cliente Primeira Página');
+        $last = $this->catalogue($this->tenant, 'Cliente Última Página');
+        $foreign = $this->catalogue($this->other, 'Cliente Externo');
+        for ($i = 0; $i < 70; $i++) {
+            $this->appointment($this->tenant, $first, '2026-12-07 13:00:00', '2026-12-07 13:30:00', AppointmentStatus::Canceled);
+        }
+
+        $this->appointment($this->tenant, $last, '2026-12-07 14:00:00', '2026-12-07 14:30:00');
+        $this->appointment($this->other, $foreign, '2026-12-07 14:00:00', '2026-12-07 14:30:00');
+
+        $page = $this->get($this->url())->assertOk()
+            ->assertSee('Cliente Primeira Página')->assertDontSee('Cliente Última Página');
+        $next = $this->updatePage($page, AppointmentCalendar::class, [], 'nextPage')->assertOk();
+        $html = $next->json('components.0.effects.html');
+
+        $this->assertStringContainsString('07/12/2026', $html);
+        $this->assertStringContainsString('Cliente Última Página', $html);
+        $this->assertStringNotContainsString('Cliente Primeira Página', $html);
+        $this->assertStringNotContainsString('Cliente Externo', $html);
+    }
+
+    private function openBooking(TestResponse $page, array $data): TestResponse
+    {
+        $mounted = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', ['book'])->assertOk();
+        $updated = $this->updateSnapshot($this->snapshot($mounted), [
+            'mountedActions.0.data.branch_id' => $data['branch_id'],
+            'mountedActions.0.data.service_id' => $data['service_id'],
+        ])->assertOk();
+
+        return $this->updateSnapshot($this->snapshot($updated), [
+            'mountedActions.0.data.professional_id' => $data['professional_id'],
+        ])->assertOk();
+    }
+
+    private function snapshot(TestResponse $response): string
+    {
+        return $response->json('components.0.snapshot');
+    }
+
+    private function errors(TestResponse $response): array
+    {
+        return json_decode($this->snapshot($response), true, flags: JSON_THROW_ON_ERROR)['memo']['errors'];
+    }
+
+    private function catalogue(Tenant $tenant, string $name): array
+    {
+        return app(TenantContext::class)->run($tenant, function () use ($tenant, $name): array {
+            $branch = Branch::factory()->for($tenant)->create();
+            $customer = Customer::query()->create(['name' => $name]);
+            $professional = Professional::query()->create(['name' => 'Profissional '.$name]);
+            $category = ServiceCategory::query()->firstOrCreate(['name' => 'Serviços']);
+            $service = Service::query()->firstOrCreate(['name' => 'Corte'], [
+                'service_category_id' => $category->id,
+                'price' => '45.00',
+                'duration_minutes' => 30,
+            ]);
+            $professional->services()->attach($service->id, ['tenant_id' => $tenant->id]);
+            WorkSchedule::query()->create([
+                'branch_id' => $branch->id,
+                'professional_id' => $professional->id,
+                'weekday' => 1,
+                'starts_at' => '09:00',
+                'ends_at' => '10:00',
+                'is_active' => true,
+            ]);
+
+            return [
+                'branch_id' => $branch->id,
+                'customer_id' => $customer->id,
+                'professional_id' => $professional->id,
+                'service_id' => $service->id,
+            ];
+        });
+    }
+
+    private function appointment(Tenant $tenant, array $data, string $start, string $end, AppointmentStatus $status = AppointmentStatus::Scheduled): void
+    {
+        app(TenantContext::class)->run($tenant, fn () => Appointment::query()->create($data + [
+            'starts_at' => $start,
+            'ends_at' => $end,
+            'status' => $status,
+            'price' => '45.00',
+            'currency' => $tenant->currency,
+        ]));
+    }
+
+    private function signIn(Role $role): User
+    {
+        $user = User::factory()->forTenant($this->tenant)->create();
+        $user->assignRole($role->value);
+        $this->actingAs($user);
+
+        return $user;
+    }
+
+    private function url(): string
+    {
+        return '/painel/'.$this->tenant->slug.'/agenda';
+    }
+}

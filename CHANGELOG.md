@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-036 — Agenda administrativa diária e semanal, com filtros e criação de agendamentos
+  a partir dos horários disponíveis.
+
 - TASK-035 — A disponibilidade desconta agendamentos ocupantes. A gravação revalida a escolha
   e o PostgreSQL impede sobreposições para o mesmo profissional.
 

@@ -61,6 +61,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-033 — Motor de disponibilidade](tasks/TASK-033.md) — `COMPLETED`.
 - [TASK-034 — Modelagem de agendamentos](tasks/TASK-034.md) — `COMPLETED`.
 - [TASK-035 — Prevenção de conflitos](tasks/TASK-035.md) — `COMPLETED`.
+- [TASK-036 — Calendário administrativo](tasks/TASK-036.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 
