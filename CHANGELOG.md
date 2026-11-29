@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-029 — Cadastro de serviços no painel da barbearia, com categoria, preço, duração e filtros
+  por categoria e situação.
+
 - TASK-028 — Cadastro de categorias de serviços no painel da barbearia, com busca, filtro por situação
   e unicidade de nome por empresa.
 

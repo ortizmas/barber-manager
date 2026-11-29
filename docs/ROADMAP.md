@@ -41,7 +41,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-026 — Cadastro de clientes
 - [x] TASK-027 — Cadastro de profissionais
 - [x] TASK-028 — Cadastro de categorias de serviços
-- [ ] TASK-029 — Cadastro de serviços
+- [x] TASK-029 — Cadastro de serviços
 - [ ] TASK-030 — Relacionamento entre profissionais e serviços
 - [ ] TASK-031 — Horários de trabalho
 - [ ] TASK-032 — Bloqueios e indisponibilidades

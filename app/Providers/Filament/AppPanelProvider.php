@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Company\Resources\Customers\CustomerResource;
 use App\Filament\Company\Resources\Professionals\ProfessionalResource;
 use App\Filament\Company\Resources\ServiceCategories\ServiceCategoryResource;
+use App\Filament\Company\Resources\Services\ServiceResource;
 use App\Filament\Pages\CompanySettings;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Models\Tenant;
@@ -54,7 +55,7 @@ class AppPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
-            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class])
+            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class])
             ->widgets([
                 AccountWidget::class,
             ])
