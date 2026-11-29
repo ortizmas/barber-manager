@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Actions\Appointments\ChangeAppointmentStatus;
+use App\Actions\Appointments\RescheduleAppointment;
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Filament\Company\Pages\AppointmentCalendar;
@@ -19,6 +21,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class AppointmentCalendarTest extends TestCase
@@ -233,6 +236,163 @@ class AppointmentCalendarTest extends TestCase
         $this->assertDatabaseHas('appointments', ['id' => $foreignId, 'status' => AppointmentStatus::Scheduled->value]);
     }
 
+    public function test_manager_can_cancel_a_reservation_and_its_reason_is_recorded(): void
+    {
+        $actor = $this->signIn(Role::Manager);
+        $data = $this->catalogue($this->tenant, 'Cliente Cancelamento');
+        $appointment = $this->appointment($this->tenant, $data, '2026-12-07 13:00:00', '2026-12-07 13:30:00', AppointmentStatus::Confirmed);
+
+        $page = $this->get($this->url())->assertOk()->assertSee('Cancelar agendamento');
+        $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'cancelAppointment', ['appointment' => $appointment->id],
+        ])->assertOk();
+        $attempt = $this->updateSnapshot($this->snapshot($modal), [], 'callMountedAction')->assertOk();
+        $this->assertArrayHasKey('mountedActions.0.data.reason', $this->errors($attempt));
+        $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'status' => AppointmentStatus::Confirmed->value]);
+
+        $response = $this->updateSnapshot($this->snapshot($attempt), [
+            'mountedActions.0.data.reason' => '  Pedido do cliente  ',
+        ], 'callMountedAction')->assertOk();
+
+        $this->assertSame([], $this->errors($response));
+        $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'status' => AppointmentStatus::Canceled->value]);
+        $this->assertDatabaseHas('appointment_status_changes', [
+            'appointment_id' => $appointment->id,
+            'actor_id' => $actor->id,
+            'previous_status' => AppointmentStatus::Confirmed->value,
+            'new_status' => AppointmentStatus::Canceled->value,
+            'reason' => 'Pedido do cliente',
+        ]);
+        $this->assertSame(0, app(TenantContext::class)->run($this->tenant, fn () => Appointment::query()->occupying()->count()));
+    }
+
+    public function test_manager_can_reschedule_an_overlapping_slot_without_changing_agreed_terms(): void
+    {
+        $actor = $this->signIn(Role::Manager);
+        $data = $this->catalogue($this->tenant, 'Cliente Reagendamento');
+        $appointment = $this->appointment($this->tenant, $data, '2026-12-07 13:00:00', '2026-12-07 13:30:00', AppointmentStatus::Confirmed);
+        app(TenantContext::class)->run($this->tenant, fn () => Service::query()->whereKey($data['service_id'])
+            ->update(['price' => '80.00', 'duration_minutes' => 60]));
+
+        $page = $this->get($this->url())->assertOk()->assertSee('Reagendar');
+        $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'rescheduleAppointment', ['appointment' => $appointment->id],
+        ])->assertOk();
+        $response = $this->updateSnapshot($this->snapshot($modal), [
+            'mountedActions.0.data.starts_at' => '2026-12-07T13:15:00+00:00',
+        ], 'callMountedAction')->assertOk();
+
+        $this->assertSame([], $this->errors($response));
+        $this->assertDatabaseHas('appointments', $data + [
+            'id' => $appointment->id,
+            'status' => AppointmentStatus::Scheduled->value,
+            'starts_at' => '2026-12-07 13:15:00',
+            'ends_at' => '2026-12-07 13:45:00',
+            'price' => '45.00',
+            'currency' => 'BRL',
+        ]);
+        $this->assertDatabaseHas('appointment_reschedules', [
+            'appointment_id' => $appointment->id,
+            'actor_id' => $actor->id,
+            'previous_status' => AppointmentStatus::Confirmed->value,
+            'new_status' => AppointmentStatus::Scheduled->value,
+            'previous_branch_id' => $data['branch_id'],
+            'previous_professional_id' => $data['professional_id'],
+            'previous_starts_at' => '2026-12-07 13:00:00',
+            'previous_ends_at' => '2026-12-07 13:30:00',
+            'starts_at' => '2026-12-07 13:15:00',
+            'ends_at' => '2026-12-07 13:45:00',
+        ]);
+        $this->assertDatabaseCount('appointments', 1);
+    }
+
+    public function test_reschedule_keeps_original_reservation_when_target_is_taken(): void
+    {
+        $this->signIn(Role::Manager);
+        $data = $this->catalogue($this->tenant, 'Cliente Reagendamento');
+        $appointment = $this->appointment($this->tenant, $data, '2026-12-07 13:00:00', '2026-12-07 13:30:00');
+        $page = $this->get($this->url())->assertOk();
+        $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'rescheduleAppointment', ['appointment' => $appointment->id],
+        ])->assertOk();
+        $this->appointment($this->tenant, $data, '2026-12-07 13:30:00', '2026-12-07 14:00:00');
+
+        $response = $this->updateSnapshot($this->snapshot($modal), [
+            'mountedActions.0.data.starts_at' => '2026-12-07T13:15:00+00:00',
+        ], 'callMountedAction')->assertOk();
+
+        $this->assertArrayHasKey('mountedActions.0.data.starts_at', $this->errors($response));
+        $this->assertDatabaseHas('appointments', [
+            'id' => $appointment->id,
+            'starts_at' => '2026-12-07 13:00:00',
+            'ends_at' => '2026-12-07 13:30:00',
+        ]);
+        $this->assertDatabaseEmpty('appointment_reschedules');
+    }
+
+    public function test_reschedule_can_change_unit_and_professional_but_rejects_foreign_targets(): void
+    {
+        $this->signIn(Role::Manager);
+        $original = $this->catalogue($this->tenant, 'Cliente Original');
+        $destination = $this->catalogue($this->tenant, 'Cliente Outro');
+        $foreign = $this->catalogue($this->other, 'Cliente Externo');
+        $appointment = $this->appointment($this->tenant, $original, '2026-12-07 13:00:00', '2026-12-07 13:30:00');
+
+        app(TenantContext::class)->run($this->tenant, function () use ($appointment, $destination, $foreign): void {
+            $action = app(RescheduleAppointment::class);
+            $newStart = CarbonImmutable::parse('2026-12-07 13:00:00 UTC');
+
+            try {
+                $action->handle($appointment, $foreign['branch_id'], $foreign['professional_id'], $newStart);
+                self::fail('O reagendamento aceitou vínculos de outra empresa.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('starts_at', $exception->errors());
+            }
+
+            $updated = $action->handle($appointment, $destination['branch_id'], $destination['professional_id'], $newStart);
+            $this->assertSame($destination['branch_id'], $updated->branch_id);
+            $this->assertSame($destination['professional_id'], $updated->professional_id);
+            $this->assertSame($appointment->customer_id, $updated->customer_id);
+            $this->assertSame($appointment->service_id, $updated->service_id);
+            $this->assertDatabaseHas('appointment_reschedules', [
+                'appointment_id' => $appointment->id,
+                'previous_professional_id' => $appointment->professional_id,
+                'professional_id' => $destination['professional_id'],
+                'previous_branch_id' => $appointment->branch_id,
+                'branch_id' => $destination['branch_id'],
+            ]);
+        });
+    }
+
+    public function test_cancellation_and_reschedule_are_rejected_after_attendance_starts(): void
+    {
+        $this->signIn(Role::Manager);
+        $data = $this->catalogue($this->tenant, 'Cliente em Atendimento');
+        $appointment = $this->appointment($this->tenant, $data, '2026-12-07 13:00:00', '2026-12-07 13:30:00', AppointmentStatus::InProgress);
+
+        $this->get($this->url())->assertOk()->assertDontSee('Reagendar')->assertDontSee('Cancelar agendamento');
+
+        app(TenantContext::class)->run($this->tenant, function () use ($data, $appointment): void {
+            foreach ([
+                fn () => app(ChangeAppointmentStatus::class)->cancel($appointment, 'Pedido do cliente'),
+                fn () => app(RescheduleAppointment::class)->handle(
+                    $appointment, $data['branch_id'], $data['professional_id'], CarbonImmutable::parse('2026-12-07 13:15:00 UTC'),
+                ),
+            ] as $change) {
+                try {
+                    $change();
+                    self::fail('A reserva em atendimento aceitou uma alteração.');
+                } catch (ValidationException $exception) {
+                    $this->assertArrayHasKey('status', $exception->errors());
+                }
+            }
+        });
+
+        $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'status' => AppointmentStatus::InProgress->value]);
+        $this->assertDatabaseEmpty('appointment_status_changes');
+        $this->assertDatabaseEmpty('appointment_reschedules');
+    }
+
     private function openBooking(TestResponse $page, array $data): TestResponse
     {
         $mounted = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', ['book'])->assertOk();
@@ -287,9 +447,9 @@ class AppointmentCalendarTest extends TestCase
         });
     }
 
-    private function appointment(Tenant $tenant, array $data, string $start, string $end, AppointmentStatus $status = AppointmentStatus::Scheduled): void
+    private function appointment(Tenant $tenant, array $data, string $start, string $end, AppointmentStatus $status = AppointmentStatus::Scheduled): Appointment
     {
-        app(TenantContext::class)->run($tenant, fn () => Appointment::query()->create($data + [
+        return app(TenantContext::class)->run($tenant, fn () => Appointment::query()->create($data + [
             'starts_at' => $start,
             'ends_at' => $end,
             'status' => $status,

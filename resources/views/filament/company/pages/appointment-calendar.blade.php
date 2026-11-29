@@ -110,6 +110,27 @@
                                             </x-filament::button>
                                         @endif
                                     @endforeach
+                                    @if ($appointment->canChangeReservation())
+                                        @can('viewAny', \App\Models\WorkSchedule::class)
+                                            <x-filament::button
+                                                size="xs"
+                                                color="gray"
+                                                class="mt-1 w-full"
+                                                wire:click="mountAction('rescheduleAppointment', { appointment: {{ $appointment->id }} })"
+                                            >
+                                                Reagendar
+                                            </x-filament::button>
+                                        @endcan
+                                        <x-filament::button
+                                            size="xs"
+                                            color="danger"
+                                            outlined
+                                            class="mt-1 w-full whitespace-normal"
+                                            wire:click="mountAction('cancelAppointment', { appointment: {{ $appointment->id }} })"
+                                        >
+                                            Cancelar agendamento
+                                        </x-filament::button>
+                                    @endif
                                 @endcan
                             </li>
                         @empty

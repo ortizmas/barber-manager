@@ -43,6 +43,22 @@ class Appointment extends Model
             && ($target !== AppointmentStatus::NoShow || $at >= $this->starts_at);
     }
 
+    public function canChangeReservation(): bool
+    {
+        return in_array($this->status, [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed], true);
+    }
+
+    public function matchesReservationSlot(int $branchId, int $professionalId, CarbonImmutable $startsAt): bool
+    {
+        return $this->branch_id === $branchId && $this->professional_id === $professionalId && $this->starts_at->equalTo($startsAt);
+    }
+
+    /** @return HasMany<AppointmentReschedule, $this> */
+    public function reschedules(): HasMany
+    {
+        return $this->hasMany(AppointmentReschedule::class);
+    }
+
     /** @return HasMany<AppointmentStatusChange, $this> */
     public function statusChanges(): HasMany
     {

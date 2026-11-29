@@ -21,9 +21,22 @@ class FindAvailableSlots
     private const SLOT_INTERVAL_MINUTES = 15;
 
     /** @return list<array{professional_id: int, starts_at: CarbonImmutable, ends_at: CarbonImmutable}> */
-    public function handle(int $branchId, int $serviceId, string $date, ?int $professionalId = null): array
-    {
+    public function handle(
+        int $branchId,
+        int $serviceId,
+        string $date,
+        ?int $professionalId = null,
+        ?Appointment $rescheduling = null,
+    ): array {
         Gate::authorize('viewAny', WorkSchedule::class);
+
+        if ($rescheduling !== null) {
+            Gate::authorize('update', $rescheduling);
+
+            if ($rescheduling->service_id !== $serviceId || ! $rescheduling->canChangeReservation()) {
+                return [];
+            }
+        }
 
         Validator::make(['date' => $date], [
             'date' => ['required', 'date_format:Y-m-d', 'not_regex:/^0000-/'],
@@ -44,6 +57,10 @@ class FindAvailableSlots
         if ($service === null) {
             return [];
         }
+
+        $durationSeconds = $rescheduling === null
+            ? $service->duration_minutes * 60
+            : $rescheduling->ends_at->getTimestamp() - $rescheduling->starts_at->getTimestamp();
 
         $shifts = WorkSchedule::query()
             ->where('branch_id', $branchId)
@@ -71,6 +88,7 @@ class FindAvailableSlots
             ->groupBy(fn (ScheduleBlock $block): int => $block->professional_id ?? 0);
 
         $appointments = Appointment::query()->occupying()
+            ->when($rescheduling !== null, fn (Builder $query) => $query->whereKeyNot($rescheduling->getKey()))
             ->whereIn('professional_id', $shifts->keys())
             ->where('starts_at', '<', $dayEnd)
             ->where('ends_at', '>', $day->utc())
@@ -91,7 +109,7 @@ class FindAvailableSlots
             $blockIndex = 0;
 
             foreach ($this->shiftIntervals($professionalShifts, $date, $timezone) as [$shiftStart, $shiftEnd]) {
-                for ($start = $shiftStart; ($end = $start->addMinutes($service->duration_minutes)) <= $shiftEnd; $start = $start->addMinutes(self::SLOT_INTERVAL_MINUTES)) {
+                for ($start = $shiftStart; ($end = $start->addSeconds($durationSeconds)) <= $shiftEnd; $start = $start->addMinutes(self::SLOT_INTERVAL_MINUTES)) {
                     if ($start < $now) {
                         continue;
                     }

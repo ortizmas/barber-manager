@@ -4,6 +4,7 @@ namespace App\Filament\Company\Pages;
 
 use App\Actions\Appointments\BookAppointment;
 use App\Actions\Appointments\ChangeAppointmentStatus;
+use App\Actions\Appointments\RescheduleAppointment;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Branch;
@@ -19,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
@@ -157,11 +159,8 @@ class AppointmentCalendar extends Page
                 ->modalHeading('Novo agendamento')
                 ->modalSubmitActionLabel('Agendar')
                 ->schema(fn (Schema $schema): Schema => $schema->columns(2)->components([
-                    DatePicker::make('date')->label('Data')->required()->live()
-                        ->format('Y-m-d')->rule('date_format:Y-m-d')->rule('not_regex:/^0000-/')
-                        ->afterStateUpdated(fn (Set $set) => $set('starts_at', null)),
-                    $this->recordSelect('branch_id', 'Unidade', fn () => Branch::query()->where('is_active', true))
-                        ->required()->live()->afterStateUpdated(fn (Set $set) => $set('starts_at', null)),
+                    $this->appointmentDateField(),
+                    $this->appointmentBranchField(),
                     $this->recordSelect('customer_id', 'Cliente', fn () => Customer::query()->where('is_active', true))
                         ->required(),
                     $this->recordSelect('service_id', 'Serviço', fn () => Service::query()->where('is_active', true))
@@ -169,19 +168,8 @@ class AppointmentCalendar extends Page
                             $set('professional_id', null);
                             $set('starts_at', null);
                         }),
-                    $this->recordSelect('professional_id', 'Profissional', fn (Get $get) => Professional::query()
-                        ->where('is_active', true)
-                        ->whereHas('services', fn (Builder $query) => $query->whereKey((int) $get('service_id'))->where('services.is_active', true)))
-                        ->required()->live()->afterStateUpdated(fn (Set $set) => $set('starts_at', null)),
-                    Select::make('starts_at')->label('Horário')
-                        ->required()
-                        ->options(fn (Get $get): array => $this->slotOptions($get))
-                        ->placeholder(fn (Get $get): string => match (true) {
-                            ! $this->canFindSlots($get) => 'Selecione a data, a unidade, o serviço e o profissional',
-                            $this->slotOptions($get) === [] => 'Nenhum horário disponível',
-                            default => 'Selecione um horário disponível',
-                        })
-                        ->validationMessages(['in' => 'Este horário não está mais disponível. Selecione outro horário.']),
+                    $this->appointmentProfessionalField(),
+                    $this->appointmentSlotField(),
                 ]))
                 ->successNotificationTitle('Agendamento criado')
                 ->action(fn (array $data) => $this->book($data)),
@@ -191,11 +179,7 @@ class AppointmentCalendar extends Page
     public function transitionAppointmentAction(): Action
     {
         return Action::make('transitionAppointment')
-            ->record(function (array $arguments): ?Appointment {
-                $id = filter_var($arguments['appointment'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-                return $id === false ? null : Appointment::query()->find($id);
-            })
+            ->record(fn (array $arguments): ?Appointment => $this->appointmentFromArguments($arguments))
             ->authorize(fn (?Appointment $record, array $arguments): bool => $record !== null
                 && Gate::allows('update', $record)
                 && $this->attendanceTarget($arguments)?->attendanceActionLabel() !== null)
@@ -215,6 +199,73 @@ class AppointmentCalendar extends Page
 
                 $this->refreshPeriod();
             });
+    }
+
+    public function cancelAppointmentAction(): Action
+    {
+        return Action::make('cancelAppointment')
+            ->record(fn (array $arguments): ?Appointment => $this->appointmentFromArguments($arguments))
+            ->authorize(fn (?Appointment $record): bool => $record !== null && Gate::allows('update', $record))
+            ->modalHeading('Cancelar agendamento')
+            ->modalDescription('O horário será liberado na agenda.')
+            ->modalSubmitActionLabel('Cancelar agendamento')
+            ->color('danger')
+            ->schema([
+                Textarea::make('reason')->label('Motivo do cancelamento')->required()->maxLength(255),
+            ])
+            ->successNotificationTitle('Agendamento cancelado')
+            ->action(function (Appointment $record, array $data): void {
+                try {
+                    app(ChangeAppointmentStatus::class)->cancel($record, $data['reason']);
+                } catch (ValidationException $exception) {
+                    $this->throwFormErrors($exception, 'reason');
+                }
+
+                $this->refreshPeriod();
+            });
+    }
+
+    public function rescheduleAppointmentAction(): Action
+    {
+        return Action::make('rescheduleAppointment')
+            ->record(fn (array $arguments): ?Appointment => $this->appointmentFromArguments($arguments))
+            ->authorize(fn (?Appointment $record): bool => $record !== null
+                && Gate::allows('update', $record) && Gate::allows('viewAny', WorkSchedule::class))
+            ->modalHeading('Reagendar atendimento')
+            ->modalSubmitActionLabel('Salvar novo horário')
+            ->fillForm(fn (Appointment $record): array => [
+                'date' => $record->starts_at->setTimezone($this->timezone)->toDateString(),
+                'branch_id' => $record->branch_id,
+                'professional_id' => $record->professional_id,
+            ])
+            ->schema(fn (Schema $schema, Appointment $record): Schema => $schema->columns(2)->components([
+                $this->appointmentDateField(),
+                $this->appointmentBranchField(),
+                $this->appointmentProfessionalField($record),
+                $this->appointmentSlotField($record),
+            ]))
+            ->successNotificationTitle('Agendamento reagendado')
+            ->action(function (Appointment $record, array $data): void {
+                try {
+                    $appointment = app(RescheduleAppointment::class)->handle(
+                        $record,
+                        $data['branch_id'],
+                        $data['professional_id'],
+                        CarbonImmutable::parse($data['starts_at']),
+                    );
+                } catch (ValidationException $exception) {
+                    $this->throwFormErrors($exception, 'starts_at');
+                }
+
+                $this->setDate($appointment->starts_at->setTimezone($this->timezone)->toDateString());
+            });
+    }
+
+    private function appointmentFromArguments(array $arguments): ?Appointment
+    {
+        $id = filter_var($arguments['appointment'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $id === false ? null : Appointment::query()->find($id);
     }
 
     private function attendanceTarget(array $arguments): ?AppointmentStatus
@@ -250,25 +301,65 @@ class AppointmentCalendar extends Page
                 : null);
     }
 
-    private function canFindSlots(Get $get): bool
+    private function appointmentDateField(): DatePicker
+    {
+        return DatePicker::make('date')->label('Data')->required()->live()
+            ->format('Y-m-d')->rule('date_format:Y-m-d')->rule('not_regex:/^0000-/')
+            ->afterStateUpdated(fn (Set $set) => $set('starts_at', null));
+    }
+
+    private function appointmentBranchField(): Select
+    {
+        return $this->recordSelect('branch_id', 'Unidade', fn () => Branch::query()->where('is_active', true))
+            ->required()->live()->afterStateUpdated(fn (Set $set) => $set('starts_at', null));
+    }
+
+    private function appointmentProfessionalField(?Appointment $rescheduling = null): Select
+    {
+        return $this->recordSelect('professional_id', 'Profissional', fn (Get $get) => Professional::query()
+            ->where('is_active', true)
+            ->whereHas('services', fn (Builder $query) => $query
+                ->whereKey($rescheduling?->service_id ?? (int) $get('service_id'))->where('services.is_active', true)))
+            ->required()->live()->afterStateUpdated(fn (Set $set) => $set('starts_at', null));
+    }
+
+    private function appointmentSlotField(?Appointment $rescheduling = null): Select
+    {
+        return Select::make('starts_at')->label('Horário')
+            ->required()
+            ->options(fn (Get $get): array => $this->slotOptions($get, $rescheduling))
+            ->placeholder(fn (Get $get): string => match (true) {
+                ! $this->canFindSlots($get, $rescheduling) => 'Preencha os dados do agendamento para consultar horários',
+                $this->slotOptions($get, $rescheduling) === [] => 'Nenhum horário disponível',
+                default => 'Selecione um horário disponível',
+            })
+            ->validationMessages(['in' => 'Este horário não está mais disponível. Selecione outro horário.']);
+    }
+
+    private function canFindSlots(Get $get, ?Appointment $rescheduling): bool
     {
         $date = $get('date');
 
-        return filled($get('branch_id')) && filled($get('service_id')) && filled($get('professional_id'))
+        return filled($get('branch_id')) && filled($rescheduling?->service_id ?? $get('service_id')) && filled($get('professional_id'))
             && is_string($date) && preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $date)
             && checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4));
     }
 
-    private function slotOptions(Get $get): array
+    private function slotOptions(Get $get, ?Appointment $rescheduling): array
     {
-        if (! $this->canFindSlots($get)) {
+        if (! $this->canFindSlots($get, $rescheduling)) {
             return [];
         }
 
-        $selection = [(int) $get('branch_id'), (int) $get('service_id'), $get('date'), (int) $get('professional_id')];
-        $key = implode(':', $selection);
+        $branchId = (int) $get('branch_id');
+        $serviceId = $rescheduling?->service_id ?? (int) $get('service_id');
+        $date = $get('date');
+        $professionalId = (int) $get('professional_id');
+        $key = implode(':', [$branchId, $serviceId, $date, $professionalId, $rescheduling?->id]);
 
-        return $this->slotOptionsCache[$key] ??= collect(app(FindAvailableSlots::class)->handle(...$selection))
+        return $this->slotOptionsCache[$key] ??= collect(app(FindAvailableSlots::class)
+            ->handle($branchId, $serviceId, $date, $professionalId, $rescheduling))
+            ->reject(fn (array $slot): bool => $rescheduling?->matchesReservationSlot($branchId, $professionalId, $slot['starts_at']) === true)
             ->mapWithKeys(fn (array $slot): array => [
                 $slot['starts_at']->toIso8601String() => $slot['starts_at']->setTimezone($this->timezone)->format('H:i P'),
             ])->all();
@@ -285,13 +376,19 @@ class AppointmentCalendar extends Page
                 CarbonImmutable::parse($data['starts_at']),
             );
         } catch (ValidationException $exception) {
-            $statePath = $this->getMountedActionSchema()->getStatePath();
-
-            throw ValidationException::withMessages(collect($exception->errors())
-                ->mapWithKeys(fn (array $errors, string $field): array => ["{$statePath}.{$field}" => $errors])
-                ->all());
+            $this->throwFormErrors($exception);
         }
 
         $this->setDate($appointment->starts_at->setTimezone($this->timezone)->toDateString());
+    }
+
+    private function throwFormErrors(ValidationException $exception, ?string $statusField = null): never
+    {
+        $statePath = $this->getMountedActionSchema()->getStatePath();
+
+        throw ValidationException::withMessages(collect($exception->errors())
+            ->mapWithKeys(fn (array $errors, string $field): array => [
+                $statePath.'.'.($field === 'status' && $statusField !== null ? $statusField : $field) => $errors,
+            ])->all());
     }
 }

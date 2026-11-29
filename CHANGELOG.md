@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-038 — Cancelamento com motivo e reagendamento na agenda, com histórico dos horários e
+  preservação das condições acordadas.
+
 - TASK-037 — Início e conclusão de atendimento e registro de ausência na agenda administrativa,
   com histórico de situação e identificação do operador.
 

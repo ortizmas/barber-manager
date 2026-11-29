@@ -11,8 +11,8 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-037 — Fluxo de atendimento](tasks/TASK-037.md) — `COMPLETED`.
-Próxima tarefa do roadmap: TASK-038 — Cancelamento e reagendamento.
+[TASK-038 — Cancelamento e reagendamento](tasks/TASK-038.md) — `COMPLETED`.
+Próxima tarefa do roadmap: TASK-039 — Portal público.
 
 ## Tarefas concluídas
 
@@ -107,6 +107,9 @@ Próxima tarefa do roadmap: TASK-038 — Cancelamento e reagendamento.
 - TASK-037 — Início e conclusão de atendimento e registro de ausência na agenda, com
   validação da transição e histórico gravado na mesma transação.
 
+- TASK-038 — Cancelamento com motivo e reagendamento na agenda, com revalidação do horário,
+  histórico transacional e preservação das condições acordadas.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -180,6 +183,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de agenda, disponibilidade, conflitos e estados de atendimento | **33 testes, 196 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test` | **188 testes, 909 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | Testes de `ChangeAppointmentStatusTest` e `AppointmentCalendarTest` | **13 testes, 105 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test` | **183 testes, 870 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test --filter=AppointmentCalendarTest` | **6 testes, 55 asserções — PASS** (PostgreSQL) |
