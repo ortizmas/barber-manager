@@ -52,6 +52,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-027 — Cadastro de profissionais](tasks/TASK-027.md) — `COMPLETED`.
 - [TASK-028 — Cadastro de categorias de serviços](tasks/TASK-028.md) — `COMPLETED`.
 - [TASK-029 — Cadastro de serviços](tasks/TASK-029.md) — `COMPLETED`.
+- [TASK-030 — Relacionamento entre profissionais e serviços](tasks/TASK-030.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

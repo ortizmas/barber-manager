@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['name', 'email', 'phone', 'is_active'])]
 class Professional extends Model
@@ -14,5 +15,11 @@ class Professional extends Model
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
+    }
+
+    /** @return BelongsToMany<Service, $this> */
+    public function services(): BelongsToMany
+    {
+        return $this->belongsToMany(Service::class)->withPivot('tenant_id');
     }
 }

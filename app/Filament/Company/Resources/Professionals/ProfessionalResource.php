@@ -6,9 +6,11 @@ use App\Filament\Company\Resources\Professionals\Pages\CreateProfessional;
 use App\Filament\Company\Resources\Professionals\Pages\EditProfessional;
 use App\Filament\Company\Resources\Professionals\Pages\ListProfessionals;
 use App\Models\Professional;
+use App\Models\Service;
 use App\Support\ContactDetails;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -19,6 +21,8 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 
 class ProfessionalResource extends Resource
 {
@@ -47,6 +51,19 @@ class ProfessionalResource extends Resource
                     TextInput::make('phone')->label('Telefone')->tel()->maxLength(ContactDetails::PHONE_MAX_LENGTH),
                     TextInput::make('email')->label('E-mail')->email()->maxLength(ContactDetails::EMAIL_MAX_LENGTH),
                     Toggle::make('is_active')->label('Ativo')->default(true),
+                    Select::make('service_ids')
+                        ->label('Serviços oferecidos')
+                        ->multiple()
+                        ->relationship('services', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query
+                            ->when(Gate::denies('viewAny', Service::class), fn (Builder $query): Builder => $query->whereRaw('1 = 0')))
+                        ->getOptionLabelFromRecordUsing(fn (Service $service): string => $service->is_active
+                            ? $service->name
+                            : $service->name.' (inativo)')
+                        ->searchable(['name'])
+                        ->visible(fn (): bool => Gate::allows('viewAny', Service::class))
+                        ->dehydrated()
+                        ->saveRelationshipsUsing(null)
+                        ->columnSpanFull(),
                 ]),
         ]);
     }

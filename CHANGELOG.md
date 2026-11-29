@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-030 — Seleção de serviços oferecidos no cadastro de profissionais, com vínculos restritos
+  a registros da própria empresa.
+
 - TASK-029 — Cadastro de serviços no painel da barbearia, com categoria, preço, duração e filtros
   por categoria e situação.
 
