@@ -87,6 +87,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-053 — Movimentações de estoque](tasks/TASK-053.md) — `COMPLETED`.
 - [TASK-054 — Controle de saldo](tasks/TASK-054.md) — `COMPLETED`.
 - [TASK-055 — Compras e vendas](tasks/TASK-055.md) — `COMPLETED`.
+- [TASK-056 — Programa de fidelidade](tasks/TASK-056.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

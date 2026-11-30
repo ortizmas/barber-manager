@@ -11,11 +11,11 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-055 — Compras e vendas](tasks/TASK-055.md) — `COMPLETED`.
+[TASK-056 — Programa de fidelidade](tasks/TASK-056.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-056 — Programa de fidelidade.
+TASK-057 — Cupons.
 
 ## Tarefas concluídas
 
@@ -164,6 +164,9 @@ TASK-056 — Programa de fidelidade.
 - TASK-055 — Compras e vendas à vista com vários produtos, histórico e integração
   transacional ao estoque, financeiro e caixa. Migration aplicada no banco local.
 
+- TASK-056 — Programa de pontos por empresa, com créditos em atendimentos pagos e
+  vendas identificadas, resgates e extrato. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -237,6 +240,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-11-29 | Testes de fidelidade, pagamentos e compras e vendas | **14 testes, 137 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `php artisan test -d memory_limit=256M` | **278 testes e 1762 asserções — PASS** (PostgreSQL) |
+| 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-11-29 | `php artisan test --filter=InventoryOrderPanelTest` | **5 testes, 69 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test -d memory_limit=256M` | **274 testes e 1722 asserções — PASS** (PostgreSQL). A primeira execução atingiu 128 MB. |
 | 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

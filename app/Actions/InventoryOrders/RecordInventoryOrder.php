@@ -3,6 +3,7 @@
 namespace App\Actions\InventoryOrders;
 
 use App\Actions\FinancialEntries\RecordFinancialEntry;
+use App\Actions\Loyalty\CreditLoyaltyPoints;
 use App\Actions\StockMovements\RecordStockMovement;
 use App\Enums\InventoryOrderType;
 use App\Models\Customer;
@@ -93,6 +94,9 @@ class RecordInventoryOrder
             ]);
 
             $order->items()->createMany(array_values($lines));
+            if ($type === InventoryOrderType::Sale && $order->customer_id !== null) {
+                app(CreditLoyaltyPoints::class)->handle($entry);
+            }
 
             return $order;
         }, attempts: 3);

@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-056 — Programa de fidelidade por empresa, com crédito automático de pontos,
+  saldo por cliente, registro de resgates e extrato.
+
 - TASK-055 — Compras e vendas à vista com vários produtos, histórico e integração
   transacional ao estoque, financeiro e caixa.
 

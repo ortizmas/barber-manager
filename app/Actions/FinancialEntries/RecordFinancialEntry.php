@@ -3,6 +3,7 @@
 namespace App\Actions\FinancialEntries;
 
 use App\Actions\Commissions\AccrueAppointmentCommission;
+use App\Actions\Loyalty\CreditLoyaltyPoints;
 use App\Enums\FinancialCategoryType;
 use App\Enums\PaymentMethodType;
 use App\Models\Appointment;
@@ -72,6 +73,7 @@ class RecordFinancialEntry
             ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'appointment-payment:'.$record->id)->toString(), $record->currency, $record);
 
             app(AccrueAppointmentCommission::class)->handle($record, $entry);
+            app(CreditLoyaltyPoints::class)->handle($entry);
 
             return $entry;
         });
