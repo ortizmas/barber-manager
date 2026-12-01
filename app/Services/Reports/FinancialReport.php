@@ -3,8 +3,10 @@
 namespace App\Services\Reports;
 
 use App\Enums\Permission;
+use App\Enums\PlanFeature;
 use App\Models\FinancialEntry;
 use App\Models\FinancialObligation;
+use App\Services\Subscriptions\PlanAccess;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +19,8 @@ class FinancialReport
 {
     public static function canView(): bool
     {
-        return Gate::allows('viewAny', FinancialEntry::class) && Gate::allows(Permission::ReportsView->value);
+        return Gate::allows('viewAny', FinancialEntry::class) && Gate::allows(Permission::ReportsView->value)
+            && app(PlanAccess::class)->allows(PlanFeature::FinancialReports);
     }
 
     public function validateFilters(array $filters): array

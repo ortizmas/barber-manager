@@ -3,8 +3,10 @@
 namespace App\Actions\Coupons;
 
 use App\Enums\CouponType;
+use App\Enums\PlanFeature;
 use App\Models\Coupon;
 use App\Models\FinancialEntry;
+use App\Services\Subscriptions\PlanAccess;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\Validator;
@@ -26,6 +28,10 @@ class ApplyCoupon
     {
         if ($code === null) {
             return null;
+        }
+
+        if (! app(PlanAccess::class)->allows(PlanFeature::Loyalty)) {
+            throw ValidationException::withMessages(['data.coupon_code' => 'Cupons estão indisponíveis no plano da empresa.']);
         }
 
         $coupon = Coupon::query()->where('code', $code)->lockForUpdate()->first();

@@ -3,8 +3,10 @@
 namespace App\Policies;
 
 use App\Enums\Permission;
+use App\Enums\PlanFeature;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Services\Subscriptions\PlanAccess;
 use App\Support\Tenancy\TenantContext;
 
 class StockMovementPolicy
@@ -28,6 +30,6 @@ class StockMovementPolicy
     {
         $tenant = app(TenantContext::class)->get();
 
-        return $tenant !== null && $user->canAccessTenant($tenant) && $user->can($permission->value);
+        return $tenant !== null && $user->canAccessTenant($tenant) && app(PlanAccess::class)->allows(PlanFeature::Inventory, $tenant) && $user->can($permission->value);
     }
 }

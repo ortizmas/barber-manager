@@ -3,7 +3,9 @@
 namespace App\Policies;
 
 use App\Enums\Permission;
+use App\Enums\PlanFeature;
 use App\Models\User;
+use App\Services\Subscriptions\PlanAccess;
 use App\Support\Tenancy\TenantContext;
 
 class LoyaltyProgramPolicy
@@ -12,6 +14,6 @@ class LoyaltyProgramPolicy
     {
         $tenant = app(TenantContext::class)->get();
 
-        return $tenant !== null && $user->canAccessTenant($tenant) && $user->can(Permission::LoyaltyManage->value);
+        return $tenant !== null && $user->canAccessTenant($tenant) && app(PlanAccess::class)->allows(PlanFeature::Loyalty, $tenant) && $user->can(Permission::LoyaltyManage->value);
     }
 }

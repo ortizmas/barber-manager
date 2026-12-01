@@ -3,9 +3,10 @@
 namespace App\Actions\Branches;
 
 use App\Actions\Branches\Concerns\NormalizesBranchData;
+use App\Enums\PlanLimit;
 use App\Models\Branch;
 use App\Models\Tenant;
-use Illuminate\Support\Facades\DB;
+use App\Services\Subscriptions\PlanAccess;
 use InvalidArgumentException;
 
 /**
@@ -34,6 +35,6 @@ class CreateBranch
 
         $this->assertUniqueName($attributes['name'], (int) $tenant->getKey());
 
-        return DB::transaction(fn (): Branch => Branch::create($attributes));
+        return app(PlanAccess::class)->createWithinLimit($tenant, PlanLimit::Branches, 'data.name', fn (): Branch => Branch::create($attributes));
     }
 }

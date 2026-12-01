@@ -115,7 +115,7 @@
                                     @endcan
                                 @endif
 
-                                @if ($appointment->status === \App\Enums\AppointmentStatus::Completed && !$appointment->payment_exists && !$appointment->club_visit_exists)
+                                @if ($appointment->status === \App\Enums\AppointmentStatus::Completed && !$appointment->payment_exists && !$appointment->club_visit_exists && app(\App\Services\Subscriptions\PlanAccess::class)->allows(\App\Enums\PlanFeature::Loyalty))
                                     @can('pay', $appointment)
                                         <x-filament::button
                                             size="xs"

@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-061 — Controles de módulos e limites de unidades, profissionais e usuários
+  definidos pelo plano SaaS.
+
 - TASK-060 — Assinaturas SaaS no painel Master, com vigência mensal ou anual, prevenção
   de sobreposição e cancelamento auditável.
 

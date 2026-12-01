@@ -4,11 +4,13 @@ namespace App\Actions\Loyalty;
 
 use App\Enums\FinancialCategoryType;
 use App\Enums\InventoryOrderType;
+use App\Enums\PlanFeature;
 use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\FinancialEntry;
 use App\Models\LoyaltyMovement;
 use App\Models\LoyaltyProgram;
+use App\Services\Subscriptions\PlanAccess;
 use App\Support\Tenancy\TenantContext;
 
 class CreditLoyaltyPoints
@@ -21,7 +23,7 @@ class CreditLoyaltyPoints
         }
 
         $program = LoyaltyProgram::query()->where('is_enabled', true)->first();
-        if ($program === null) {
+        if ($program === null || ! app(PlanAccess::class)->allows(PlanFeature::Loyalty)) {
             return;
         }
 

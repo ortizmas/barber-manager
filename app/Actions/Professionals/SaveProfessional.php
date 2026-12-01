@@ -2,9 +2,12 @@
 
 namespace App\Actions\Professionals;
 
+use App\Enums\PlanLimit;
 use App\Models\Professional;
 use App\Models\Service;
+use App\Services\Subscriptions\PlanAccess;
 use App\Support\ContactDetails;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -21,13 +24,27 @@ class SaveProfessional
 
         $attributes = ContactDetails::validate($data);
 
-        if (! array_key_exists('service_ids', $data)) {
-            $professional ??= new Professional;
+        $serviceIds = array_key_exists('service_ids', $data) ? $this->validateServices($data) : null;
+        $save = function () use ($professional, $attributes, $serviceIds): Professional {
+            $professional = $professional === null
+                ? new Professional
+                : Professional::query()->lockForUpdate()->findOrFail($professional->getKey());
+
             $professional->fill($attributes)->save();
+            if ($serviceIds !== null) {
+                $professional->services()->syncWithPivotValues($serviceIds, ['tenant_id' => $professional->tenant_id]);
+            }
 
             return $professional;
-        }
+        };
 
+        return $professional === null
+            ? app(PlanAccess::class)->createWithinLimit(app(TenantContext::class)->get(), PlanLimit::Professionals, 'data.name', $save)
+            : DB::transaction($save);
+    }
+
+    private function validateServices(array $data): array
+    {
         Gate::authorize('viewAny', Service::class);
 
         $serviceIds = Validator::make(['data' => $data], [
@@ -44,15 +61,6 @@ class SaveProfessional
             ]);
         }
 
-        return DB::transaction(function () use ($professional, $attributes, $serviceIds): Professional {
-            $professional = $professional === null
-                ? new Professional
-                : Professional::query()->lockForUpdate()->findOrFail($professional->getKey());
-
-            $professional->fill($attributes)->save();
-            $professional->services()->syncWithPivotValues($serviceIds, ['tenant_id' => $professional->tenant_id]);
-
-            return $professional;
-        });
+        return $serviceIds;
     }
 }

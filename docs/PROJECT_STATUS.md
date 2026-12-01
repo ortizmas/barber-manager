@@ -11,11 +11,11 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-060 — Cadastro de assinaturas SaaS](tasks/TASK-060.md) — `COMPLETED`.
+[TASK-061 — Controle de funcionalidades e limites](tasks/TASK-061.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-061 — Controle de funcionalidades e limites.
+TASK-062 — Período de teste.
 
 ## Tarefas concluídas
 
@@ -179,6 +179,9 @@ TASK-061 — Controle de funcionalidades e limites.
 - TASK-060 — Assinaturas SaaS com preço contratado preservado, vigência programável,
   exclusão de sobreposições e cancelamento auditável. Migration aplicada no banco local.
 
+- TASK-061 — Acesso por plano ao portal, relatórios financeiros, estoque e fidelidade,
+  com limites transacionais de unidades, profissionais e usuários. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -252,6 +255,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de acesso por plano, cadastros e assinaturas | **20 testes, 199 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **299 testes e 1985 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes de assinaturas, planos e painel Master | **9 testes, 92 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **295 testes e 1950 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

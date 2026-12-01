@@ -3,9 +3,11 @@
 namespace App\Actions\Club;
 
 use App\Enums\AppointmentStatus;
+use App\Enums\PlanFeature;
 use App\Models\Appointment;
 use App\Models\ClubCycle;
 use App\Models\ClubVisit;
+use App\Services\Subscriptions\PlanAccess;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +19,7 @@ class UseClubVisit
     public function handle(Appointment $appointment): ClubVisit
     {
         Gate::authorize('pay', $appointment);
+        abort_unless(app(PlanAccess::class)->allows(PlanFeature::Loyalty), 403);
 
         return DB::transaction(function () use ($appointment): ClubVisit {
             $record = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);

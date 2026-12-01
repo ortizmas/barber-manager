@@ -5,6 +5,7 @@ namespace App\Filament\Company\Resources\InventoryOrders;
 use App\Actions\InventoryOrders\RecordInventoryOrder;
 use App\Actions\StockMovements\RecordStockMovement;
 use App\Enums\InventoryOrderType;
+use App\Enums\PlanFeature;
 use App\Filament\Company\Resources\InventoryOrders\Pages\CreateInventoryOrder;
 use App\Filament\Company\Resources\InventoryOrders\Pages\ListInventoryOrders;
 use App\Filament\Company\Resources\InventoryOrders\Pages\ViewInventoryOrder;
@@ -13,6 +14,7 @@ use App\Models\FinancialCategory;
 use App\Models\InventoryOrder;
 use App\Models\PaymentMethod;
 use App\Models\Product;
+use App\Services\Subscriptions\PlanAccess;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Closure;
@@ -71,7 +73,8 @@ class InventoryOrderResource extends Resource
                     ->where('is_active', true)->where('type', self::orderType($get('type'))?->financialType()->value)),
                 self::searchableSelect('payment_method_id', 'Método de pagamento', fn (): Builder => PaymentMethod::query()->where('is_active', true)),
                 TextInput::make('coupon_code')->label('Cupom')->maxLength(Coupon::CODE_LENGTH)
-                    ->visible(fn (Get $get): bool => self::orderType($get('type')) === InventoryOrderType::Sale),
+                    ->visible(fn (Get $get): bool => self::orderType($get('type')) === InventoryOrderType::Sale
+                        && app(PlanAccess::class)->allows(PlanFeature::Loyalty)),
             ]),
             Repeater::make('items')->label('Itens')->columnSpanFull()->columns(3)->minItems(1)
                 ->maxItems(RecordInventoryOrder::MAX_ITEMS)->addActionLabel('Adicionar produto')->reorderable(false)

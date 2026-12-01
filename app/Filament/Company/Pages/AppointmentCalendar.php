@@ -10,6 +10,7 @@ use App\Actions\Club\UseClubVisit;
 use App\Actions\FinancialEntries\RecordFinancialEntry;
 use App\Enums\AppointmentStatus;
 use App\Enums\FinancialCategoryType;
+use App\Enums\PlanFeature;
 use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\Coupon;
@@ -21,6 +22,7 @@ use App\Models\Service;
 use App\Models\WorkSchedule;
 use App\Services\Appointments\ListCalendarAppointments;
 use App\Services\Availability\FindAvailableSlots;
+use App\Services\Subscriptions\PlanAccess;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -306,7 +308,8 @@ class AppointmentCalendar extends Page
                     ->where('is_active', true)->where('type', FinancialCategoryType::Income->value))->required(),
                 $this->recordSelect('payment_method_id', 'Método de pagamento', fn () => PaymentMethod::query()
                     ->where('is_active', true))->required(),
-                TextInput::make('coupon_code')->label('Cupom')->maxLength(Coupon::CODE_LENGTH),
+                TextInput::make('coupon_code')->label('Cupom')->maxLength(Coupon::CODE_LENGTH)
+                    ->visible(fn (): bool => app(PlanAccess::class)->allows(PlanFeature::Loyalty)),
             ])
             ->successNotificationTitle('Pagamento registrado')
             ->action(function (Appointment $record, array $data): void {
@@ -328,7 +331,8 @@ class AppointmentCalendar extends Page
     {
         return Action::make('useClubVisit')
             ->record(fn (array $arguments): ?Appointment => $this->appointmentFromArguments($arguments))
-            ->authorize(fn (?Appointment $record): bool => $record !== null && Gate::allows('pay', $record))
+            ->authorize(fn (?Appointment $record): bool => $record !== null && Gate::allows('pay', $record)
+                && app(PlanAccess::class)->allows(PlanFeature::Loyalty))
             ->requiresConfirmation()
             ->modalHeading('Usar atendimento do clube')
             ->modalDescription('Confirme para consumir um atendimento do ciclo do cliente.')
