@@ -2,6 +2,7 @@
 
 namespace App\Actions\Subscriptions;
 
+use App\Enums\SubscriptionCheckoutStatus;
 use App\Models\Subscription;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -30,6 +31,14 @@ class CancelSubscription
                 }
 
                 throw ValidationException::withMessages(['reason' => 'Esta assinatura já foi cancelada.']);
+            }
+
+            if ($record->checkouts()->whereIn('status', [
+                SubscriptionCheckoutStatus::Creating->value,
+                SubscriptionCheckoutStatus::Open->value,
+                SubscriptionCheckoutStatus::Processing->value,
+            ])->exists()) {
+                throw ValidationException::withMessages(['reason' => 'Resolva o pagamento pendente ou expire o link antes de cancelar.']);
             }
 
             $now = CarbonImmutable::now('UTC');

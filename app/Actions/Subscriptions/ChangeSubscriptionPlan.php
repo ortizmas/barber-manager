@@ -68,11 +68,10 @@ class ChangeSubscriptionPlan
                 throw ValidationException::withMessages(['data.timing' => 'Já existe uma troca de plano programada para esta assinatura.']);
             }
 
-            $startsOn = $timing === PlanChangeTiming::Immediate
-                ? app(CancelSubscription::class)->handle($source, $values['reason'])->canceled_on
-                : $source->ends_on;
-
             try {
+                $startsOn = $timing === PlanChangeTiming::Immediate
+                    ? app(CancelSubscription::class)->handle($source, $values['reason'])->canceled_on
+                    : $source->ends_on;
                 $replacement = app(CreateSubscription::class)->handle([
                     'tenant_id' => $tenant->id,
                     'plan_id' => $values['plan_id'],
@@ -80,6 +79,10 @@ class ChangeSubscriptionPlan
                 ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'subscription-plan-change:'.$requestId)->toString());
             } catch (ValidationException $exception) {
                 $errors = $exception->errors();
+                if (isset($errors['reason'])) {
+                    throw ValidationException::withMessages(['data.timing' => $errors['reason']]);
+                }
+
                 if (isset($errors['data.starts_on'])) {
                     throw ValidationException::withMessages(['data.timing' => $errors['data.starts_on']]);
                 }

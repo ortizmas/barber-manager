@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-064 — Stripe Checkout para cobrança avulsa de assinaturas, com emissão, consulta,
+  recuperação e expiração de links no painel Master.
+
 - TASK-063 — Troca imediata ou programada de plano SaaS, com preço contratado,
   vigência e histórico auditável.
 

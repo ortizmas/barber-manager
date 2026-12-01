@@ -11,11 +11,14 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-063 — Upgrade e downgrade](tasks/TASK-063.md) — `COMPLETED`.
+[TASK-064 — Integração com gateway de pagamento](tasks/TASK-064.md) — `PENDING_VALIDATION`.
+
+Stripe Checkout implementado e validado com HTTP simulado. Migration aplicada no banco local.
 
 ## Próximo passo
 
-TASK-064 — Integração com gateway de pagamento.
+Validar o fluxo completo com uma credencial de teste Stripe configurada localmente e autorização para
+efetuar a operação em sandbox. TASK-065 prevê os webhooks.
 
 ## Tarefas concluídas
 
@@ -263,6 +266,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes do checkout Stripe e assinaturas com HTTP simulado | **14 testes, 130 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **316 testes e 2124 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes de troca de plano, assinaturas e acesso | **16 testes, 145 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **310 testes e 2077 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

@@ -2,22 +2,28 @@
 
 namespace App\Filament\Resources\Subscriptions;
 
+use App\Actions\SubscriptionCheckouts\ManageSubscriptionCheckout;
 use App\Actions\Subscriptions\CancelSubscription;
 use App\Actions\Subscriptions\ChangeSubscriptionPlan;
 use App\Enums\PlanChangeTiming;
+use App\Enums\SubscriptionCheckoutStatus;
 use App\Enums\SubscriptionStatus;
 use App\Enums\TenantStatus;
 use App\Filament\Resources\Subscriptions\Pages\CreateSubscription;
 use App\Filament\Resources\Subscriptions\Pages\ListSubscriptions;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\Payments\StripeCheckout;
 use App\Support\Tenancy\TenantScope;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -53,6 +59,7 @@ class SubscriptionResource extends Resource
 
         return parent::getEloquentQuery()->withoutGlobalScope(TenantScope::class)->with([
             'tenant',
+            'checkouts' => fn ($query) => $query->withoutGlobalScope(TenantScope::class)->latest('id')->limit(1),
             'incomingPlanChange' => fn ($query) => $query->withoutGlobalScope(TenantScope::class),
             'incomingPlanChange.source' => fn ($query) => $query->withoutGlobalScope(TenantScope::class),
         ])->withExists([
@@ -94,10 +101,16 @@ class SubscriptionResource extends Resource
                 TextColumn::make('incomingPlanChange.source.plan_name')->label('Plano anterior')->toggleable(),
                 TextColumn::make('incomingPlanChange.timing')->label('Efetivação da troca')->badge()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('incomingPlanChange.reason')->label('Motivo da troca')->wrap()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('checkout_status')->label('Pagamento')->badge()->placeholder('—')
+                    ->state(fn (Subscription $record): ?SubscriptionCheckoutStatus => $record->checkouts->first()?->status),
+                TextColumn::make('checkout_reference')->label('Referência Stripe')
+                    ->state(fn (Subscription $record): ?string => $record->checkouts->first()?->reference)
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('cancel_reason')->label('Motivo do cancelamento')->wrap()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->recordActions([
                 self::changePlanAction(),
+                self::checkoutActions(),
                 Action::make('cancel')->label('Cancelar')->icon(Heroicon::OutlinedXCircle)->color('danger')
                     ->authorize(fn (Subscription $record): bool => Gate::allows('cancel', $record))
                     ->visible(fn (Subscription $record): bool => in_array($record->status(), [SubscriptionStatus::Scheduled, SubscriptionStatus::Active], true))
@@ -117,6 +130,51 @@ class SubscriptionResource extends Resource
                     }),
             ])
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('starts_on')->orderByDesc('id'));
+    }
+
+    private static function checkoutActions(): ActionGroup
+    {
+        return ActionGroup::make([
+            self::checkoutAction('create', 'Gerar link Stripe')
+                ->visible(fn (Subscription $record): bool => in_array($record->status(), [SubscriptionStatus::Scheduled, SubscriptionStatus::Active], true)
+                    && in_array($record->checkouts->first()?->status, [null, SubscriptionCheckoutStatus::Creating, SubscriptionCheckoutStatus::Expired], true)),
+            Action::make('openCheckout')->label('Abrir link Stripe')->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->authorize(fn (Subscription $record): bool => Gate::allows('manageCheckout', $record))
+                ->visible(fn (Subscription $record): bool => $record->checkouts->first()?->status === SubscriptionCheckoutStatus::Open
+                    && $record->checkouts->first()->expires_at->isFuture())
+                ->url(fn (Subscription $record): ?string => $record->checkouts->first()?->checkout_url, shouldOpenInNewTab: true),
+            self::checkoutAction('recover', 'Vincular sessão Stripe')
+                ->visible(fn (Subscription $record): bool => $record->checkouts->first()?->status === SubscriptionCheckoutStatus::Creating)
+                ->schema([TextInput::make('session_id')->label('ID da sessão Stripe')->required()->maxLength(255)]),
+            self::checkoutAction('refresh', 'Consultar pagamento')
+                ->visible(fn (Subscription $record): bool => in_array($record->checkouts->first()?->status, [
+                    SubscriptionCheckoutStatus::Open, SubscriptionCheckoutStatus::Processing,
+                ], true)),
+            self::checkoutAction('expire', 'Expirar link')
+                ->visible(fn (Subscription $record): bool => $record->checkouts->first()?->status === SubscriptionCheckoutStatus::Open)
+                ->color('danger')->requiresConfirmation(),
+        ])->label('Stripe')->icon(Heroicon::OutlinedCreditCard)
+            ->visible(fn (): bool => app(StripeCheckout::class)->isEnabled());
+    }
+
+    private static function checkoutAction(string $operation, string $label): Action
+    {
+        return Action::make($operation.'Checkout')->label($label)
+            ->authorize(fn (Subscription $record): bool => Gate::allows('manageCheckout', $record))
+            ->action(function (Subscription $record, Action $action, array $data) use ($operation): void {
+                try {
+                    $service = app(ManageSubscriptionCheckout::class);
+                    $checkout = $operation === 'recover'
+                        ? $service->recover($record, $data['session_id'] ?? '')
+                        : $service->{$operation}($record);
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title('Operação indisponível')
+                        ->body($exception->validator->errors()->first())->send();
+                    $action->halt();
+                }
+
+                Notification::make()->success()->title($checkout->status->getLabel())->send();
+            });
     }
 
     private static function changePlanAction(): Action

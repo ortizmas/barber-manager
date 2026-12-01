@@ -41,6 +41,11 @@ class Subscription extends Model
         return $this->belongsTo(Plan::class);
     }
 
+    public function checkouts(): HasMany
+    {
+        return $this->hasMany(SubscriptionCheckout::class);
+    }
+
     public function planChanges(): HasMany
     {
         return $this->hasMany(SubscriptionPlanChange::class, 'source_subscription_id');

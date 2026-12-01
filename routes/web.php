@@ -6,6 +6,8 @@ use App\Http\Controllers\PublicBookingController;
 use App\Http\Middleware\ResolvePublicBookingTenant;
 use Illuminate\Support\Facades\Route;
 
+Route::view('/pagamento-assinatura/retorno', 'billing.checkout-return')->name('saas.checkout.return');
+
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
