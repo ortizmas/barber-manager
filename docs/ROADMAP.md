@@ -84,7 +84,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 ## FASE 08 — Comercialização SaaS
 
 - [x] TASK-059 — Cadastro de planos
-- [ ] TASK-060 — Cadastro de assinaturas
+- [x] TASK-060 — Cadastro de assinaturas
 - [ ] TASK-061 — Controle de funcionalidades e limites
 - [ ] TASK-062 — Período de teste
 - [ ] TASK-063 — Upgrade e downgrade

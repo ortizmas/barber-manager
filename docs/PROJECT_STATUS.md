@@ -11,11 +11,11 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-059 — Cadastro de planos SaaS](tasks/TASK-059.md) — `COMPLETED`.
+[TASK-060 — Cadastro de assinaturas SaaS](tasks/TASK-060.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-060 — Cadastro de assinaturas SaaS.
+TASK-061 — Controle de funcionalidades e limites.
 
 ## Tarefas concluídas
 
@@ -176,6 +176,9 @@ TASK-060 — Cadastro de assinaturas SaaS.
 - TASK-059 — Catálogo global de planos comerciais no painel Master, com periodicidade
   mensal ou anual, preço em BRL e inativação. Migration aplicada no banco local.
 
+- TASK-060 — Assinaturas SaaS com preço contratado preservado, vigência programável,
+  exclusão de sobreposições e cancelamento auditável. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -249,6 +252,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de assinaturas, planos e painel Master | **9 testes, 92 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **295 testes e 1950 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes de planos SaaS e painel Master | **5 testes, 44 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **291 testes e 1902 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

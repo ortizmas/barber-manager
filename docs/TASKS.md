@@ -94,6 +94,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 ## FASE 08 — Comercialização SaaS
 
 - [TASK-059 — Cadastro de planos SaaS](tasks/TASK-059.md) — `COMPLETED`.
+- [TASK-060 — Cadastro de assinaturas SaaS](tasks/TASK-060.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

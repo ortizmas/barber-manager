@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-060 — Assinaturas SaaS no painel Master, com vigência mensal ou anual, prevenção
+  de sobreposição e cancelamento auditável.
+
 - TASK-059 — Cadastro de planos SaaS no painel Master, com preço em BRL, periodicidade
   mensal ou anual e inativação.
 
