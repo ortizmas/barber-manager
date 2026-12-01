@@ -80,6 +80,10 @@ class FinancialEntryResource extends Resource
                 TextColumn::make('description')->label('Descrição')->searchable()->wrap(),
                 TextColumn::make('type')->label('Tipo')->badge()->sortable(),
                 TextColumn::make('amount')->label('Valor')->money(fn (FinancialEntry $record) => $record->currency, locale: 'pt_BR')->sortable(),
+                TextColumn::make('couponRedemption.code')->label('Cupom')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('couponRedemption.discount_amount')->label('Desconto')
+                    ->money(fn (FinancialEntry $record): string => $record->currency, locale: 'pt_BR')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('category.name')->label('Categoria'),
                 TextColumn::make('branch.name')->label('Unidade'),
                 TextColumn::make('paymentMethod.name')->label('Pagamento')->toggleable(),

@@ -4,6 +4,7 @@ namespace Tests\Feature\Filament;
 
 use App\Actions\CashSessions\CloseCashSession;
 use App\Actions\CashSessions\OpenCashSession;
+use App\Actions\Coupons\SaveCoupon;
 use App\Actions\FinancialEntries\RecordFinancialEntry;
 use App\Actions\FinancialEntries\VoidFinancialEntry;
 use App\Enums\AppointmentStatus;
@@ -73,6 +74,37 @@ class AppointmentPaymentTest extends TestCase
             'occurred_on' => '2026-12-07',
             'created_by' => $actor->id,
             'cash_session_id' => null,
+        ]);
+    }
+
+    public function test_coupon_reduces_the_appointment_receipt_and_commission_base(): void
+    {
+        $this->signIn($this->tenant);
+        $appointment = $this->appointment($this->tenant);
+        $data = $this->paymentData($this->tenant);
+        $this->runFor($this->tenant, function () use ($appointment): void {
+            Professional::query()->findOrFail($appointment->professional_id)->forceFill(['commission_rate' => '10.00'])->saveOrFail();
+            app(SaveCoupon::class)->handle([
+                'code' => 'CORTE5', 'type' => 'fixed', 'discount_value' => '5.00', 'is_active' => true,
+            ]);
+        });
+        $this->signIn($this->tenant, Role::Receptionist);
+
+        $page = $this->get($this->url())->assertOk();
+        $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'recordPayment', ['appointment' => $appointment->id],
+        ])->assertOk();
+        $this->updateSnapshot($modal->json('components.0.snapshot'), [
+            'mountedActions.0.data.financial_category_id' => $data['financial_category_id'],
+            'mountedActions.0.data.payment_method_id' => $data['payment_method_id'],
+            'mountedActions.0.data.coupon_code' => 'corte5',
+        ], 'callMountedAction')->assertOk()->assertSee('Pago');
+
+        $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'price' => '49.90']);
+        $this->assertDatabaseHas('financial_entries', ['appointment_id' => $appointment->id, 'amount' => '44.90']);
+        $this->assertDatabaseHas('commissions', ['base_amount' => '44.90', 'amount' => '4.49']);
+        $this->assertDatabaseHas('coupon_redemptions', [
+            'code' => 'CORTE5', 'gross_amount' => '49.90', 'discount_amount' => '5.00', 'net_amount' => '44.90',
         ]);
     }
 

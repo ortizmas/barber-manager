@@ -24,6 +24,11 @@ class FinancialEntry extends Model
         ];
     }
 
+    public function couponRedemption(): HasOne
+    {
+        return $this->hasOne(CouponRedemption::class);
+    }
+
     public function inventoryOrder(): HasOne
     {
         return $this->hasOne(InventoryOrder::class);

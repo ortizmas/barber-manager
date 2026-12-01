@@ -2,6 +2,7 @@
 
 namespace App\Actions\InventoryOrders;
 
+use App\Actions\Coupons\ApplyCoupon;
 use App\Actions\FinancialEntries\RecordFinancialEntry;
 use App\Actions\Loyalty\CreditLoyaltyPoints;
 use App\Actions\StockMovements\RecordStockMovement;
@@ -63,6 +64,9 @@ class RecordInventoryOrder
             $type = InventoryOrderType::from($data['type']);
             $date = CarbonImmutable::now($tenant->timezone)->toDateString();
             $description = $type->getLabel().' de produtos';
+            $coupon = app(ApplyCoupon::class);
+            $quote = $coupon->quote($data['coupon_code'] ?? null, $total, $tenant->currency, $date);
+            $total = $quote['net'] ?? $total;
 
             foreach ($lines as $key => $line) {
                 $lines[$key]['branch_id'] = $data['branch_id'];
@@ -94,6 +98,7 @@ class RecordInventoryOrder
             ]);
 
             $order->items()->createMany(array_values($lines));
+            $coupon->record($quote, $entry);
             if ($type === InventoryOrderType::Sale && $order->customer_id !== null) {
                 app(CreditLoyaltyPoints::class)->handle($entry);
             }
@@ -109,6 +114,10 @@ class RecordInventoryOrder
         }
 
         $isPurchase = ($data['type'] ?? null) === InventoryOrderType::Purchase->value;
+        $code = ApplyCoupon::validateCode($data['coupon_code'] ?? null);
+        if ($isPurchase && $code !== null) {
+            throw ValidationException::withMessages(['data.coupon_code' => 'Cupons podem ser utilizados em vendas.']);
+        }
 
         if ($isPurchase && is_array($data['items'] ?? null)) {
             foreach ($data['items'] as $key => $item) {
@@ -163,7 +172,7 @@ class RecordInventoryOrder
             'payment_method_id' => (int) $validated['payment_method_id'],
             'created_by' => Auth::id(),
             'items' => $items,
-        ];
+        ] + ($code === null ? [] : ['coupon_code' => $code]);
     }
 
     private function priceItems(array $items): array

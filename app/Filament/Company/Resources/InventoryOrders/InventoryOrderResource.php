@@ -8,6 +8,7 @@ use App\Enums\InventoryOrderType;
 use App\Filament\Company\Resources\InventoryOrders\Pages\CreateInventoryOrder;
 use App\Filament\Company\Resources\InventoryOrders\Pages\ListInventoryOrders;
 use App\Filament\Company\Resources\InventoryOrders\Pages\ViewInventoryOrder;
+use App\Models\Coupon;
 use App\Models\FinancialCategory;
 use App\Models\InventoryOrder;
 use App\Models\PaymentMethod;
@@ -69,6 +70,8 @@ class InventoryOrderResource extends Resource
                 self::searchableSelect('financial_category_id', 'Categoria financeira', fn (Get $get): Builder => FinancialCategory::query()
                     ->where('is_active', true)->where('type', self::orderType($get('type'))?->financialType()->value)),
                 self::searchableSelect('payment_method_id', 'Método de pagamento', fn (): Builder => PaymentMethod::query()->where('is_active', true)),
+                TextInput::make('coupon_code')->label('Cupom')->maxLength(Coupon::CODE_LENGTH)
+                    ->visible(fn (Get $get): bool => self::orderType($get('type')) === InventoryOrderType::Sale),
             ]),
             Repeater::make('items')->label('Itens')->columnSpanFull()->columns(3)->minItems(1)
                 ->maxItems(RecordInventoryOrder::MAX_ITEMS)->addActionLabel('Adicionar produto')->reorderable(false)
@@ -112,6 +115,14 @@ class InventoryOrderResource extends Resource
                     ->visible(fn (InventoryOrder $record): bool => $record->type === InventoryOrderType::Sale),
                 TextEntry::make('financialEntry.paymentMethod.name')->label('Pagamento'),
                 TextEntry::make('financialEntry.category.name')->label('Categoria financeira'),
+                TextEntry::make('financialEntry.couponRedemption.code')->label('Cupom')
+                    ->visible(fn (InventoryOrder $record): bool => $record->financialEntry?->couponRedemption !== null),
+                TextEntry::make('financialEntry.couponRedemption.gross_amount')->label('Valor original')
+                    ->money(fn (InventoryOrder $record): string => $record->currency, locale: 'pt_BR')
+                    ->visible(fn (InventoryOrder $record): bool => $record->financialEntry?->couponRedemption !== null),
+                TextEntry::make('financialEntry.couponRedemption.discount_amount')->label('Desconto')
+                    ->money(fn (InventoryOrder $record): string => $record->currency, locale: 'pt_BR')
+                    ->visible(fn (InventoryOrder $record): bool => $record->financialEntry?->couponRedemption !== null),
                 TextEntry::make('total')->label('Total')
                     ->money(fn (InventoryOrder $record): string => $record->currency, locale: 'pt_BR'),
             ]),

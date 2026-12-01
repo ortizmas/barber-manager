@@ -3,6 +3,7 @@
 namespace App\Actions\FinancialEntries;
 
 use App\Actions\Commissions\AccrueAppointmentCommission;
+use App\Actions\Coupons\ApplyCoupon;
 use App\Actions\Loyalty\CreditLoyaltyPoints;
 use App\Enums\FinancialCategoryType;
 use App\Enums\PaymentMethodType;
@@ -61,17 +62,21 @@ class RecordFinancialEntry
             }
 
             $tenant = app(TenantContext::class)->get();
+            $date = CarbonImmutable::now($tenant->timezone)->toDateString();
+            $coupon = app(ApplyCoupon::class);
+            $quote = $coupon->quote(ApplyCoupon::validateCode($payment['coupon_code'] ?? null), $record->price, $record->currency, $date);
 
             $entry = $this->record([
                 'branch_id' => $record->branch_id,
                 'financial_category_id' => $payment['financial_category_id'] ?? null,
                 'type' => FinancialCategoryType::Income,
                 'description' => 'Pagamento do atendimento #'.$record->id,
-                'amount' => $record->price,
+                'amount' => $quote['net'] ?? $record->price,
                 'payment_method_id' => $payment['payment_method_id'] ?? null,
-                'occurred_on' => CarbonImmutable::now($tenant->timezone)->toDateString(),
+                'occurred_on' => $date,
             ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'appointment-payment:'.$record->id)->toString(), $record->currency, $record);
 
+            $coupon->record($quote, $entry);
             app(AccrueAppointmentCommission::class)->handle($record, $entry);
             app(CreditLoyaltyPoints::class)->handle($entry);
 

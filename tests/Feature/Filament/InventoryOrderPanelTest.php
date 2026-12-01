@@ -4,6 +4,7 @@ namespace Tests\Feature\Filament;
 
 use App\Actions\CashSessions\CloseCashSession;
 use App\Actions\CashSessions\OpenCashSession;
+use App\Actions\Coupons\SaveCoupon;
 use App\Actions\FinancialEntries\VoidFinancialEntry;
 use App\Actions\InventoryOrders\RecordInventoryOrder;
 use App\Enums\Role;
@@ -80,6 +81,24 @@ class InventoryOrderPanelTest extends TestCase
 
         $this->get($this->url())->assertOk()->assertSee('Distribuidora Local')->assertSee('Cliente Local');
         $this->get($this->url('/'.$order->id))->assertOk()->assertSee('Pomada')->assertSee('Escova')->assertSee('49,99');
+    }
+
+    public function test_sales_form_applies_a_coupon(): void
+    {
+        $data = $this->fixture($this->tenant);
+        $this->inTenant(function () use ($data): void {
+            app(RecordInventoryOrder::class)->handle($this->purchase($data), (string) Str::uuid());
+            app(SaveCoupon::class)->handle([
+                'code' => 'PRODUTO5', 'type' => 'fixed', 'discount_value' => '5.00', 'is_active' => true,
+            ]);
+        });
+
+        $this->submit(['coupon_code' => 'produto5'] + $this->sale($data));
+
+        $this->assertDatabaseHas('inventory_orders', ['type' => 'sale', 'total' => '44.99']);
+        $this->assertDatabaseHas('coupon_redemptions', [
+            'code' => 'PRODUTO5', 'gross_amount' => '49.99', 'discount_amount' => '5.00', 'net_amount' => '44.99',
+        ]);
     }
 
     public function test_rolls_back_all_items_on_insufficient_stock_or_financial_failure(): void

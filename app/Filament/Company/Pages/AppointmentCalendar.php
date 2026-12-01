@@ -11,6 +11,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\FinancialCategoryType;
 use App\Models\Appointment;
 use App\Models\Branch;
+use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\FinancialCategory;
 use App\Models\PaymentMethod;
@@ -304,6 +305,7 @@ class AppointmentCalendar extends Page
                     ->where('is_active', true)->where('type', FinancialCategoryType::Income->value))->required(),
                 $this->recordSelect('payment_method_id', 'Método de pagamento', fn () => PaymentMethod::query()
                     ->where('is_active', true))->required(),
+                TextInput::make('coupon_code')->label('Cupom')->maxLength(Coupon::CODE_LENGTH),
             ])
             ->successNotificationTitle('Pagamento registrado')
             ->action(function (Appointment $record, array $data): void {

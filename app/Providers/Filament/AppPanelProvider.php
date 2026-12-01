@@ -9,6 +9,7 @@ use App\Filament\Company\Pages\LoyaltySettings;
 use App\Filament\Company\Pages\StockBalances;
 use App\Filament\Company\Resources\CashSessions\CashSessionResource;
 use App\Filament\Company\Resources\Commissions\CommissionResource;
+use App\Filament\Company\Resources\Coupons\CouponResource;
 use App\Filament\Company\Resources\Customers\CustomerResource;
 use App\Filament\Company\Resources\FinancialCategories\FinancialCategoryResource;
 use App\Filament\Company\Resources\FinancialEntries\FinancialEntryResource;
@@ -77,7 +78,7 @@ class AppPanelProvider extends PanelProvider
                 LoyaltySettings::class,
                 LoyaltyLedger::class,
             ])
-            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class, InventoryOrderResource::class])
+            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class, InventoryOrderResource::class, CouponResource::class])
             ->widgets([
                 AccountWidget::class,
             ])

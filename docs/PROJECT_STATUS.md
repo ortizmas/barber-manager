@@ -1,6 +1,6 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-11-29_
+_Última atualização: 2026-12-01_
 
 ## Fase atual
 
@@ -11,11 +11,11 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-056 — Programa de fidelidade](tasks/TASK-056.md) — `COMPLETED`.
+[TASK-057 — Cupons](tasks/TASK-057.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-057 — Cupons.
+TASK-058 — Clube de assinatura da barbearia.
 
 ## Tarefas concluídas
 
@@ -167,6 +167,9 @@ TASK-057 — Cupons.
 - TASK-056 — Programa de pontos por empresa, com créditos em atendimentos pagos e
   vendas identificadas, resgates e extrato. Migration aplicada no banco local.
 
+- TASK-057 — Cupons fixos e percentuais em atendimentos e vendas, com validade,
+  limite de usos e histórico do desconto. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -240,6 +243,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de cupons, pagamentos e vendas | **16 testes, 147 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **284 testes e 1812 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-11-29 | Testes de fidelidade, pagamentos e compras e vendas | **14 testes, 137 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `php artisan test -d memory_limit=256M` | **278 testes e 1762 asserções — PASS** (PostgreSQL) |
 | 2026-11-29 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-057 — Cupons fixos e percentuais em atendimentos e vendas de produtos, com
+  validade, limite de usos e histórico do valor bruto, desconto e valor recebido.
+
 - TASK-056 — Programa de fidelidade por empresa, com crédito automático de pontos,
   saldo por cliente, registro de resgates e extrato.
 
