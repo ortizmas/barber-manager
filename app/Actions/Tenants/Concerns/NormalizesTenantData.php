@@ -5,7 +5,10 @@ namespace App\Actions\Tenants\Concerns;
 use App\Enums\TenantStatus;
 use App\Models\Tenant;
 use App\Support\Documents\Cnpj;
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 /**
@@ -37,12 +40,38 @@ trait NormalizesTenantData
                 'status' => $this->normalizeStatus($data[$key]),
                 'timezone' => $this->normalizeTimezone($data[$key]),
                 'currency' => $this->normalizeCurrency($data[$key]),
+                'trial_ends_at' => $this->normalizeTrialEnd($data[$key]),
                 'public_booking_enabled' => filter_var($data[$key], FILTER_VALIDATE_BOOLEAN),
                 default => $this->normalizeString($data[$key]),
             };
         }
 
         return $attributes;
+    }
+
+    private function normalizeTrialEnd(mixed $value): ?string
+    {
+        if ($value instanceof DateTimeInterface) {
+            return CarbonImmutable::instance($value)->utc()->toDateTimeString();
+        }
+
+        if ($value === null || (is_string($value) && trim($value) === '')) {
+            return null;
+        }
+
+        if (is_string($value)) {
+            $value = trim($value);
+            foreach (['Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d'] as $format) {
+                if (CarbonImmutable::canBeCreatedFromFormat($value, $format) && ! str_starts_with($value, '0000')) {
+                    $date = CarbonImmutable::createFromFormat('!'.$format, $value, 'UTC');
+                    if ($date->format($format) === $value) {
+                        return $date->toDateTimeString();
+                    }
+                }
+            }
+        }
+
+        throw ValidationException::withMessages(['data.trial_ends_at' => 'Informe um fim de teste válido.']);
     }
 
     protected function normalizeName(mixed $name): string

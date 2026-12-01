@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tenants\Tables;
 
 use App\Enums\TenantStatus;
+use App\Models\Tenant;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -43,9 +44,15 @@ class TenantsTable
                 TextColumn::make('users_count')
                     ->label('Usuários')
                     ->alignCenter(),
+                TextColumn::make('trial_status')->label('Período de teste')->badge()
+                    ->state(fn (Tenant $record): string => match (true) {
+                        $record->trial_ends_at === null => 'Sem teste',
+                        $record->isOnTrial() => 'Em teste',
+                        default => 'Expirado',
+                    }),
                 TextColumn::make('trial_ends_at')
                     ->label('Fim do teste')
-                    ->dateTime('d/m/Y')
+                    ->dateTime('d/m/Y H:i', fn (Tenant $record): string => $record->timezone)
                     ->placeholder('—')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

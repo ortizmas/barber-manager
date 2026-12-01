@@ -7,6 +7,7 @@ use App\Enums\PlanFeature;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Subscriptions\PlanAccess;
+use App\Services\Subscriptions\TenantTrial;
 
 /**
  * Authorization for platform-level management of tenants (companies).
@@ -21,6 +22,7 @@ class TenantPolicy
     public function bookPublicly(?User $user, Tenant $tenant): bool
     {
         return ! $tenant->trashed() && $tenant->isActive() && $tenant->public_booking_enabled
+            && app(TenantTrial::class)->allowsAccess($tenant)
             && app(PlanAccess::class)->allows(PlanFeature::PublicBooking, $tenant);
     }
 

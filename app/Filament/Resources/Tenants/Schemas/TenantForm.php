@@ -3,13 +3,16 @@
 namespace App\Filament\Resources\Tenants\Schemas;
 
 use App\Enums\TenantStatus;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Rules\Cnpj;
+use DateTimeZone;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -87,6 +90,7 @@ class TenantForm
                             ->label('Fuso horário')
                             ->required()
                             ->default('America/Sao_Paulo')
+                            ->live(onBlur: true)
                             ->maxLength(64),
                         TextInput::make('currency')
                             ->label('Moeda')
@@ -95,6 +99,14 @@ class TenantForm
                             ->maxLength(3),
                         DateTimePicker::make('trial_ends_at')
                             ->label('Fim do período de teste')
+                            ->timezone(function (Get $get, ?Tenant $record): string {
+                                $timezone = $get('timezone') ?? $record?->timezone;
+
+                                return is_string($timezone) && in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)
+                                    ? $timezone
+                                    : config('tenant.defaults.timezone');
+                            })
+                            ->helperText('Horário local da empresa. Na criação, um campo vazio usa a duração padrão.')
                             ->seconds(false)
                             ->native(false),
                     ]),

@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-062 — Expiração do período de teste, aviso no painel, liberação por assinatura
+  vigente e histórico de ajustes no Master.
+
 - TASK-061 — Controles de módulos e limites de unidades, profissionais e usuários
   definidos pelo plano SaaS.
 

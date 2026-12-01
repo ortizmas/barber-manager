@@ -26,6 +26,7 @@ use App\Filament\Company\Resources\Services\ServiceResource;
 use App\Filament\Company\Resources\StockMovements\StockMovementResource;
 use App\Filament\Company\Resources\Suppliers\SupplierResource;
 use App\Filament\Company\Resources\WorkSchedules\WorkScheduleResource;
+use App\Filament\Company\Widgets\TrialNotice;
 use App\Filament\Pages\CompanySettings;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Models\Tenant;
@@ -82,6 +83,7 @@ class AppPanelProvider extends PanelProvider
             ])
             ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class, InventoryOrderResource::class, CouponResource::class, ClubPlanResource::class, ClubCycleResource::class])
             ->widgets([
+                TrialNotice::class,
                 AccountWidget::class,
             ])
             ->middleware([

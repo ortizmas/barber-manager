@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Subscriptions\TenantTrial;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantResolver;
 use Closure;
@@ -43,6 +44,11 @@ class EnsureTenantContext
 
                 if ($user !== null && ! $user->isMaster() && $user->tenant_id !== $tenant->id) {
                     abort(403, 'Você não tem acesso a esta empresa.');
+                }
+
+                if (! $user?->isMaster()) {
+                    abort_unless(app(TenantTrial::class)->allowsAccess($tenant), 403,
+                        'O período de teste terminou. Entre em contato com a administração para ativar uma assinatura.');
                 }
 
                 $context->set($tenant);

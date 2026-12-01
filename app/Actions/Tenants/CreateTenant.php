@@ -47,6 +47,6 @@ class CreateTenant
     {
         $days = (int) config('tenant.trial_days');
 
-        return $days > 0 ? now()->addDays($days) : null;
+        return $days > 0 ? now('UTC')->addDays($days) : null;
     }
 }
