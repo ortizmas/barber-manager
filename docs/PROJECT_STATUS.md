@@ -11,11 +11,11 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-062 — Período de teste](tasks/TASK-062.md) — `COMPLETED`.
+[TASK-063 — Upgrade e downgrade](tasks/TASK-063.md) — `COMPLETED`.
 
 ## Próximo passo
 
-TASK-063 — Upgrade e downgrade.
+TASK-064 — Integração com gateway de pagamento.
 
 ## Tarefas concluídas
 
@@ -187,6 +187,9 @@ TASK-063 — Upgrade e downgrade.
 
 - Ajuste de navegação — Abas recolhíveis na barra lateral dos painéis Master e da barbearia.
 
+- TASK-063 — Troca de plano SaaS imediata ou no vencimento, com nova vigência, termos
+  preservados e histórico auditável. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -260,6 +263,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de troca de plano, assinaturas e acesso | **16 testes, 145 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **310 testes e 2077 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes de navegação e acesso aos painéis | **23 testes, 102 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **306 testes e 2042 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | Testes de período de teste, empresas e onboarding | **22 testes e 99 asserções — PASS** (PostgreSQL) |

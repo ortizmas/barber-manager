@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-063 — Troca imediata ou programada de plano SaaS, com preço contratado,
+  vigência e histórico auditável.
+
 - Navegação lateral agrupada em abas recolhíveis nos painéis Master e da barbearia.
 
 - TASK-062 — Expiração do período de teste, aviso no painel, liberação por assinatura

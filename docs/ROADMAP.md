@@ -87,7 +87,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-060 — Cadastro de assinaturas
 - [x] TASK-061 — Controle de funcionalidades e limites
 - [x] TASK-062 — Período de teste
-- [ ] TASK-063 — Upgrade e downgrade
+- [x] TASK-063 — Upgrade e downgrade
 - [ ] TASK-064 — Integração com gateway de pagamento
 - [ ] TASK-065 — Webhooks
 - [ ] TASK-066 — Controle de inadimplência

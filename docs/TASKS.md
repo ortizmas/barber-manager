@@ -97,6 +97,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-060 — Cadastro de assinaturas SaaS](tasks/TASK-060.md) — `COMPLETED`.
 - [TASK-061 — Controle de funcionalidades e limites](tasks/TASK-061.md) — `COMPLETED`.
 - [TASK-062 — Período de teste](tasks/TASK-062.md) — `COMPLETED`.
+- [TASK-063 — Upgrade e downgrade](tasks/TASK-063.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

@@ -23,6 +23,11 @@ class SubscriptionPolicy
         return $this->viewAny($user);
     }
 
+    public function changePlan(User $user, Subscription $subscription): bool
+    {
+        return $this->viewAny($user);
+    }
+
     public function cancel(User $user, Subscription $subscription): bool
     {
         return $this->viewAny($user);
