@@ -24,6 +24,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 class WorkScheduleResource extends Resource
 {
@@ -34,6 +35,10 @@ class WorkScheduleResource extends Resource
     protected static ?string $slug = 'horarios-de-trabalho';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Agendamentos';
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'horário de trabalho';
 

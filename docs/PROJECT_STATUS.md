@@ -185,6 +185,8 @@ TASK-063 — Upgrade e downgrade.
 - TASK-062 — Expiração do teste por requisição, aviso no painel, desbloqueio por assinatura
   vigente e ajuste auditável do prazo pelo Master. Migration aplicada no banco local.
 
+- Ajuste de navegação — Abas recolhíveis na barra lateral dos painéis Master e da barbearia.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -258,6 +260,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de navegação e acesso aos painéis | **23 testes, 102 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **306 testes e 2042 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | Testes de período de teste, empresas e onboarding | **22 testes e 99 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **303 testes e 2012 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

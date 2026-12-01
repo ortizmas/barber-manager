@@ -37,7 +37,9 @@ class PlanResource extends Resource
 
     protected static ?string $pluralModelLabel = 'planos SaaS';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Plataforma';
+    protected static string|UnitEnum|null $navigationGroup = 'Comercialização';
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 

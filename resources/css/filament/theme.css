@@ -69,6 +69,34 @@
     background-color: var(--bm-sidebar-hover);
 }
 
+/* Abas da navegação lateral */
+.fi-body .fi-main-sidebar .fi-sidebar-group-btn {
+    border-radius: 0.625rem;
+    border-inline-start: 2px solid transparent;
+    background-color: var(--bm-sidebar-hover);
+}
+
+.fi-body .fi-main-sidebar .fi-sidebar-group.fi-collapsible > .fi-sidebar-group-btn:hover {
+    background-color: var(--bm-sidebar-ring);
+}
+
+.fi-body .fi-main-sidebar .fi-sidebar-group.fi-active > .fi-sidebar-group-btn {
+    border-inline-start-color: var(--bm-sidebar-active-fg);
+    background-color: var(--bm-sidebar-active-bg);
+}
+
+.fi-body .fi-main-sidebar .fi-sidebar-group.fi-active > .fi-sidebar-group-btn .fi-sidebar-group-label,
+.fi-body .fi-main-sidebar .fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn .fi-icon {
+    color: var(--bm-sidebar-active-fg);
+}
+
+.fi-body .fi-main-sidebar .fi-sidebar-group-collapse-btn:focus-visible,
+.fi-body .fi-main-sidebar .fi-sidebar-group-dropdown-trigger-btn:focus-visible,
+.fi-body .fi-main-sidebar .fi-sidebar-item-btn:focus-visible {
+    outline: 2px solid var(--bm-sidebar-active-fg);
+    outline-offset: -2px;
+}
+
 /* Marcadores de agrupamento (linhas e pontos) */
 .fi-body .fi-sidebar .fi-sidebar-item-grouped-border-part,
 .fi-body .fi-sidebar .fi-sidebar-item-grouped-border-part-not-first,

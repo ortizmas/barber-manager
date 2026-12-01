@@ -41,6 +41,8 @@ class CouponResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Fidelidade';
 
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
 
     public static function form(Schema $schema): Schema

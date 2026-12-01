@@ -46,6 +46,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\WithPagination;
+use UnitEnum;
 
 class AppointmentCalendar extends Page
 {
@@ -56,6 +57,8 @@ class AppointmentCalendar extends Page
     protected static ?string $title = 'Agenda';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Agendamentos';
 
     protected static ?int $navigationSort = 1;
 

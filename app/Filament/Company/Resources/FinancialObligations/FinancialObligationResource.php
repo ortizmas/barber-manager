@@ -44,6 +44,8 @@ class FinancialObligationResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
 
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
     public static function form(Schema $schema): Schema

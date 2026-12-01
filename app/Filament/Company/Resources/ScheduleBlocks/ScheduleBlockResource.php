@@ -24,6 +24,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 class ScheduleBlockResource extends Resource
 {
@@ -34,6 +35,10 @@ class ScheduleBlockResource extends Resource
     protected static ?string $slug = 'bloqueios';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Agendamentos';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'bloqueio de horário';
 

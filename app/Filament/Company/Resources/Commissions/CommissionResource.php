@@ -38,6 +38,8 @@ class CommissionResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
 
+    protected static ?int $navigationSort = 4;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;
 
     public static function table(Table $table): Table

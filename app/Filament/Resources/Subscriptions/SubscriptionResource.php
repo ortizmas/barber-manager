@@ -37,7 +37,9 @@ class SubscriptionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'assinaturas SaaS';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Plataforma';
+    protected static string|UnitEnum|null $navigationGroup = 'Comercialização';
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 

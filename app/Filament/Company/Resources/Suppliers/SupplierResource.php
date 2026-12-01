@@ -36,6 +36,8 @@ class SupplierResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Estoque';
 
+    protected static ?int $navigationSort = 5;
+
     protected static ?string $modelLabel = 'fornecedor';
 
     protected static ?string $pluralModelLabel = 'fornecedores';

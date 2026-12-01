@@ -23,6 +23,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class ServiceResource extends Resource
 {
@@ -33,6 +34,10 @@ class ServiceResource extends Resource
     protected static ?string $slug = 'servicos';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScissors;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Cadastros';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'serviço';
 

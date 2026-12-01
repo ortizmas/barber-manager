@@ -39,6 +39,8 @@ class ClubPlanResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Fidelidade';
 
+    protected static ?int $navigationSort = 4;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     public static function form(Schema $schema): Schema

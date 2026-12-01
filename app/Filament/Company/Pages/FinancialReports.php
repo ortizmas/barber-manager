@@ -27,6 +27,8 @@ class FinancialReports extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
 
+    protected static ?int $navigationSort = 5;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected string $view = 'filament.company.pages.financial-reports';

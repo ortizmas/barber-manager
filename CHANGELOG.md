@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Navegação lateral agrupada em abas recolhíveis nos painéis Master e da barbearia.
+
 - TASK-062 — Expiração do período de teste, aviso no painel, liberação por assinatura
   vigente e histórico de ajustes no Master.
 

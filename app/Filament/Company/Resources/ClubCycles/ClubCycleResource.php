@@ -37,6 +37,8 @@ class ClubCycleResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Fidelidade';
 
+    protected static ?int $navigationSort = 5;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
     public static function form(Schema $schema): Schema

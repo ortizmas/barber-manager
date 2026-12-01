@@ -23,6 +23,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use UnitEnum;
 
 class ProfessionalResource extends Resource
 {
@@ -33,6 +34,10 @@ class ProfessionalResource extends Resource
     protected static ?string $slug = 'profissionais';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Cadastros';
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'profissional';
 

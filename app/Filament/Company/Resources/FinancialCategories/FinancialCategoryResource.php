@@ -37,6 +37,8 @@ class FinancialCategoryResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
 
+    protected static ?int $navigationSort = 6;
+
     protected static ?string $modelLabel = 'categoria financeira';
 
     protected static ?string $pluralModelLabel = 'categorias financeiras';

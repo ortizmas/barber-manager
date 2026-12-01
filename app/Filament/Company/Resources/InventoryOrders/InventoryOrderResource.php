@@ -50,6 +50,8 @@ class InventoryOrderResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Estoque';
 
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;
 
     public static function form(Schema $schema): Schema

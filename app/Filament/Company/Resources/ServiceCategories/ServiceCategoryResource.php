@@ -20,6 +20,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class ServiceCategoryResource extends Resource
 {
@@ -30,6 +31,10 @@ class ServiceCategoryResource extends Resource
     protected static ?string $slug = 'categorias-de-servicos';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Cadastros';
+
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'categoria de serviço';
 

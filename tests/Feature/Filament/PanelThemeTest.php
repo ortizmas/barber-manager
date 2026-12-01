@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Dom\HTMLDocument;
 use Filament\Facades\Filament;
 use Filament\Support\Enums\Width;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,6 +54,62 @@ class PanelThemeTest extends TestCase
                 fn ($group): bool => $group->getLabel() === 'Plataforma',
             ),
         );
+    }
+
+    public function test_company_sidebar_groups_routes_and_marks_the_current_section(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $tenant = Tenant::factory()->create();
+        $owner = User::factory()->forTenant($tenant)->create()->assignRole(Role::Owner->value);
+        $base = '/painel/'.$tenant->slug;
+        $page = $this->actingAs($owner)->get($base.'/agenda')->assertOk();
+        $document = HTMLDocument::createFromString($page->getContent(), LIBXML_NOERROR);
+
+        foreach ([
+            'Agendamentos' => '/agenda',
+            'Cadastros' => '/clientes',
+            'Financeiro' => '/relatorios-financeiros',
+            'Estoque' => '/produtos',
+            'Fidelidade' => '/cupons',
+            'Empresa' => '/configuracoes',
+        ] as $group => $path) {
+            $tab = $document->querySelector('.fi-main-sidebar [data-group-label="'.$group.'"]');
+            $this->assertNotNull($tab, $group);
+            $button = $tab->querySelector('button[aria-label="'.$group.'"][aria-controls]');
+            $this->assertNotNull($button, $group);
+            $items = $document->getElementById($button->getAttribute('aria-controls'));
+            $this->assertNotNull($items?->querySelector('a[href$="'.$base.$path.'"]'), $path);
+        }
+
+        $this->assertNotNull($document->querySelector('.fi-main-sidebar .fi-sidebar-group.fi-active[data-group-label="Agendamentos"]'));
+        $settings = $this->get($base.'/configuracoes')->assertOk();
+        $settingsDocument = HTMLDocument::createFromString($settings->getContent(), LIBXML_NOERROR);
+        $this->assertNotNull($settingsDocument->querySelector('.fi-main-sidebar .fi-sidebar-group.fi-active[data-group-label="Empresa"]'));
+
+    }
+
+    public function test_company_sidebar_hides_groups_without_permitted_destinations(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $tenant = Tenant::factory()->create();
+        $receptionist = User::factory()->forTenant($tenant)->create()->assignRole(Role::Receptionist->value);
+        $limited = $this->actingAs($receptionist)->get('/painel/'.$tenant->slug)->assertOk();
+        $limited->assertDontSee('data-group-label="Fidelidade"', escape: false)
+            ->assertDontSee('data-group-label="Empresa"', escape: false);
+    }
+
+    public function test_master_sidebar_keeps_platform_users_and_commercial_routes_in_separate_groups(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $master = User::factory()->create()->assignRole(Role::Master->value);
+        $page = $this->actingAs($master)->get('/admin/assinaturas')->assertOk();
+        $document = HTMLDocument::createFromString($page->getContent(), LIBXML_NOERROR);
+
+        foreach (['Plataforma' => '/admin/tenants', 'Usuários' => '/admin/platform-users', 'Comercialização' => '/admin/assinaturas'] as $group => $path) {
+            $this->assertNotNull($document->querySelector('.fi-main-sidebar [data-group-label="'.$group.'"] a[href$="'.$path.'"]'));
+        }
+
+        $this->assertNotNull($document->querySelector('.fi-main-sidebar .fi-sidebar-group.fi-active[data-group-label="Comercialização"]'));
     }
 
     public function test_the_login_pages_render_with_the_compiled_theme(): void

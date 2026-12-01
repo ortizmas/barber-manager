@@ -40,7 +40,9 @@ class AdminPanelProvider extends PanelProvider
             ->maxContentWidth(Width::Full)
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
-                NavigationGroup::make('Plataforma')->icon(Heroicon::OutlinedBuildingOffice2),
+                NavigationGroup::make('Plataforma')->icon(Heroicon::OutlinedBuildingOffice2)->collapsible(),
+                NavigationGroup::make('Usuários')->icon(Heroicon::OutlinedUsers)->collapsible(),
+                NavigationGroup::make('Comercialização')->icon(Heroicon::OutlinedCreditCard)->collapsible(),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

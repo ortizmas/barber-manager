@@ -29,6 +29,8 @@ class StockBalances extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = 'Estoque';
 
+    protected static ?int $navigationSort = 1;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
     protected string $view = 'filament.company.pages.stock-balances';

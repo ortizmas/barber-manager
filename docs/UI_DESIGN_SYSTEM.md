@@ -41,6 +41,10 @@ dos painéis).
   tema base do Filament 5 + os tokens do projeto e aplica o layout profissional — **sidebar lateral
   esquerda escura** (`ink` `#111827`) com destaques dourados, superfície de conteúdo em `canvas`,
   largura total e sidebar recolhível no desktop.
+- A navegação lateral usa abas recolhíveis do Filament. No Master, os grupos são **Plataforma**,
+  **Usuários** e **Comercialização**. No painel da barbearia, são **Agendamentos**, **Cadastros**,
+  **Financeiro**, **Estoque**, **Fidelidade** e **Empresa**. As abas e os atalhos respeitam as
+  permissões do perfil. A seção da página atual recebe destaque, inclusive no modo compacto.
 - Fonte: *Instrument Sans* (carregada via `laravel-vite-plugin/fonts`).
 
 ## 4. Acessibilidade e responsividade

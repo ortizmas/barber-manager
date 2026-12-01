@@ -29,11 +29,11 @@ class UserResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Plataforma';
+    protected static string|\UnitEnum|null $navigationGroup = 'Usuários';
 
     protected static ?string $navigationLabel = 'Usuários da plataforma';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'usuário da plataforma';
 

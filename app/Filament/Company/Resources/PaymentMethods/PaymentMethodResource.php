@@ -37,6 +37,8 @@ class PaymentMethodResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
 
+    protected static ?int $navigationSort = 7;
+
     protected static ?string $modelLabel = 'método de pagamento';
 
     protected static ?string $pluralModelLabel = 'métodos de pagamento';
