@@ -91,6 +91,10 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-057 — Cupons](tasks/TASK-057.md) — `COMPLETED`.
 - [TASK-058 — Clube de assinatura da barbearia](tasks/TASK-058.md) — `COMPLETED`.
 
+## FASE 08 — Comercialização SaaS
+
+- [TASK-059 — Cadastro de planos SaaS](tasks/TASK-059.md) — `COMPLETED`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.

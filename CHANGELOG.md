@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-059 — Cadastro de planos SaaS no painel Master, com preço em BRL, periodicidade
+  mensal ou anual e inativação.
+
 - TASK-058 — Clube da barbearia com planos mensais, registro de mensalidades, renovação
   manual e consumo da franquia pela Agenda.
 
