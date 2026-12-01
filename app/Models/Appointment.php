@@ -47,6 +47,11 @@ class Appointment extends Model
             && ($target !== AppointmentStatus::NoShow || $at >= $this->starts_at);
     }
 
+    public function clubVisit(): HasOne
+    {
+        return $this->hasOne(ClubVisit::class);
+    }
+
     public function payment(): HasOne
     {
         return $this->hasOne(FinancialEntry::class);

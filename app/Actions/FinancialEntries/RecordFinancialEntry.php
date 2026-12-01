@@ -55,7 +55,7 @@ class RecordFinancialEntry
         return DB::transaction(function () use ($appointment, $payment): FinancialEntry {
             $record = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
 
-            if (! $record->canReceivePayment() || $record->payment()->exists()) {
+            if (! $record->canReceivePayment() || $record->payment()->exists() || $record->clubVisit()->exists()) {
                 throw ValidationException::withMessages([
                     'data.payment_method_id' => 'Somente atendimentos concluídos, com valor positivo e ainda não pagos podem receber pagamento.',
                 ]);

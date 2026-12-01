@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-058 — Clube da barbearia com planos mensais, registro de mensalidades, renovação
+  manual e consumo da franquia pela Agenda.
+
 - TASK-057 — Cupons fixos e percentuais em atendimentos e vendas de produtos, com
   validade, limite de usos e histórico do valor bruto, desconto e valor recebido.
 

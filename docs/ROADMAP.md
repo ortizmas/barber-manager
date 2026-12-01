@@ -79,7 +79,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-055 — Compras e vendas
 - [x] TASK-056 — Programa de fidelidade
 - [x] TASK-057 — Cupons
-- [ ] TASK-058 — Clube de assinatura da barbearia
+- [x] TASK-058 — Clube de assinatura da barbearia
 
 ## FASE 08 — Comercialização SaaS
 

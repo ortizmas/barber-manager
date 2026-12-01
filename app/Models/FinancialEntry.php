@@ -24,6 +24,11 @@ class FinancialEntry extends Model
         ];
     }
 
+    public function clubCycle(): HasOne
+    {
+        return $this->hasOne(ClubCycle::class);
+    }
+
     public function couponRedemption(): HasOne
     {
         return $this->hasOne(CouponRedemption::class);

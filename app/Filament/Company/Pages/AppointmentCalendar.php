@@ -6,6 +6,7 @@ use App\Actions\Appointments\BookAppointment;
 use App\Actions\Appointments\ChangeAppointmentStatus;
 use App\Actions\Appointments\IssueAppointmentConfirmation;
 use App\Actions\Appointments\RescheduleAppointment;
+use App\Actions\Club\UseClubVisit;
 use App\Actions\FinancialEntries\RecordFinancialEntry;
 use App\Enums\AppointmentStatus;
 use App\Enums\FinancialCategoryType;
@@ -317,6 +318,29 @@ class AppointmentCalendar extends Page
                         ->mapWithKeys(fn (array $messages, string $field) => [$path.'.'.str_replace('data.', '', $field) => $messages]);
 
                     throw ValidationException::withMessages($errors->all());
+                }
+
+                $this->refreshPeriod();
+            });
+    }
+
+    public function useClubVisitAction(): Action
+    {
+        return Action::make('useClubVisit')
+            ->record(fn (array $arguments): ?Appointment => $this->appointmentFromArguments($arguments))
+            ->authorize(fn (?Appointment $record): bool => $record !== null && Gate::allows('pay', $record))
+            ->requiresConfirmation()
+            ->modalHeading('Usar atendimento do clube')
+            ->modalDescription('Confirme para consumir um atendimento do ciclo do cliente.')
+            ->modalSubmitActionLabel('Confirmar uso')
+            ->successNotificationTitle('Atendimento registrado no clube')
+            ->action(function (Appointment $record, Action $action): void {
+                try {
+                    app(UseClubVisit::class)->handle($record);
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title('Atendimento indisponível no clube')
+                        ->body($exception->validator->errors()->first())->send();
+                    $action->halt();
                 }
 
                 $this->refreshPeriod();

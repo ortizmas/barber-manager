@@ -8,6 +8,8 @@ use App\Filament\Company\Pages\LoyaltyLedger;
 use App\Filament\Company\Pages\LoyaltySettings;
 use App\Filament\Company\Pages\StockBalances;
 use App\Filament\Company\Resources\CashSessions\CashSessionResource;
+use App\Filament\Company\Resources\ClubCycles\ClubCycleResource;
+use App\Filament\Company\Resources\ClubPlans\ClubPlanResource;
 use App\Filament\Company\Resources\Commissions\CommissionResource;
 use App\Filament\Company\Resources\Coupons\CouponResource;
 use App\Filament\Company\Resources\Customers\CustomerResource;
@@ -78,7 +80,7 @@ class AppPanelProvider extends PanelProvider
                 LoyaltySettings::class,
                 LoyaltyLedger::class,
             ])
-            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class, InventoryOrderResource::class, CouponResource::class])
+            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class, InventoryOrderResource::class, CouponResource::class, ClubPlanResource::class, ClubCycleResource::class])
             ->widgets([
                 AccountWidget::class,
             ])
