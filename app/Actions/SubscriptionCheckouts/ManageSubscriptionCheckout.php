@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class ManageSubscriptionCheckout
 {
-    public function __construct(private StripeCheckout $gateway) {}
+    public function __construct(private StripeCheckout $gateway, private UpdateSubscriptionCheckout $update) {}
 
     public function create(Subscription $subscription): SubscriptionCheckout
     {
@@ -62,7 +62,7 @@ class ManageSubscriptionCheckout
                 throw ValidationException::withMessages(['checkout' => 'A tentativa está sem confirmação. Confira a referência no Stripe antes de prosseguir.']);
             }
 
-            return $this->persist($checkout, $this->gateway->create($record, $checkout));
+            return $this->update->handle($checkout, $this->gateway->create($record, $checkout));
         });
     }
 
@@ -73,7 +73,7 @@ class ManageSubscriptionCheckout
         return app(TenantContext::class)->run($subscription->tenant, function () use ($subscription): SubscriptionCheckout {
             $checkout = $this->knownCheckout($subscription);
 
-            return $checkout->status->isFinal() ? $checkout : $this->persist($checkout, $this->gateway->retrieve($checkout));
+            return $checkout->status->isFinal() ? $checkout : $this->update->handle($checkout, $this->gateway->retrieve($checkout));
         });
     }
 
@@ -87,7 +87,7 @@ class ManageSubscriptionCheckout
                 throw ValidationException::withMessages(['checkout' => 'Nenhuma tentativa sem confirmação foi localizada.']);
             }
 
-            return $this->persist($checkout, $this->gateway->retrieve($checkout, trim($sessionId)));
+            return $this->update->handle($checkout, $this->gateway->retrieve($checkout, trim($sessionId)));
         });
     }
 
@@ -104,7 +104,7 @@ class ManageSubscriptionCheckout
                 throw ValidationException::withMessages(['checkout' => 'Somente links abertos podem ser expirados.']);
             }
 
-            return $this->persist($checkout, $this->gateway->expire($checkout));
+            return $this->update->handle($checkout, $this->gateway->expire($checkout));
         });
     }
 
@@ -116,26 +116,5 @@ class ManageSubscriptionCheckout
         }
 
         return $checkout;
-    }
-
-    private function persist(SubscriptionCheckout $checkout, array $attributes): SubscriptionCheckout
-    {
-        return DB::transaction(function () use ($checkout, $attributes): SubscriptionCheckout {
-            $current = SubscriptionCheckout::query()->lockForUpdate()->findOrFail($checkout->id);
-            if ($current->gateway_session_id !== null && $current->gateway_session_id !== $attributes['gateway_session_id']) {
-                throw ValidationException::withMessages(['checkout' => 'A sessão informada pelo gateway diverge da registrada.']);
-            }
-
-            if ($current->status->isFinal()
-                || ($current->status === SubscriptionCheckoutStatus::Processing && $attributes['status'] === SubscriptionCheckoutStatus::Open)) {
-                return $current;
-            }
-
-            $current->forceFill($attributes + [
-                'confirmed_at' => $attributes['status'] === SubscriptionCheckoutStatus::Paid ? now('UTC') : null,
-            ])->saveOrFail();
-
-            return $current;
-        });
     }
 }

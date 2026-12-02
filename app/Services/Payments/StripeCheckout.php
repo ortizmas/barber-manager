@@ -97,6 +97,11 @@ class StripeCheckout
             throw $this->unavailable();
         }
 
+        return $this->sessionAttributes($checkout, $body);
+    }
+
+    public function sessionAttributes(SubscriptionCheckout $checkout, array $body): array
+    {
         $id = $body['id'] ?? null;
         $expiresAt = $body['expires_at'] ?? null;
         if (! is_string($id) || ! $this->validSessionId($id, $checkout->live_mode)

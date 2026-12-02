@@ -25,7 +25,7 @@ Webhooks (TASK-065), inadimplência (TASK-066), cobrança recorrente, Pix, reemb
 - O preço contratado em BRL é enviado em centavos inteiros. O meio habilitado é cartão.
 - O sistema reusa tentativas pendentes e o Stripe recebe uma chave de idempotência estável.
 - Um novo link só pode ser criado após expiração confirmada no gateway. Pagamentos confirmados permanecem no histórico.
-- A confirmação decorre de consulta autenticada à Stripe, com conferência da referência, moeda, valor e ambiente.
+- A confirmação manual decorre de consulta autenticada à Stripe, com conferência da referência, moeda, valor e ambiente. A TASK-065 integra a confirmação por webhook assinado.
 - Uma tentativa sem resposta pode ser reenviada com a mesma chave por até 23 horas. Depois disso, localize a referência no painel Stripe e use **Vincular sessão Stripe** para recuperar o link ou o status pela API.
 - Cancelar ou trocar imediatamente uma assinatura com cobrança em aberto exige resolver a tentativa ou expirar seu link.
 

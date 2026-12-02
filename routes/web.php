@@ -3,8 +3,11 @@
 use App\Http\Controllers\AppointmentConfirmationController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\PublicBookingController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Middleware\ResolvePublicBookingTenant;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/webhooks/stripe', StripeWebhookController::class)->name('webhooks.stripe');
 
 Route::view('/pagamento-assinatura/retorno', 'billing.checkout-return')->name('saas.checkout.return');
 

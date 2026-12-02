@@ -11,14 +11,14 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-064 — Integração com gateway de pagamento](tasks/TASK-064.md) — `PENDING_VALIDATION`.
+[TASK-065 — Webhooks](tasks/TASK-065.md) — `PENDING_VALIDATION`.
 
-Stripe Checkout implementado e validado com HTTP simulado. Migration aplicada no banco local.
+Endpoint Stripe implementado e validado localmente. A TASK-064 também aguarda validação no sandbox.
 
 ## Próximo passo
 
-Validar o fluxo completo com uma credencial de teste Stripe configurada localmente e autorização para
-efetuar a operação em sandbox. TASK-065 prevê os webhooks.
+Configurar o destino Snapshot no sandbox Stripe, inserir o segredo do endpoint no ambiente local e
+validar uma entrega. A próxima tarefa do roadmap é TASK-066 — Controle de inadimplência.
 
 ## Tarefas concluídas
 
@@ -266,6 +266,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes do webhook Stripe e checkout | **10 testes, 91 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **320 testes e 2168 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes do checkout Stripe e assinaturas com HTTP simulado | **14 testes, 130 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **316 testes e 2124 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
