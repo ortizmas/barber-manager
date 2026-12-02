@@ -52,6 +52,10 @@ class CustomerResource extends Resource
                     TextInput::make('phone')->label('Telefone')->tel()->maxLength(ContactDetails::PHONE_MAX_LENGTH),
                     TextInput::make('email')->label('E-mail')->email()->maxLength(ContactDetails::EMAIL_MAX_LENGTH),
                     Toggle::make('is_active')->label('Ativo')->default(true),
+                    Toggle::make('whatsapp_consent')->label('Cliente autorizou contato pelo WhatsApp')
+                        ->default(false)
+                        ->formatStateUsing(fn (?Customer $record): bool => $record?->whatsapp_consented_at !== null)
+                        ->helperText('Registre a autorização do cliente. Alterar o número revoga a autorização anterior.'),
                 ]),
         ]);
     }

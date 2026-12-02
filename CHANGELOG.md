@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-069 — Compartilhamento do link de confirmação pelo WhatsApp, com autorização no cadastro do cliente.
+
 - TASK-068 — Avisos por e-mail para a equipe sobre reservas pelo portal e confirmações por link, com adesão individual e entrega por fila.
 
 - TASK-067 — Notificações no painel da barbearia para reservas pelo portal e confirmações por link.

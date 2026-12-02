@@ -6,6 +6,7 @@ use App\Actions\Appointments\BookAppointment;
 use App\Actions\Appointments\ChangeAppointmentStatus;
 use App\Actions\Appointments\IssueAppointmentConfirmation;
 use App\Actions\Appointments\RescheduleAppointment;
+use App\Actions\Appointments\ShareConfirmationOnWhatsApp;
 use App\Actions\Club\UseClubVisit;
 use App\Actions\FinancialEntries\RecordFinancialEntry;
 use App\Enums\AppointmentStatus;
@@ -246,6 +247,16 @@ class AppointmentCalendar extends Page
             ->modalDescription('Compartilhe o link apenas com o cliente. Gerar outro link invalida o anterior.')
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('Fechar')
+            ->extraModalFooterActions(function (Action $action, ?Appointment $record): array {
+                $url = $record === null ? null : app(ShareConfirmationOnWhatsApp::class)
+                    ->url($record, $action->getRawData()['link'] ?? null);
+
+                return $url === null ? [] : [
+                    Action::make('openWhatsApp')->label('Abrir no WhatsApp')
+                        ->url($url, shouldOpenInNewTab: true)
+                        ->extraAttributes(['rel' => 'noopener noreferrer', 'referrerpolicy' => 'no-referrer']),
+                ];
+            })
             ->schema([
                 TextInput::make('link')->label('Link para o cliente')->readOnly()->dehydrated(false)->copyable(copyMessage: 'Link copiado'),
             ])

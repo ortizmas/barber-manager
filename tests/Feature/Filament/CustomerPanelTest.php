@@ -80,6 +80,37 @@ class CustomerPanelTest extends TestCase
         ]);
     }
 
+    public function test_whatsapp_consent_is_recorded_and_revoked_when_the_number_changes(): void
+    {
+        $this->signIn(Role::Manager);
+        $page = $this->get($this->url('/criar'))->assertOk()->assertSee('Cliente autorizou contato pelo WhatsApp');
+
+        $this->updatePage($page, CreateCustomer::class, [
+            'data.name' => 'Cliente WhatsApp',
+            'data.phone' => '99999-0000',
+            'data.whatsapp_consent' => true,
+        ], 'create')->assertOk();
+        $this->assertDatabaseEmpty('customers');
+        $this->updatePage($page, CreateCustomer::class, [
+            'data.name' => 'Cliente WhatsApp',
+            'data.phone' => '(11) 99999-0000',
+            'data.whatsapp_consent' => true,
+        ], 'create')->assertOk();
+
+        $customer = app(TenantContext::class)->run($this->tenant, fn () => Customer::query()->sole());
+        $this->assertNotNull($customer->whatsapp_consented_at);
+        $page = $this->get($this->url('/'.$customer->id.'/editar'))->assertOk();
+        $this->updatePage($page, EditCustomer::class, [
+            'data.phone' => '(11) 98888-0000',
+            'data.whatsapp_consent' => true,
+        ], 'save')->assertOk();
+        $this->assertDatabaseHas('customers', [
+            'id' => $customer->id,
+            'phone' => '(11) 98888-0000',
+            'whatsapp_consented_at' => null,
+        ]);
+    }
+
     public function test_access_requires_permissions_and_records_from_the_current_company(): void
     {
         $local = $this->customer($this->tenant, 'Local');

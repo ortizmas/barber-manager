@@ -120,6 +120,39 @@ class AppointmentConfirmationTest extends TestCase
         $this->assertFalse(app(TenantContext::class)->has());
     }
 
+    public function test_whatsapp_confirmation_link_requires_consent_and_is_scoped_to_the_appointment(): void
+    {
+        $this->signIn(Role::Receptionist);
+        $appointment = $this->appointment($this->tenant);
+        $foreign = $this->appointment(Tenant::factory()->create());
+        $context = app(TenantContext::class);
+        $page = $this->get($this->calendarUrl())->assertOk();
+        $open = fn (Appointment $record) => $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
+            'confirmationLink', ['appointment' => $record->id],
+        ])->assertOk();
+
+        $open($appointment)->assertDontSee('Abrir no WhatsApp');
+        $open($foreign)->assertDontSee('Abrir no WhatsApp');
+        $context->run($this->tenant, fn () => Customer::query()->findOrFail($appointment->customer_id)
+            ->forceFill(['whatsapp_consented_at' => now()])->saveOrFail());
+
+        $modal = $open($appointment)->assertSee('Abrir no WhatsApp');
+        $snapshot = $modal->json('components.0.snapshot');
+        $html = implode('', $modal->json('components.0.effects.partials') ?? []).($modal->json('components.0.effects.html') ?? '');
+        preg_match('~href="(https://wa\.me/[^"]+)"~', $html, $match);
+        $this->assertNotEmpty($match, 'O modal deve conter um link para wa.me.');
+        $url = html_entity_decode($match[1]);
+        $this->assertSame('/5511999990000', parse_url($url, PHP_URL_PATH));
+        parse_str(parse_url($url, PHP_URL_QUERY), $query);
+        $this->assertStringContainsString('07/12/2026 às 09:00', $query['text']);
+        $this->assertStringNotContainsString('Cliente Confidencial', $query['text']);
+        $state = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertStringContainsString($state['data']['mountedActions'][0][0][0]['data'][0]['link'], $query['text']);
+
+        $this->updateSnapshot($snapshot, ['mountedActions.0.data.link' => 'https://example.test/invalid'])
+            ->assertOk()->assertDontSee('Abrir no WhatsApp');
+    }
+
     public function test_link_rotation_expiry_and_foreign_company_are_rejected(): void
     {
         $this->signIn(Role::Manager);
