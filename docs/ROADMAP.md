@@ -109,7 +109,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-076 — Otimização de consultas
 - [x] TASK-077 — Testes completos
 - [x] TASK-078 — Revisão de responsividade
-- [ ] TASK-079 — Backup e restauração
+- [x] TASK-079 — Backup e restauração
 - [ ] TASK-080 — Configuração da Hostinger
 - [ ] TASK-081 — Deploy
 - [ ] TASK-082 — Smoke tests em produção

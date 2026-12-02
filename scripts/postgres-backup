@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+fail() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+usage() {
+    fail 'Uso: bash scripts/postgres-backup {create|verify|restore} /caminho/absoluto'
+}
+
+require_database() {
+    [[ "${PGDATABASE:-}" =~ ^[a-zA-Z_][a-zA-Z_0-9]*$ ]] \
+        || fail 'Defina PGDATABASE com o nome do banco PostgreSQL.'
+}
+
+checksum() {
+    php -r '$hash = hash_file("sha256", $argv[1]); if ($hash === false) { exit(1); } echo $hash, PHP_EOL;' "$1"
+}
+
+verify() {
+    local directory="$1"
+    local archive="$directory/database.dump"
+    local digest="$directory/database.sha256"
+
+    [[ -f "$archive" && ! -L "$archive" && -f "$digest" && ! -L "$digest" ]] \
+        || fail 'O diretório deve conter database.dump e database.sha256.'
+    [[ "$(checksum "$archive")" == "$(cat "$digest")" ]] \
+        || fail 'A soma SHA-256 do dump não confere.'
+    pg_restore --list "$archive" >/dev/null
+}
+
+create() {
+    local destination="$1"
+    local repository
+    repository=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+    [[ "$destination" != "$repository" && "$destination" != "$repository/"* ]] \
+        || fail 'Escolha um diretório privado fora do repositório.'
+    require_database
+
+    local stamp staging bundle
+    stamp=$(date -u '+%Y%m%dT%H%M%SZ')
+    staging=$(mktemp -d "$destination/.partial-$stamp-XXXXXXXX")
+    trap 'rm -f -- "$staging/database.dump" "$staging/database.sha256"; rmdir -- "$staging"' EXIT
+    bundle="$destination/backup-${staging##*/.partial-}"
+
+    pg_dump --no-password --format=custom --file="$staging/database.dump" --dbname="$PGDATABASE"
+    checksum "$staging/database.dump" > "$staging/database.sha256"
+    verify "$staging"
+    [[ ! -e "$bundle" && ! -L "$bundle" ]] || fail 'Já existe um backup com este nome.'
+    mv -- "$staging" "$bundle"
+    trap - EXIT
+
+    printf '%s\n' "$bundle"
+}
+
+restore() {
+    local directory="$1"
+    require_database
+    [[ "$PGDATABASE" =~ ^barber_restore_[a-zA-Z_0-9]+$ ]] \
+        || fail 'O destino deve ser um banco novo com prefixo barber_restore_.'
+    verify "$directory"
+
+    local empty
+    empty=$(psql -X --no-password --dbname="$PGDATABASE" --no-align --tuples-only --set=ON_ERROR_STOP=1 <<'SQL'
+SELECT (
+    NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname <> 'public' AND nspname <> 'information_schema' AND nspname !~ '^pg_')
+    AND NOT EXISTS (SELECT 1 FROM pg_class WHERE relnamespace = 'public'::regnamespace)
+    AND NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace)
+    AND NOT EXISTS (SELECT 1 FROM pg_type WHERE typnamespace = 'public'::regnamespace)
+    AND NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname <> 'plpgsql')
+    AND NOT EXISTS (SELECT 1 FROM pg_largeobject_metadata)
+);
+SQL
+)
+    [[ "$empty" == t ]] || fail 'O banco de destino já contém objetos. Use um banco vazio.'
+
+    pg_restore --no-password --single-transaction --exit-on-error --no-owner --no-privileges \
+        --dbname="$PGDATABASE" "$directory/database.dump"
+    printf '%s\n' 'Restauração concluída no banco de recuperação.'
+}
+
+[[ $# == 2 && "$2" == /* && -d "$2" ]] || usage
+directory=$(cd -- "$2" && pwd -P)
+case "$1" in
+    create) create "$directory" ;;
+    verify) verify "$directory"; printf '%s\n' 'Arquivo e SHA-256 verificados.' ;;
+    restore) restore "$directory" ;;
+    *) usage ;;
+esac

@@ -74,3 +74,7 @@ Não inventar capacidades da hospedagem. Itens a **confirmar** junto ao provedor
 
 Enquanto não confirmado, **não** afirmar limites de capacidade da hospedagem. Ver
 [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md).
+
+## Backup e recuperação
+
+O [procedimento de backup e restauração](BACKUP_RESTORE.md) cobre dump PostgreSQL, verificação SHA-256, recuperação em banco isolado e cópia dos discos locais. A frequência, a retenção e o armazenamento externo serão definidos no ambiente de produção.

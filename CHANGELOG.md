@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-079 — Backup PostgreSQL verificável e restauração transacional em banco isolado, com runbook de recuperação.
+
 - TASK-078 — Agenda adaptada ao espaço do painel, rolagem localizada nos relatórios e contraste no menu da barbearia.
 
 - TASK-077 — Proteção da suíte contra execução fora do PostgreSQL dedicado a testes.
