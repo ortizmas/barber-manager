@@ -4,8 +4,7 @@ Plataforma **SaaS multi-tenant** para gestão de barbearias (agenda, clientes, p
 serviços, financeiro, caixa, comissões, estoque, fidelização, portal de agendamento, planos e
 assinaturas).
 
-> **Status atual:** FASE 01 (Fundação e arquitetura) em andamento.
-> Consulte [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) para o estado real.
+Consulte o [status do projeto](docs/PROJECT_STATUS.md) para acompanhar a fase atual.
 
 ## Requisitos de desenvolvimento
 
@@ -39,6 +38,25 @@ npm run build
 php artisan serve          # servidor de desenvolvimento
 npm run dev                # Vite em watch
 ```
+
+## Acessos principais
+
+Com o servidor local em execução, use `http://localhost:8000` como endereço base.
+
+| Área | Rota | Acesso |
+|---|---|---|
+| Painel Master | [`/admin`](http://localhost:8000/admin) | Administração da plataforma |
+| Login do Master | [`/admin/login`](http://localhost:8000/admin/login) | Administradores da plataforma |
+| Painel da barbearia | `/painel/{slug}` | Equipe da barbearia |
+| Login da barbearia | [`/painel/login`](http://localhost:8000/painel/login) | Equipe da barbearia |
+| Portal de agendamento | `/agendar/{slug}` | Clientes, quando o portal estiver habilitado |
+
+Substitua `{slug}` pelo identificador da empresa. Por exemplo, para `barbearia-central`,
+use [`/painel/barbearia-central`](http://localhost:8000/painel/barbearia-central) para o painel
+e [`/agendar/barbearia-central`](http://localhost:8000/agendar/barbearia-central) para o portal.
+
+Na barra lateral da barbearia, **Relatórios** reúne os relatórios financeiros e gerenciais.
+Em **Empresa**, o atalho para o portal aparece quando ele está disponível.
 
 ## Qualidade
 

@@ -2,18 +2,17 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Shared\Dashboard;
+use App\Filament\Shared\QuickAccess;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -41,8 +40,8 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
                 NavigationGroup::make('Plataforma')->icon(Heroicon::OutlinedBuildingOffice2)->collapsible(),
-                NavigationGroup::make('Usuários')->icon(Heroicon::OutlinedUsers)->collapsible(),
-                NavigationGroup::make('Comercialização')->icon(Heroicon::OutlinedCreditCard)->collapsible(),
+                NavigationGroup::make('Usuários')->icon(Heroicon::OutlinedUsers)->collapsed(),
+                NavigationGroup::make('Comercialização')->icon(Heroicon::OutlinedCreditCard)->collapsed(),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -51,8 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                QuickAccess::class,
             ])
             ->middleware([
                 EncryptCookies::class,

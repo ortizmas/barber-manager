@@ -13,7 +13,7 @@ class UpcomingAppointments extends Widget
 {
     protected static ?bool $isLazyLoaded = false;
 
-    protected static ?int $sort = -4;
+    protected static ?int $sort = -3;
 
     protected int|string|array $columnSpan = 'full';
 

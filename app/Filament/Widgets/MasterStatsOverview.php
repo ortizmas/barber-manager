@@ -21,7 +21,7 @@ class MasterStatsOverview extends StatsOverviewWidget
 {
     protected static ?int $sort = -10;
 
-    protected ?string $heading = 'Visão geral da plataforma';
+    protected static ?bool $isLazyLoaded = false;
 
     protected function getStats(): array
     {

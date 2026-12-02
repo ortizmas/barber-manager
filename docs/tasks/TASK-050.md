@@ -54,7 +54,7 @@ Agregações são feitas no PostgreSQL com valores decimais. A tela formata os t
 
 ## Resultado
 
-Página disponível no menu **Financeiro → Relatórios financeiros**. O filtro abre no mês
+Página disponível no menu **Relatórios → Relatórios financeiros**. O filtro abre no mês
 corrente da barbearia e inclui unidades arquivadas com histórico. A seleção de unidade é
 validada no tenant atual. A implementação usa as tabelas existentes, sem migration.
 

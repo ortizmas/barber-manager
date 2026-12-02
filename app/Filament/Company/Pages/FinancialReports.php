@@ -23,9 +23,9 @@ class FinancialReports extends Page
 
     protected static ?string $title = 'Relatórios financeiros';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
+    protected static string|UnitEnum|null $navigationGroup = 'Relatórios';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 

@@ -68,7 +68,8 @@ class PanelThemeTest extends TestCase
         foreach ([
             'Agendamentos' => '/agenda',
             'Cadastros' => '/clientes',
-            'Financeiro' => '/relatorios-financeiros',
+            'Financeiro' => '/caixa',
+            'Relatórios' => '/relatorios-financeiros',
             'Estoque' => '/produtos',
             'Fidelidade' => '/cupons',
             'Empresa' => '/configuracoes',
@@ -96,6 +97,33 @@ class PanelThemeTest extends TestCase
         $limited = $this->actingAs($receptionist)->get('/painel/'.$tenant->slug)->assertOk();
         $limited->assertDontSee('data-group-label="Fidelidade"', escape: false)
             ->assertDontSee('data-group-label="Empresa"', escape: false);
+    }
+
+    public function test_overviews_show_shortcuts_only_for_accessible_destinations(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $tenant = Tenant::factory()->create(['public_booking_enabled' => true]);
+        $barber = User::factory()->forTenant($tenant)->create()->assignRole(Role::Barber->value);
+        $base = '/painel/'.$tenant->slug;
+
+        $company = $this->actingAs($barber)->get($base)->assertOk()
+            ->assertSee('Visão geral da barbearia')->assertSee('Acesso rápido');
+        $document = HTMLDocument::createFromString($company->getContent(), LIBXML_NOERROR);
+        $shortcuts = $document->querySelector('.fi-wi-quick-access');
+        $this->assertNotNull($shortcuts);
+        $this->assertNotNull($shortcuts->querySelector('a[href$="'.$base.'/agenda"]'));
+        $this->assertNotNull($shortcuts->querySelector('a[href$="'.$base.'/clientes"]'));
+        $this->assertSame(2, $shortcuts->querySelectorAll('a')->length);
+        $this->assertNull($document->querySelector('.fi-main-sidebar [data-group-label="Relatórios"]'));
+        $this->assertNotNull($document->querySelector('.fi-main-sidebar a[href$="/agendar/'.$tenant->slug.'"][target="_blank"]'));
+
+        $master = User::factory()->create()->assignRole(Role::Master->value);
+        $platform = $this->actingAs($master)->get('/admin')->assertOk()
+            ->assertSee('Visão geral da plataforma')->assertSee('Acesso rápido');
+        $document = HTMLDocument::createFromString($platform->getContent(), LIBXML_NOERROR);
+        $shortcuts = $document->querySelector('.fi-wi-quick-access');
+        $this->assertNotNull($shortcuts?->querySelector('a[href$="/admin/assinaturas"]'));
+        $this->assertSame(5, $shortcuts?->querySelectorAll('a')->length);
     }
 
     public function test_master_sidebar_keeps_platform_users_and_commercial_routes_in_separate_groups(): void

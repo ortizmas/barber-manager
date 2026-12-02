@@ -32,6 +32,8 @@ use App\Filament\Company\Widgets\OperationalStats;
 use App\Filament\Company\Widgets\TrialNotice;
 use App\Filament\Company\Widgets\UpcomingAppointments;
 use App\Filament\Pages\CompanySettings;
+use App\Filament\Shared\Dashboard;
+use App\Filament\Shared\QuickAccess;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Models\Tenant;
 use Filament\Facades\Filament;
@@ -41,17 +43,16 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -85,10 +86,11 @@ class AppPanelProvider extends PanelProvider
             ->tenantProfile(CompanySettings::class)
             ->navigationGroups([
                 NavigationGroup::make('Agendamentos')->icon(Heroicon::OutlinedCalendarDays)->collapsible(),
-                NavigationGroup::make('Cadastros')->icon(Heroicon::OutlinedRectangleStack)->collapsible(),
+                NavigationGroup::make('Cadastros')->icon(Heroicon::OutlinedRectangleStack)->collapsed(),
                 NavigationGroup::make('Financeiro')->icon(Heroicon::OutlinedBanknotes)->collapsed(),
                 NavigationGroup::make('Estoque')->icon(Heroicon::OutlinedArchiveBox)->collapsed(),
                 NavigationGroup::make('Fidelidade')->icon(Heroicon::OutlinedGift)->collapsed(),
+                NavigationGroup::make('Relatórios')->icon(Heroicon::OutlinedChartBar)->collapsed(),
                 NavigationGroup::make('Empresa')->icon(Heroicon::OutlinedCog6Tooth)->collapsible(),
             ])
             ->navigationItems([
@@ -96,6 +98,11 @@ class AppPanelProvider extends PanelProvider
                     ->visible(fn (): bool => ($tenant = Filament::getTenant()) !== null && CompanySettings::canView($tenant))
                     ->url(fn (): ?string => Filament::getTenantProfileUrl())
                     ->isActiveWhen(fn (): bool => request()->routeIs('filament.app.tenant.profile')),
+                NavigationItem::make('Portal de agendamento')->group('Empresa')
+                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->visible(fn (): bool => ($tenant = Filament::getTenant()) !== null && Gate::allows('bookPublicly', $tenant))
+                    ->url(fn (): string => route('public-booking.show', ['tenant' => Filament::getTenant()]))
+                    ->openUrlInNewTab(),
             ])
             ->pages([
                 Dashboard::class,
@@ -111,7 +118,7 @@ class AppPanelProvider extends PanelProvider
                 TrialNotice::class,
                 OperationalStats::class,
                 UpcomingAppointments::class,
-                AccountWidget::class,
+                QuickAccess::class,
             ])
             ->middleware([
                 EncryptCookies::class,

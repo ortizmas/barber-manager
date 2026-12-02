@@ -15,6 +15,8 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
+Ajuste de navegação e layout concluído antes da TASK-080. Os dois painéis ganharam visão geral e atalhos por permissão. Os relatórios têm grupo próprio na barra lateral e o portal ativo pode ser aberto pelo menu de empresa.
+
 ## Próximo passo
 
 TASK-080 — Configuração da Hostinger.
@@ -294,6 +296,10 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-02 | Navegação dos painéis e permissões | **26 testes e 156 asserções — PASS** (PostgreSQL) |
+| 2026-12-02 | `php artisan test -d memory_limit=256M` | **343 testes e 2456 asserções — PASS** (PostgreSQL) |
+| 2026-12-02 | Chrome headless, dois painéis entre 320 e 1440 px | **10 combinações — PASS**, menu móvel validado |
+| 2026-12-02 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-02 | Ensaio de backup e restauração em instância temporária | **PASS** (PostgreSQL 17rc1, 51 migrations e 2 tenants fictícios) |
 | 2026-12-02 | `php artisan test -d memory_limit=256M` | **342 testes e 2439 asserções — PASS** (PostgreSQL) |
 | 2026-12-02 | `bash -n scripts/postgres-backup`, `./vendor/bin/pint --dirty` e `git diff --check` | **PASS** |

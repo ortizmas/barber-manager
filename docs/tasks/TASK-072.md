@@ -14,7 +14,7 @@ TASK-034 (agendamentos), TASK-050 (filtros dos relatórios financeiros) e TASK-0
 
 ## Escopo
 
-Página **Agendamentos → Relatórios gerenciais** com período, unidade, agrupamento, totais e detalhamento paginado por profissional ou serviço.
+Página **Relatórios → Relatórios gerenciais** com período, unidade, agrupamento, totais e detalhamento paginado por profissional ou serviço.
 
 ## Fora do escopo
 

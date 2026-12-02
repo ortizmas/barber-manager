@@ -123,3 +123,23 @@
 .fi-body .fi-sidebar .fi-sidebar-header-controls::after {
     border-color: var(--bm-sidebar-ring);
 }
+
+/* A sidebar escura também usa links longos e navegação por toque. */
+.fi-body .fi-main-sidebar .fi-sidebar-group-btn,
+.fi-body .fi-main-sidebar .fi-sidebar-item-btn {
+    min-block-size: 2.75rem;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-item-label,
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group-label {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.fi-body .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    box-shadow: inset 2px 0 var(--bm-sidebar-active-fg);
+}
+
+[dir="rtl"] .fi-body .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    box-shadow: inset -2px 0 var(--bm-sidebar-active-fg);
+}
