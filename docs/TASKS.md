@@ -119,6 +119,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-075 — Revisão de LGPD](tasks/TASK-075.md) — `COMPLETED`.
 - [TASK-076 — Otimização de consultas](tasks/TASK-076.md) — `COMPLETED`.
 - [TASK-077 — Testes completos](tasks/TASK-077.md) — `COMPLETED`.
+- [TASK-078 — Revisão de responsividade](tasks/TASK-078.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

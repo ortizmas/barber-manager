@@ -49,6 +49,7 @@
 }
 
 /* Rótulos, ícones e controles */
+.fi-body .fi-sidebar .fi-tenant-menu-trigger-tenant-name,
 .fi-body .fi-sidebar .fi-sidebar-item-label,
 .fi-body .fi-sidebar .fi-sidebar-group-label,
 .fi-body .fi-sidebar .fi-sidebar-database-notifications-btn-label {

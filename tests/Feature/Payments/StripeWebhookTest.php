@@ -69,6 +69,7 @@ class StripeWebhookTest extends TestCase
 
     public function test_rejects_stale_invalid_and_tampered_signatures_without_writing(): void
     {
+        $this->freezeTime();
         $checkout = $this->checkout();
         $event = $this->event($checkout);
         $this->deliver($event, timestamp: now()->timestamp - 301)->assertBadRequest();

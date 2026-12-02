@@ -17,7 +17,7 @@
         $today = $now->toDateString();
     @endphp
 
-    <section aria-labelledby="calendar-period" class="space-y-4">
+    <section aria-labelledby="calendar-period" class="@container min-w-0 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h2 id="calendar-period" class="text-lg font-semibold text-gray-950 dark:text-white" aria-live="polite">
@@ -31,15 +31,15 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <x-filament::icon-button icon="heroicon-m-chevron-left" label="Período anterior" color="gray" wire:click="movePeriod(-1)" />
-                <x-filament::button color="gray" wire:click="goToToday">Hoje</x-filament::button>
-                <x-filament::icon-button icon="heroicon-m-chevron-right" label="Próximo período" color="gray" wire:click="movePeriod(1)" />
+                <x-filament::icon-button icon="heroicon-m-chevron-left" label="Período anterior" color="gray" class="min-h-11 min-w-11" wire:click="movePeriod(-1)" />
+                <x-filament::button color="gray" class="min-h-11" wire:click="goToToday">Hoje</x-filament::button>
+                <x-filament::icon-button icon="heroicon-m-chevron-right" label="Próximo período" color="gray" class="min-h-11 min-w-11" wire:click="movePeriod(1)" />
 
                 <div class="flex gap-1" role="group" aria-label="Visualização da agenda">
-                    <x-filament::button :color="$mode === 'day' ? 'primary' : 'gray'" :aria-pressed="$mode === 'day' ? 'true' : 'false'" wire:click="setMode('day')">
+                    <x-filament::button class="min-h-11" :color="$mode === 'day' ? 'primary' : 'gray'" :aria-pressed="$mode === 'day' ? 'true' : 'false'" wire:click="setMode('day')">
                         Dia
                     </x-filament::button>
-                    <x-filament::button :color="$mode === 'week' ? 'primary' : 'gray'" :aria-pressed="$mode === 'week' ? 'true' : 'false'" wire:click="setMode('week')">
+                    <x-filament::button class="min-h-11" :color="$mode === 'week' ? 'primary' : 'gray'" :aria-pressed="$mode === 'week' ? 'true' : 'false'" wire:click="setMode('week')">
                         Semana
                     </x-filament::button>
                 </div>
@@ -48,7 +48,7 @@
 
         <div @class([
             'grid gap-3',
-            'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7' => $mode === 'week',
+            '@min-[38rem]:grid-cols-2 @min-[54rem]:grid-cols-3 @min-[68rem]:grid-cols-4 @min-[86rem]:grid-cols-7' => $mode === 'week',
         ]) wire:loading.class="opacity-60" aria-label="Agendamentos do período">
             @for ($day = $periodStart; $day < $periodEnd; $day = $day->addDay()->startOfDay())
                 @php
@@ -74,7 +74,7 @@
                         @endif
                     </h3>
 
-                    <ul @class(['grid gap-2', 'sm:grid-cols-2 xl:grid-cols-3' => $mode === 'day'])>
+                    <ul @class(['grid gap-2', '@min-[38rem]:grid-cols-2 @min-[60rem]:grid-cols-3' => $mode === 'day'])>
                         @forelse ($dayAppointments as $appointment)
                             @php
                                 $start = $appointment->starts_at->setTimezone($this->timezone);

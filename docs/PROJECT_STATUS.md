@@ -11,13 +11,13 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-077 — Testes completos](tasks/TASK-077.md) — `COMPLETED`.
+[TASK-078 — Revisão de responsividade](tasks/TASK-078.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-TASK-078 — Revisão de responsividade.
+TASK-079 — Backup e restauração.
 
 ## Tarefas concluídas
 
@@ -217,6 +217,8 @@ TASK-078 — Revisão de responsividade.
 
 - TASK-077 — Suíte completa aprovada em ordem padrão e aleatória. Banco fora do padrão de testes recusado antes das migrations.
 
+- TASK-078 — Layout da Agenda e dos relatórios ajustado e validado em 42 combinações de tela e largura no Chrome headless.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -290,6 +292,10 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-02 | Chrome headless, 7 telas entre 320 e 1920 px | **42 combinações — PASS** |
+| 2026-12-02 | Testes de tema, portal, agenda, relatórios e webhook | **46 testes e 479 asserções — PASS** (PostgreSQL) |
+| 2026-12-02 | `php artisan test -d memory_limit=256M` | **342 testes e 2439 asserções — PASS** (PostgreSQL) |
+| 2026-12-02 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-02 | `php artisan test -d memory_limit=256M` | **342 testes e 2439 asserções — PASS** (PostgreSQL) |
 | 2026-12-02 | Suíte em ordem aleatória (`--random-order-seed=77076`) | **342 testes e 2439 asserções — PASS** (PostgreSQL) |
 | 2026-12-02 | Proteção de banco fora do padrão de testes | **Recusa esperada antes das migrations** |

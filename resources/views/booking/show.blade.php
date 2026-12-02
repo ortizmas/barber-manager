@@ -10,7 +10,7 @@
 <body class="min-h-screen bg-stone-100 text-gray-950 antialiased">
     <header class="bg-ink text-white">
         <div class="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
-            <p class="text-sm font-semibold text-brand-300">{{ $tenant->name }}</p>
+            <p class="text-sm font-semibold text-brand-300 wrap-anywhere">{{ $tenant->name }}</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Agendar horário</h1>
         </div>
     </header>
@@ -143,7 +143,7 @@
                 <p>
                     Para pedir acesso, correção ou outras informações sobre seus dados, fale com a barbearia
                     @if ($tenant->privacy_contact_email)
-                        pelo e-mail <a class="underline" href="mailto:{{ rawurlencode($tenant->privacy_contact_email) }}">{{ $tenant->privacy_contact_email }}</a>.
+                        pelo e-mail <a class="wrap-anywhere underline" href="mailto:{{ rawurlencode($tenant->privacy_contact_email) }}">{{ $tenant->privacy_contact_email }}</a>.
                     @else
                         pelos seus canais oficiais de atendimento.
                     @endif
