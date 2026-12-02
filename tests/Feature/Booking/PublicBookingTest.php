@@ -84,6 +84,25 @@ class PublicBookingTest extends TestCase
         $this->assertFalse(Gate::allows('create', Appointment::class));
     }
 
+    public function test_privacy_notice_uses_only_the_company_public_contact_and_invalid_booking_keeps_no_old_contact_data(): void
+    {
+        $this->tenant->update(['email' => 'administracao@example.test', 'privacy_contact_email' => 'privacidade@example.test']);
+        Tenant::factory()->create(['privacy_contact_email' => 'externo@example.test']);
+        $selection = $this->catalogue($this->tenant, 'Local');
+        $url = $this->url($selection);
+
+        $this->get($url)->assertOk()
+            ->assertSee('Privacidade do agendamento')->assertSee('privacidade@example.test')
+            ->assertDontSee('administracao@example.test')->assertDontSee('externo@example.test');
+
+        $this->from($url)->post($this->url(), ['phone' => 'invalido'] + $this->bookingData($selection))
+            ->assertRedirect($url)->assertSessionHasErrors('phone')
+            ->assertSessionMissing('_old_input.phone')->assertSessionMissing('_old_input.customer_name');
+
+        $this->assertDatabaseEmpty('customers');
+        $this->get($url)->assertOk()->assertDontSee('Cliente Visitante');
+    }
+
     public function test_guest_can_book_and_the_confirmation_exposes_no_customer_details(): void
     {
         $selection = $this->catalogue($this->tenant, 'Local');
@@ -181,7 +200,8 @@ class PublicBookingTest extends TestCase
 
         $this->post($this->url(), $this->bookingData($local))->assertRedirect($this->url());
         $this->post($this->url(), $this->bookingData($local))
-            ->assertRedirect($this->url($local))->assertSessionHasErrors('starts_at');
+            ->assertRedirect($this->url($local))->assertSessionHasErrors('starts_at')
+            ->assertSessionMissing('_old_input.phone')->assertSessionMissing('_old_input.customer_name');
         $this->assertDatabaseCount('appointments', 1);
         $this->assertDatabaseCount('customers', 1);
     }

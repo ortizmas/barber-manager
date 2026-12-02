@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-075 — Aviso de privacidade no portal, contato público por barbearia e redução dos dados de reserva mantidos em sessão.
+
 - TASK-074 — Auditoria de segurança e endurecimento dos convites de proprietários, com consumo atômico e criptografia do token na fila.
 
 - TASK-073 — Exportação CSV dos relatórios gerenciais e financeiros com filtros aplicados, autorização e auditoria da solicitação.

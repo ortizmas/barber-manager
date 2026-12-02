@@ -105,7 +105,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 ## FASE 10 — Produção
 
 - [x] TASK-074 — Auditoria de segurança
-- [ ] TASK-075 — Revisão de LGPD
+- [x] TASK-075 — Revisão de LGPD
 - [ ] TASK-076 — Otimização de consultas
 - [ ] TASK-077 — Testes completos
 - [ ] TASK-078 — Revisão de responsividade

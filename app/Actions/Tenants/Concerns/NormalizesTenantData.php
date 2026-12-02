@@ -28,7 +28,7 @@ trait NormalizesTenantData
     {
         $attributes = [];
 
-        foreach (['name', 'slug', 'document', 'email', 'phone', 'status', 'timezone', 'currency', 'primary_color', 'secondary_color', 'trial_ends_at', 'public_booking_enabled'] as $key) {
+        foreach (['name', 'slug', 'document', 'email', 'privacy_contact_email', 'phone', 'status', 'timezone', 'currency', 'primary_color', 'secondary_color', 'trial_ends_at', 'public_booking_enabled'] as $key) {
             if (! array_key_exists($key, $data)) {
                 continue;
             }
@@ -38,6 +38,7 @@ trait NormalizesTenantData
                 'slug' => $this->uniqueSlug(Str::slug((string) $data[$key]), $tenant),
                 'document' => $this->normalizeDocument($data[$key]),
                 'status' => $this->normalizeStatus($data[$key]),
+                'privacy_contact_email' => $this->normalizePrivacyContactEmail($data[$key]),
                 'timezone' => $this->normalizeTimezone($data[$key]),
                 'currency' => $this->normalizeCurrency($data[$key]),
                 'trial_ends_at' => $this->normalizeTrialEnd($data[$key]),
@@ -47,6 +48,21 @@ trait NormalizesTenantData
         }
 
         return $attributes;
+    }
+
+    private function normalizePrivacyContactEmail(mixed $value): ?string
+    {
+        $email = is_string($value) ? trim($value) : $value;
+
+        if ($email === null || $email === '') {
+            return null;
+        }
+
+        if (! is_string($email) || strlen($email) > 255 || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw ValidationException::withMessages(['data.privacy_contact_email' => 'Informe um e-mail de privacidade válido.']);
+        }
+
+        return $email;
     }
 
     private function normalizeTrialEnd(mixed $value): ?string

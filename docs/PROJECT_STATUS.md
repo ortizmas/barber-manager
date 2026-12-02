@@ -1,6 +1,6 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-12-01_
+_Última atualização: 2026-12-02_
 
 ## Fase atual
 
@@ -11,13 +11,13 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-074 — Auditoria de segurança](tasks/TASK-074.md) — `COMPLETED`.
+[TASK-075 — Revisão de LGPD](tasks/TASK-075.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-TASK-075 — Revisão de LGPD.
+TASK-076 — Otimização de consultas.
 
 ## Tarefas concluídas
 
@@ -211,6 +211,8 @@ TASK-075 — Revisão de LGPD.
 
 - TASK-074 — Auditoria local de segurança e reforço nos convites. A verificação externa fica para a validação do ambiente publicado.
 
+- TASK-075 — Revisão técnica de LGPD, aviso de privacidade e endereço público no portal. Matriz de retenção, bases legais e procedimento do titular aguardam aprovação para publicação.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -284,6 +286,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-02 | Testes de portal, configurações, clientes, lembretes e tenants | **32 testes e 271 asserções — PASS** (PostgreSQL) |
+| 2026-12-02 | `php artisan test -d memory_limit=256M` | **342 testes e 2436 asserções — PASS** (PostgreSQL) |
+| 2026-12-02 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes de convites, tenancy, webhooks, portal e relatórios | **66 testes e 476 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **341 testes e 2420 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `composer audit --locked`, `npm audit` e `composer check-platform-reqs --no-dev` | **PASS** |

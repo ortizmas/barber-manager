@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'slug',
     'document',
     'email',
+    'privacy_contact_email',
     'phone',
     'status',
     'timezone',

@@ -119,12 +119,12 @@
 
                         <div>
                             <label for="customer_name" class="mb-1 block text-sm font-medium">Seu nome</label>
-                            <input id="customer_name" name="customer_name" type="text" autocomplete="name" maxlength="255" value="{{ is_string(old('customer_name')) ? old('customer_name') : '' }}" required class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
+                            <input id="customer_name" name="customer_name" type="text" autocomplete="name" maxlength="255" required class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
                         </div>
 
                         <div>
                             <label for="phone" class="mb-1 block text-sm font-medium">Telefone com DDD</label>
-                            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" value="{{ is_string(old('phone')) ? old('phone') : '' }}" required aria-describedby="phone-use" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
+                            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required aria-describedby="phone-use" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
                             <p id="phone-use" class="mt-1 text-xs text-gray-600">A barbearia usa seu nome e telefone para identificar a reserva e entrar em contato sobre o atendimento.</p>
                         </div>
 
@@ -135,6 +135,21 @@
                 @endif
             </section>
         @endif
+        <details id="privacidade" class="rounded-xl bg-white p-5 text-sm ring-1 ring-gray-950/10 lg:col-span-2">
+            <summary class="cursor-pointer font-semibold">Privacidade do agendamento</summary>
+            <div class="mt-3 space-y-2 text-gray-700">
+                <p>{{ $tenant->name }} usa o nome, o telefone e os dados da reserva para organizar o atendimento e falar com você sobre ele.</p>
+                <p>Autorizações para WhatsApp e lembretes por e-mail são registradas separadamente e podem ser revogadas.</p>
+                <p>
+                    Para pedir acesso, correção ou outras informações sobre seus dados, fale com a barbearia
+                    @if ($tenant->privacy_contact_email)
+                        pelo e-mail <a class="underline" href="mailto:{{ rawurlencode($tenant->privacy_contact_email) }}">{{ $tenant->privacy_contact_email }}</a>.
+                    @else
+                        pelos seus canais oficiais de atendimento.
+                    @endif
+                </p>
+            </div>
+        </details>
     </main>
 </body>
 </html>

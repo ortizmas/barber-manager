@@ -24,7 +24,7 @@ class CompanySettings extends EditTenantProfile
     protected static ?string $slug = 'configuracoes';
 
     private const EDITABLE_ATTRIBUTES = [
-        'name', 'document', 'email', 'phone', 'timezone', 'currency', 'primary_color', 'secondary_color', 'public_booking_enabled',
+        'name', 'document', 'email', 'phone', 'timezone', 'currency', 'primary_color', 'secondary_color', 'public_booking_enabled', 'privacy_contact_email',
     ];
 
     public static function getLabel(): string
@@ -101,6 +101,11 @@ class CompanySettings extends EditTenantProfile
                 ]),
             Section::make('Agendamento público')
                 ->schema([
+                    TextInput::make('privacy_contact_email')
+                        ->label('E-mail público de privacidade')
+                        ->email()
+                        ->maxLength(255)
+                        ->helperText('Use um endereço que a barbearia possa publicar para receber pedidos sobre dados pessoais.'),
                     Toggle::make('public_booking_enabled')
                         ->label('Habilitar reservas pelo portal')
                         ->helperText(fn (): string => route('public-booking.show', ['tenant' => Filament::getTenant()]))

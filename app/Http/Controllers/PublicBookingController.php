@@ -73,7 +73,7 @@ class PublicBookingController extends Controller
                 'service_id' => $data['service_id'],
                 'professional_id' => $data['professional_id'],
                 'date' => $startsAt->setTimezone($tenant->timezone)->toDateString(),
-            ])->withErrors($exception->errors())->withInput($request->only('customer_name', 'phone'));
+            ])->withErrors($exception->errors());
         }
 
         return to_route('public-booking.show', ['tenant' => $tenant])->with('booking-created', true);

@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Support\ContactDetails;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Gate;
 
 class PublicBookingRequest extends FormRequest
@@ -49,6 +51,16 @@ class PublicBookingRequest extends FormRequest
             'customer_name' => 'nome',
             'phone' => 'telefone',
         ];
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        if (! $this->isMethod('POST') || $this->expectsJson()) {
+            parent::failedValidation($validator);
+        }
+
+        throw new HttpResponseException(redirect($this->getRedirectUrl())
+            ->withErrors($validator, $this->errorBag));
     }
 
     protected function getRedirectUrl(): string
