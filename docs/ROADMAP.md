@@ -90,7 +90,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-063 — Upgrade e downgrade
 - [ ] TASK-064 — Integração com gateway de pagamento
 - [ ] TASK-065 — Webhooks
-- [ ] TASK-066 — Controle de inadimplência
+- [x] TASK-066 — Controle de inadimplência
 
 ## FASE 09 — Integrações e indicadores
 

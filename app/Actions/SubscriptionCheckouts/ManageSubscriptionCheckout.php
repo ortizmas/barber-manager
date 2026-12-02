@@ -34,7 +34,7 @@ class ManageSubscriptionCheckout
                     throw ValidationException::withMessages(['checkout' => 'A assinatura ou empresa está indisponível para cobrança.']);
                 }
 
-                $existing = $record->checkouts()->where('status', '!=', SubscriptionCheckoutStatus::Expired->value)->first();
+                $existing = $record->checkouts()->where('live_mode', (bool) config('stripe.live_mode'))->where('status', '!=', SubscriptionCheckoutStatus::Expired->value)->first();
                 if ($existing !== null) {
                     return [$record, $existing];
                 }
@@ -82,7 +82,7 @@ class ManageSubscriptionCheckout
         Gate::authorize('manageCheckout', $subscription);
 
         return app(TenantContext::class)->run($subscription->tenant, function () use ($subscription, $sessionId): SubscriptionCheckout {
-            $checkout = $subscription->checkouts()->latest('id')->first();
+            $checkout = $subscription->checkouts()->where('live_mode', (bool) config('stripe.live_mode'))->latest('id')->first();
             if ($checkout?->status !== SubscriptionCheckoutStatus::Creating) {
                 throw ValidationException::withMessages(['checkout' => 'Nenhuma tentativa sem confirmação foi localizada.']);
             }
@@ -110,7 +110,7 @@ class ManageSubscriptionCheckout
 
     private function knownCheckout(Subscription $subscription): SubscriptionCheckout
     {
-        $checkout = $subscription->checkouts()->latest('id')->first();
+        $checkout = $subscription->checkouts()->where('live_mode', (bool) config('stripe.live_mode'))->latest('id')->first();
         if ($checkout?->gateway_session_id === null) {
             throw ValidationException::withMessages(['checkout' => 'Nenhum link confirmado pelo gateway foi localizado.']);
         }

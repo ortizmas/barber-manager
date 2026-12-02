@@ -76,6 +76,7 @@ class ChangeSubscriptionPlan
                     'tenant_id' => $tenant->id,
                     'plan_id' => $values['plan_id'],
                     'starts_on' => $startsOn->toDateString(),
+                    'require_payment' => $source->payment_due_on !== null,
                 ], Uuid::uuid5(Uuid::NAMESPACE_OID, 'subscription-plan-change:'.$requestId)->toString());
             } catch (ValidationException $exception) {
                 $errors = $exception->errors();

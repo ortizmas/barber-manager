@@ -6,6 +6,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-066 — Controle de inadimplência por assinatura, prazo de tolerância e
+  recuperação de acesso após confirmação do pagamento em produção.
+
 - TASK-065 — Webhooks assinados do Stripe Checkout com registro idempotente e
   atualização do estado de pagamento.
 

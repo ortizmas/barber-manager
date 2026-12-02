@@ -27,6 +27,7 @@ class CreateSubscription
             'request_id' => ['required', 'uuid'],
             'data.tenant_id' => ['required', 'integer', 'min:1'],
             'data.plan_id' => ['required', 'integer', 'min:1'],
+            'data.require_payment' => ['sometimes', 'boolean'],
             'data.starts_on' => ['bail', 'nullable', 'date_format:Y-m-d', 'not_regex:/^0000-/'],
         ], [], [
             'data.tenant_id' => 'empresa',
@@ -41,9 +42,11 @@ class CreateSubscription
                 DB::selectOne('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['saas-subscription:'.$requestId]);
                 $existing = Subscription::withoutGlobalScope(TenantScope::class)->where('request_id', $requestId)->first();
                 $startsOn = $values['starts_on'] ?? null;
+                $requirePayment = (bool) ($values['require_payment'] ?? false);
                 if ($existing !== null) {
                     if ($existing->tenant_id !== (int) $values['tenant_id'] || $existing->plan_id !== (int) $values['plan_id']
-                        || $existing->created_by !== Auth::id() || (filled($startsOn) && $existing->starts_on->toDateString() !== $startsOn)) {
+                        || $existing->created_by !== Auth::id() || ($requirePayment && $existing->payment_due_on === null)
+                        || (filled($startsOn) && $existing->starts_on->toDateString() !== $startsOn)) {
                         throw ValidationException::withMessages(['data.tenant_id' => 'Esta solicitação já registrou outra assinatura.']);
                     }
 
@@ -74,6 +77,10 @@ class CreateSubscription
                     throw ValidationException::withMessages(['data.starts_on' => 'A data de início precisa permitir o término dentro do calendário suportado.']);
                 }
 
+                if ($requirePayment && ! RequireSubscriptionPayment::supportsAmount($plan->price)) {
+                    throw ValidationException::withMessages(['data.plan_id' => 'O controle exige um plano com preço entre R$ 0,50 e R$ 999.999,99.']);
+                }
+
                 return app(TenantContext::class)->run($tenant, fn () => Subscription::query()->create([
                     'plan_id' => $plan->id,
                     'plan_name' => $plan->name,
@@ -84,7 +91,7 @@ class CreateSubscription
                     'ends_on' => $end->toDateString(),
                     'request_id' => $requestId,
                     'created_by' => Auth::id(),
-                ]));
+                ] + ($requirePayment ? RequireSubscriptionPayment::attributes($start, $end) : [])));
             }, attempts: 3);
         } catch (QueryException $exception) {
             if ($exception->getCode() !== '23P01') {

@@ -11,14 +11,13 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-065 — Webhooks](tasks/TASK-065.md) — `PENDING_VALIDATION`.
+[TASK-066 — Controle de inadimplência](tasks/TASK-066.md) — `COMPLETED`.
 
-Endpoint Stripe implementado e validado localmente. A TASK-064 também aguarda validação no sandbox.
+As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-Configurar o destino Snapshot no sandbox Stripe, inserir o segredo do endpoint no ambiente local e
-validar uma entrega. A próxima tarefa do roadmap é TASK-066 — Controle de inadimplência.
+TASK-067 — Notificações internas.
 
 ## Tarefas concluídas
 
@@ -193,6 +192,9 @@ validar uma entrega. A próxima tarefa do roadmap é TASK-066 — Controle de in
 - TASK-063 — Troca de plano SaaS imediata ou no vencimento, com nova vigência, termos
   preservados e histórico auditável. Migration aplicada no banco local.
 
+- TASK-066 — Controle de inadimplência com ativação pelo Master, prazo no fuso da
+  empresa e liberação automática após quitação da vigência. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -266,6 +268,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de inadimplência, checkout, webhook e acesso | **26 testes, 218 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **324 testes, 2198 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes do webhook Stripe e checkout | **10 testes, 91 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **320 testes e 2168 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty` e `git diff --check` | **PASS** |

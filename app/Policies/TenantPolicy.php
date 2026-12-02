@@ -7,6 +7,7 @@ use App\Enums\PlanFeature;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Subscriptions\PlanAccess;
+use App\Services\Subscriptions\SubscriptionBilling;
 use App\Services\Subscriptions\TenantTrial;
 
 /**
@@ -23,6 +24,7 @@ class TenantPolicy
     {
         return ! $tenant->trashed() && $tenant->isActive() && $tenant->public_booking_enabled
             && app(TenantTrial::class)->allowsAccess($tenant)
+            && app(SubscriptionBilling::class)->allowsAccess($tenant)
             && app(PlanAccess::class)->allows(PlanFeature::PublicBooking, $tenant);
     }
 

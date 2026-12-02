@@ -71,10 +71,7 @@ class PlanAccess
         $today = CarbonImmutable::now($tenant->timezone)->toDateString();
 
         return app(TenantContext::class)->run($tenant, fn (): ?Plan => Subscription::query()
-            ->where('starts_on', '<=', $today)
-            ->where(fn ($query) => $query->whereNull('canceled_on')->orWhereColumn('canceled_on', '>=', 'starts_on'))
-            ->orderByRaw('(canceled_at IS NULL AND ends_on > ?) DESC', [$today])
-            ->orderByDesc('starts_on')->orderByDesc('id')
+            ->applicableOn($today)
             ->with('plan')->first()?->plan);
     }
 }

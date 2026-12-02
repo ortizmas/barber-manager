@@ -100,6 +100,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-063 — Upgrade e downgrade](tasks/TASK-063.md) — `COMPLETED`.
 - [TASK-064 — Integração com gateway de pagamento](tasks/TASK-064.md) — `PENDING_VALIDATION`.
 - [TASK-065 — Webhooks](tasks/TASK-065.md) — `PENDING_VALIDATION`.
+- [TASK-066 — Controle de inadimplência](tasks/TASK-066.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

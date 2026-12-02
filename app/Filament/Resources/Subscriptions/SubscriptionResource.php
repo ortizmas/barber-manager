@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Subscriptions;
 use App\Actions\SubscriptionCheckouts\ManageSubscriptionCheckout;
 use App\Actions\Subscriptions\CancelSubscription;
 use App\Actions\Subscriptions\ChangeSubscriptionPlan;
+use App\Actions\Subscriptions\RequireSubscriptionPayment;
 use App\Enums\PlanChangeTiming;
+use App\Enums\SubscriptionBillingStatus;
 use App\Enums\SubscriptionCheckoutStatus;
 use App\Enums\SubscriptionStatus;
 use App\Enums\TenantStatus;
@@ -14,6 +16,7 @@ use App\Filament\Resources\Subscriptions\Pages\ListSubscriptions;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Services\Payments\StripeCheckout;
+use App\Services\Subscriptions\SubscriptionBilling;
 use App\Support\Tenancy\TenantScope;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -23,6 +26,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -59,10 +63,12 @@ class SubscriptionResource extends Resource
 
         return parent::getEloquentQuery()->withoutGlobalScope(TenantScope::class)->with([
             'tenant',
-            'checkouts' => fn ($query) => $query->withoutGlobalScope(TenantScope::class)->latest('id')->limit(1),
+            'checkouts' => fn ($query) => $query->withoutGlobalScope(TenantScope::class)
+                ->where('live_mode', (bool) config('stripe.live_mode'))->latest('id')->limit(1),
             'incomingPlanChange' => fn ($query) => $query->withoutGlobalScope(TenantScope::class),
             'incomingPlanChange.source' => fn ($query) => $query->withoutGlobalScope(TenantScope::class),
         ])->withExists([
+            'confirmedPayments' => fn (Builder $query) => $query->withoutGlobalScope(TenantScope::class),
             'immediatePlanChange' => fn (Builder $query) => $query->withoutGlobalScope(TenantScope::class),
         ]);
     }
@@ -80,6 +86,8 @@ class SubscriptionResource extends Resource
                     ->getOptionLabelFromRecordUsing(fn (Plan $record): string => self::planLabel($record))
                     ->saveRelationshipsUsing(null),
                 DatePicker::make('starts_on')->label('Início da vigência')->helperText('Em branco, começa hoje no fuso da empresa.'),
+                Toggle::make('require_payment')->label('Exigir pagamento para manter o acesso')->default(false)
+                    ->helperText('Após a tolerância, somente pagamento confirmado em produção libera a cobrança.'),
             ]),
         ]);
     }
@@ -101,6 +109,9 @@ class SubscriptionResource extends Resource
                 TextColumn::make('incomingPlanChange.source.plan_name')->label('Plano anterior')->toggleable(),
                 TextColumn::make('incomingPlanChange.timing')->label('Efetivação da troca')->badge()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('incomingPlanChange.reason')->label('Motivo da troca')->wrap()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('payment_due_on')->label('Prazo de pagamento')->date('d/m/Y')->placeholder('—')->sortable(),
+                TextColumn::make('billing_status')->label('Controle de cobrança')->badge()
+                    ->state(fn (Subscription $record): SubscriptionBillingStatus => app(SubscriptionBilling::class)->status($record)),
                 TextColumn::make('checkout_status')->label('Pagamento')->badge()->placeholder('—')
                     ->state(fn (Subscription $record): ?SubscriptionCheckoutStatus => $record->checkouts->first()?->status),
                 TextColumn::make('checkout_reference')->label('Referência Stripe')
@@ -110,6 +121,7 @@ class SubscriptionResource extends Resource
             ])
             ->recordActions([
                 self::changePlanAction(),
+                self::requirePaymentAction(),
                 self::checkoutActions(),
                 Action::make('cancel')->label('Cancelar')->icon(Heroicon::OutlinedXCircle)->color('danger')
                     ->authorize(fn (Subscription $record): bool => Gate::allows('cancel', $record))
@@ -130,6 +142,30 @@ class SubscriptionResource extends Resource
                     }),
             ])
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('starts_on')->orderByDesc('id'));
+    }
+
+    private static function requirePaymentAction(): Action
+    {
+        return Action::make('requirePayment')->label('Exigir pagamento')->icon(Heroicon::OutlinedLockClosed)
+            ->authorize(fn (Subscription $record): bool => Gate::allows('manageCheckout', $record))
+            ->visible(fn (Subscription $record): bool => $record->payment_due_on === null
+                && in_array($record->status(), [SubscriptionStatus::Active, SubscriptionStatus::Scheduled], true))
+            ->requiresConfirmation()
+            ->modalHeading('Exigir pagamento da assinatura')
+            ->modalDescription('O acesso será bloqueado ao fim da tolerância se a assinatura continuar sem pagamento confirmado em produção.')
+            ->modalSubmitActionLabel('Ativar controle')
+            ->action(function (Subscription $record, Action $action): void {
+                try {
+                    $subscription = app(RequireSubscriptionPayment::class)->handle($record);
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title('Controle indisponível')
+                        ->body($exception->validator->errors()->first())->send();
+                    $action->halt();
+                }
+
+                Notification::make()->success()->title('Controle ativado')
+                    ->body('Prazo de pagamento em '.$subscription->payment_due_on->format('d/m/Y').'.')->send();
+            });
     }
 
     private static function checkoutActions(): ActionGroup

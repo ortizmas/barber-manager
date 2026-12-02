@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Subscriptions\SubscriptionBilling;
 use App\Services\Subscriptions\TenantTrial;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantResolver;
@@ -49,6 +50,8 @@ class EnsureTenantContext
                 if (! $user?->isMaster()) {
                     abort_unless(app(TenantTrial::class)->allowsAccess($tenant), 403,
                         'O período de teste terminou. Entre em contato com a administração para ativar uma assinatura.');
+                    abort_unless(app(SubscriptionBilling::class)->allowsAccess($tenant), 403,
+                        'A assinatura requer regularização. Entre em contato com a administração para recuperar o acesso.');
                 }
 
                 $context->set($tenant);
