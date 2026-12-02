@@ -11,13 +11,13 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-071 — Dashboard operacional](tasks/TASK-071.md) — `COMPLETED`.
+[TASK-072 — Relatórios gerenciais](tasks/TASK-072.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-TASK-072 — Relatórios gerenciais.
+TASK-073 — Exportações.
 
 ## Tarefas concluídas
 
@@ -205,6 +205,8 @@ TASK-072 — Relatórios gerenciais.
 
 - TASK-071 — Dashboard operacional com resumo local da Agenda, próximos atendimentos e caixas abertos, conforme a permissão de cada módulo. Índice aplicado no PostgreSQL local.
 
+- TASK-072 — Relatório gerencial de agendamentos por período e unidade, com totais e detalhamento por profissional ou serviço.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -278,6 +280,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de relatório gerencial, financeiro, dashboard e acesso ao plano | **13 testes e 137 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **337 testes e 2363 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes do dashboard, painel, trial, agenda e caixa | **32 testes e 230 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **334 testes e 2331 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

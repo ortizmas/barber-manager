@@ -99,7 +99,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-069 — Integração com WhatsApp
 - [x] TASK-070 — Lembretes automáticos
 - [x] TASK-071 — Dashboard operacional
-- [ ] TASK-072 — Relatórios gerenciais
+- [x] TASK-072 — Relatórios gerenciais
 - [ ] TASK-073 — Exportações
 
 ## FASE 10 — Produção

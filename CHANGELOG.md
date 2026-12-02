@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-072 — Relatório gerencial de agendamentos por período e unidade, com detalhamento por profissional ou serviço.
+
 - TASK-071 — Dashboard da barbearia com resumo da agenda, próximos atendimentos e caixas abertos conforme as permissões do usuário.
 
 - TASK-070 — Lembretes automáticos por e-mail, com autorização do cliente e revalidação do agendamento na fila.

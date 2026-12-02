@@ -7,6 +7,7 @@ use App\Filament\Company\Pages\AppointmentCalendar;
 use App\Filament\Company\Pages\FinancialReports;
 use App\Filament\Company\Pages\LoyaltyLedger;
 use App\Filament\Company\Pages\LoyaltySettings;
+use App\Filament\Company\Pages\ManagementReports;
 use App\Filament\Company\Pages\StockBalances;
 use App\Filament\Company\Resources\CashSessions\CashSessionResource;
 use App\Filament\Company\Resources\ClubCycles\ClubCycleResource;
@@ -99,6 +100,7 @@ class AppPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
                 AppointmentCalendar::class,
+                ManagementReports::class,
                 FinancialReports::class,
                 StockBalances::class,
                 LoyaltySettings::class,

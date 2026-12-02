@@ -12,8 +12,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 
 class FinancialReport
 {
@@ -25,17 +23,7 @@ class FinancialReport
 
     public function validateFilters(array $filters): array
     {
-        return Validator::make(['data' => $filters], [
-            'data.from' => ['bail', 'required', 'date_format:Y-m-d', 'not_regex:/^0000-/'],
-            'data.until' => ['bail', 'required', 'date_format:Y-m-d', 'not_regex:/^0000-/', 'after_or_equal:data.from'],
-            'data.branch_id' => ['bail', 'nullable', 'integer', 'min:1',
-                Rule::exists('branches', 'id')->where('tenant_id', app(TenantContext::class)->id()),
-            ],
-        ], [], [
-            'data.from' => 'data inicial',
-            'data.until' => 'data final',
-            'data.branch_id' => 'unidade',
-        ])->validate()['data'];
+        return ReportPeriod::validate($filters);
     }
 
     public function handle(array $filters): array

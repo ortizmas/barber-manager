@@ -2,13 +2,11 @@
 
 namespace App\Filament\Company\Pages;
 
-use App\Models\Branch;
+use App\Filament\Company\Schemas\ReportPeriodFields;
 use App\Services\Reports\FinancialReport;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Carbon\CarbonImmutable;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -52,16 +50,8 @@ class FinancialReports extends Page
 
     public function reportFilters(Schema $schema): Schema
     {
-        return $schema->statePath('data')->columns(['default' => 1, 'sm' => 3])->components([
-            DatePicker::make('from')->label('Data inicial')->format('Y-m-d')->required(),
-            DatePicker::make('until')->label('Data final')->format('Y-m-d')->required(),
-            Select::make('branch_id')->label('Unidade')->placeholder('Todas')->searchable()
-                ->options(fn () => Branch::withTrashed()->orderBy('name')->limit(30)->pluck('name', 'id')->all())
-                ->getSearchResultsUsing(fn (string $search) => Branch::withTrashed()
-                    ->whereLike('name', '%'.$search.'%')->orderBy('name')->limit(30)->pluck('name', 'id')->all())
-                ->getOptionLabelUsing(fn ($value) => filter_var($value, FILTER_VALIDATE_INT) !== false
-                    ? Branch::withTrashed()->whereKey($value)->value('name') : null),
-        ]);
+        return $schema->statePath('data')->columns(['default' => 1, 'sm' => 3])
+            ->components(ReportPeriodFields::make());
     }
 
     public function applyFilters(): void
