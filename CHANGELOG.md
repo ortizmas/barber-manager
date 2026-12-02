@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-067 — Notificações no painel da barbearia para reservas pelo portal e confirmações por link.
+
 - TASK-066 — Controle de inadimplência por assinatura, prazo de tolerância e
   recuperação de acesso após confirmação do pagamento em produção.
 

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Company\Livewire\AppointmentNotifications;
 use App\Filament\Company\Pages\AppointmentCalendar;
 use App\Filament\Company\Pages\FinancialReports;
 use App\Filament\Company\Pages\LoyaltyLedger;
@@ -65,6 +66,8 @@ class AppPanelProvider extends PanelProvider
         return $panel
             ->id('app')
             ->path('painel')
+            ->databaseNotifications(livewireComponent: AppointmentNotifications::class, isLazy: false)
+            ->databaseNotificationsPollingInterval(null)
             ->login()
             ->passwordReset()
             ->brandName(config('app.name'))

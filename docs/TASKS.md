@@ -102,6 +102,10 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-065 — Webhooks](tasks/TASK-065.md) — `PENDING_VALIDATION`.
 - [TASK-066 — Controle de inadimplência](tasks/TASK-066.md) — `COMPLETED`.
 
+## FASE 09 — Integrações e indicadores
+
+- [TASK-067 — Notificações internas](tasks/TASK-067.md) — `COMPLETED`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.

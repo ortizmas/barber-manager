@@ -16,6 +16,8 @@ use RuntimeException;
 
 class ChangeAppointmentStatus
 {
+    public function __construct(private NotifyAppointmentTeam $notifications) {}
+
     public function handle(Appointment $appointment, AppointmentStatus $target): Appointment
     {
         return $this->transition($appointment, $target);
@@ -43,7 +45,10 @@ class ChangeAppointmentStatus
                 return $record;
             }
 
-            return $this->saveTransition($record, AppointmentStatus::Confirmed, $now, null);
+            $this->saveTransition($record, AppointmentStatus::Confirmed, $now, null);
+            $this->notifications->handle($record, 'Agendamento confirmado pelo cliente');
+
+            return $record;
         });
     }
 

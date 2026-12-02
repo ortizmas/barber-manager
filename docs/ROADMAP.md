@@ -94,7 +94,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 
 ## FASE 09 — Integrações e indicadores
 
-- [ ] TASK-067 — Notificações internas
+- [x] TASK-067 — Notificações internas
 - [ ] TASK-068 — Notificações por e-mail
 - [ ] TASK-069 — Integração com WhatsApp
 - [ ] TASK-070 — Lembretes automáticos

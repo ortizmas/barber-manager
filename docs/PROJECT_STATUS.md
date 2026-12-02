@@ -4,20 +4,20 @@ _Última atualização: 2026-12-01_
 
 ## Fase atual
 
-**FASE 08 — Comercialização SaaS em andamento.** Estoque e fidelização concluídos na FASE 07. Financeiro concluído na FASE 06. Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
+**FASE 09 — Integrações e indicadores iniciada.** A FASE 08 aguarda validação do checkout e dos webhooks. Estoque e fidelização concluídos na FASE 07. Financeiro concluído na FASE 06. Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
 configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de clientes (TASK-026), profissionais (TASK-027), categorias de serviços (TASK-028) e serviços (TASK-029) estão concluídos. O vínculo entre profissionais e serviços (TASK-030), os horários de trabalho (TASK-031) e os bloqueios (TASK-032) também foram concluídos.
 
 ## Tarefa atual
 
-[TASK-066 — Controle de inadimplência](tasks/TASK-066.md) — `COMPLETED`.
+[TASK-067 — Notificações internas](tasks/TASK-067.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-TASK-067 — Notificações internas.
+TASK-068 — Notificações por e-mail.
 
 ## Tarefas concluídas
 
@@ -195,6 +195,8 @@ TASK-067 — Notificações internas.
 - TASK-066 — Controle de inadimplência com ativação pelo Master, prazo no fuso da
   empresa e liberação automática após quitação da vigência. Migration aplicada no banco local.
 
+- TASK-067 — Sino de notificações no painel da barbearia para reservas públicas e confirmações por link, com leitura por destinatário e empresa. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -268,6 +270,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | `php artisan test -d memory_limit=256M --filter='PublicBookingTest\|AppointmentConfirmationTest'` | **15 testes e 189 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **325 testes e 2222 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes de inadimplência, checkout, webhook e acesso | **26 testes, 218 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **324 testes, 2198 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

@@ -4,7 +4,9 @@ namespace Tests\Feature\Booking;
 
 use App\Actions\Appointments\BookPublicAppointment;
 use App\Enums\AppointmentStatus;
+use App\Enums\Role;
 use App\Enums\TenantStatus;
+use App\Filament\Company\Livewire\AppointmentNotifications;
 use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\Customer;
@@ -12,17 +14,22 @@ use App\Models\Professional;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Models\WorkSchedule;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Database\Seeders\RolePermissionSeeder;
+use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Tests\Feature\Filament\UpdatesLivewirePage;
 use Tests\TestCase;
 
 class PublicBookingTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UpdatesLivewirePage;
 
     private Tenant $tenant;
 
@@ -101,6 +108,54 @@ class PublicBookingTest extends TestCase
             $this->assertSame('11987654321', $appointment->customer->phone);
         });
         $this->assertFalse($context->has());
+    }
+
+    public function test_public_booking_notifies_only_authorized_local_users_and_inbox_scopes_updates(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $foreign = Tenant::factory()->create();
+        $recipient = User::factory()->forTenant($this->tenant)->create()->assignRole(Role::Receptionist->value);
+        $colleague = User::factory()->forTenant($this->tenant)->create()->assignRole(Role::Manager->value);
+        User::factory()->forTenant($this->tenant)->create();
+        User::factory()->forTenant($this->tenant)->create(['is_active' => false])->assignRole(Role::Receptionist->value);
+        User::factory()->forTenant($foreign)->create()->assignRole(Role::Receptionist->value);
+        User::factory()->create()->assignRole(Role::Master->value);
+        $selection = $this->catalogue($this->tenant, 'Local');
+
+        $this->post($this->url(), $this->bookingData($selection))->assertRedirect($this->url());
+        $this->post($this->url(), $this->bookingData($selection))->assertSessionHasErrors('starts_at');
+        $this->assertDatabaseCount('notifications', 2);
+        $notice = $recipient->notifications()->sole();
+        $otherNotice = $colleague->notifications()->sole();
+        $this->assertSame((string) $this->tenant->id, $notice->data['tenant_id']);
+        $this->assertSame('07/12/2026 às 09:00', $notice->data['body']);
+        $this->assertStringNotContainsString('11987654321', json_encode($notice->data));
+
+        // A historical notification remains inaccessible even if the recipient ID matches.
+        $oldNotice = $recipient->notifications()->create([
+            'id' => Str::uuid()->toString(),
+            'type' => $notice->type,
+            'data' => Notification::make()->title('Aviso de outra empresa')->getDatabaseMessage()
+                + ['tenant_id' => (string) $foreign->id],
+        ]);
+        $url = '/painel/'.$this->tenant->slug.'/agenda';
+        $this->actingAs($recipient);
+        $page = $this->get($url)->assertOk();
+        $opened = $this->updatePage($page, AppointmentNotifications::class, ['isOpen' => true])
+            ->assertOk()->assertSee('Novo agendamento pelo portal')->assertSee('Abrir agenda')
+            ->assertDontSee('Aviso de outra empresa');
+        $snapshot = $opened->json('components.0.snapshot');
+        foreach ([$otherNotice, $oldNotice, $notice] as $record) {
+            $this->updateSnapshot($snapshot, [], 'markNotificationAsRead', [$record->id])->assertOk();
+        }
+        $this->assertNotNull($notice->refresh()->read_at);
+        $this->assertNull($otherNotice->refresh()->read_at);
+        $this->assertNull($oldNotice->refresh()->read_at);
+
+        $recipient->removeRole(Role::Receptionist->value);
+        $this->updateSnapshot($snapshot, [], 'markNotificationAsUnread', [$notice->id])
+            ->assertOk()->assertDontSee('Novo agendamento pelo portal');
+        $this->assertNotNull($notice->refresh()->read_at);
     }
 
     public function test_foreign_and_stale_choices_are_rejected_without_orphan_customers(): void

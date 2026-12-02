@@ -64,7 +64,7 @@ class AppointmentConfirmationTest extends TestCase
 
     public function test_confirmation_link_generated_in_the_calendar_requires_post_and_is_idempotent(): void
     {
-        $this->signIn(Role::Manager);
+        $manager = $this->signIn(Role::Manager);
         $appointment = $this->appointment($this->tenant);
         $page = $this->get($this->calendarUrl())->assertOk();
         $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
@@ -106,6 +106,9 @@ class AppointmentConfirmationTest extends TestCase
             'new_status' => AppointmentStatus::Confirmed->value,
         ]);
         $this->assertDatabaseCount('appointment_status_changes', 1);
+        $notice = $manager->notifications()->sole();
+        $this->assertSame('Agendamento confirmado pelo cliente', $notice->data['title']);
+        $this->assertStringNotContainsString($token, json_encode($notice->data));
         $this->assertFalse(app(TenantContext::class)->has());
     }
 

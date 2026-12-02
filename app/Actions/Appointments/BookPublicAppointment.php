@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class BookPublicAppointment
 {
-    public function __construct(private ReserveAppointmentSlot $reservation) {}
+    public function __construct(private ReserveAppointmentSlot $reservation, private NotifyAppointmentTeam $notifications) {}
 
     public function handle(
         int $branchId,
@@ -48,7 +48,10 @@ class BookPublicAppointment
                 $slot = $this->reservation->requirePublicSlot($branchId, $serviceId, $professionalId, $startsAt);
                 $customer = Customer::query()->create(['name' => $name, 'phone' => $phone, 'is_active' => true]);
 
-                return $this->reservation->create($branchId, $customer->id, $service, $slot);
+                $appointment = $this->reservation->create($branchId, $customer->id, $service, $slot);
+                $this->notifications->handle($appointment, 'Novo agendamento pelo portal');
+
+                return $appointment;
             });
         });
     }
