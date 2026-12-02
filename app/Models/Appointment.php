@@ -45,7 +45,7 @@ class Appointment extends Model
     #[Scope]
     protected function awaitingVisit(Builder $query): void
     {
-        $query->whereIn('status', [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed]);
+        $query->whereIn('appointments.status', [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed]);
     }
 
     public function canChangeAttendanceStatus(AppointmentStatus $target, CarbonImmutable $at): bool

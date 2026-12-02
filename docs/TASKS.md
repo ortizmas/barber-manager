@@ -117,6 +117,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-074 — Auditoria de segurança](tasks/TASK-074.md) — `COMPLETED`.
 
 - [TASK-075 — Revisão de LGPD](tasks/TASK-075.md) — `COMPLETED`.
+- [TASK-076 — Otimização de consultas](tasks/TASK-076.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

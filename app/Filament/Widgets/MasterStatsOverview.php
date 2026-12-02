@@ -25,36 +25,32 @@ class MasterStatsOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $tenants = Tenant::query()->count();
-        $activeTenants = Tenant::query()
-            ->where('status', TenantStatus::Active->value)
-            ->count();
+        $tenants = Tenant::query()->toBase()->selectRaw(
+            'COUNT(*) AS total, COUNT(*) FILTER (WHERE status = ?) AS active',
+            [TenantStatus::Active->value],
+        )->first();
 
         $branches = Branch::query()
             ->withoutGlobalScope(TenantScope::class)
             ->count();
 
-        $platformUsers = User::query()
-            ->whereNull('tenant_id')
-            ->count();
-
-        $tenantUsers = User::query()
-            ->whereNotNull('tenant_id')
-            ->count();
+        $users = User::query()->toBase()->selectRaw(
+            'COUNT(*) FILTER (WHERE tenant_id IS NULL) AS platform, COUNT(*) FILTER (WHERE tenant_id IS NOT NULL) AS company',
+        )->first();
 
         return [
-            Stat::make('Empresas', $tenants)
-                ->description($activeTenants.' ativa(s)')
+            Stat::make('Empresas', $tenants->total)
+                ->description($tenants->active.' ativa(s)')
                 ->descriptionIcon(Heroicon::OutlinedCheckCircle)
                 ->color('primary')
                 ->icon(Heroicon::OutlinedBuildingOffice2),
             Stat::make('Unidades', $branches)
                 ->color('success')
                 ->icon(Heroicon::OutlinedBuildingStorefront),
-            Stat::make('Usuários da plataforma', $platformUsers)
+            Stat::make('Usuários da plataforma', $users->platform)
                 ->color('info')
                 ->icon(Heroicon::OutlinedShieldCheck),
-            Stat::make('Usuários de empresas', $tenantUsers)
+            Stat::make('Usuários de empresas', $users->company)
                 ->color('warning')
                 ->icon(Heroicon::OutlinedUsers),
         ];

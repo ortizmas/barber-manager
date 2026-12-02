@@ -16,9 +16,9 @@
                             {{ $appointment->starts_at->setTimezone($timezone)->format('H:i') }}
                         </time>
                         <div>
-                            <p class="break-words text-sm font-medium text-gray-950 dark:text-white">{{ $appointment->customer?->name }}</p>
+                            <p class="break-words text-sm font-medium text-gray-950 dark:text-white">{{ $appointment->customer_name }}</p>
                             <p class="break-words text-sm text-gray-600 dark:text-gray-400">
-                                {{ collect([$appointment->service?->name, $appointment->professional?->name, $appointment->branch?->name])->filter()->implode(' · ') }}
+                                {{ collect([$appointment->service_name, $appointment->professional_name, $appointment->branch_name])->filter()->implode(' · ') }}
                             </p>
                         </div>
                         <x-filament::badge :color="$appointment->status->color()" class="justify-self-start">

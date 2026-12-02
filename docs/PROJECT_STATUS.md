@@ -11,13 +11,13 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-075 — Revisão de LGPD](tasks/TASK-075.md) — `COMPLETED`.
+[TASK-076 — Otimização de consultas](tasks/TASK-076.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-TASK-076 — Otimização de consultas.
+TASK-077 — Testes completos.
 
 ## Tarefas concluídas
 
@@ -213,6 +213,8 @@ TASK-076 — Otimização de consultas.
 
 - TASK-075 — Revisão técnica de LGPD, aviso de privacidade e endereço público no portal. Matriz de retenção, bases legais e procedimento do titular aguardam aprovação para publicação.
 
+- TASK-076 — Consultas de contagem do Master reduzidas de 5 para 3 e lista operacional de 5 para 1, medidas no PostgreSQL local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -286,6 +288,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-02 | Testes dos dashboards, contexto e lembretes | **14 testes e 79 asserções — PASS** (PostgreSQL) |
+| 2026-12-02 | `php artisan test -d memory_limit=256M` | **342 testes e 2439 asserções — PASS** (PostgreSQL) |
+| 2026-12-02 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-02 | Testes de portal, configurações, clientes, lembretes e tenants | **32 testes e 271 asserções — PASS** (PostgreSQL) |
 | 2026-12-02 | `php artisan test -d memory_limit=256M` | **342 testes e 2436 asserções — PASS** (PostgreSQL) |
 | 2026-12-02 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

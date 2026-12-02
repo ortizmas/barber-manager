@@ -4,11 +4,14 @@ namespace Tests\Feature\Filament;
 
 use App\Enums\Role;
 use App\Filament\Resources\TenantUsers\UserResource as TenantUsersResource;
+use App\Filament\Widgets\MasterStatsOverview;
 use App\Models\Branch;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class MasterPanelSmokeTest extends TestCase
@@ -35,6 +38,16 @@ class MasterPanelSmokeTest extends TestCase
         $tenantUser->branches()->attach($branch);
 
         $this->actingAs($master)->get('/admin')->assertOk();
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        try {
+            Livewire::withoutLazyLoading()->test(MasterStatsOverview::class)->assertSee('1 ativa(s)');
+            $counts = array_filter(DB::getQueryLog(), fn (array $entry): bool => preg_match('/^select count\\(.*from "(tenants|branches|users)"/i', $entry['query']) === 1);
+            $this->assertCount(3, $counts);
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
         $this->actingAs($master)->get('/admin/tenants')->assertOk();
         $this->actingAs($master)->get('/admin/platform-users')->assertOk();
         $this->actingAs($master)->get('/admin/tenant-users')->assertOk();

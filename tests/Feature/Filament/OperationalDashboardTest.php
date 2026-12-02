@@ -20,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -73,8 +74,18 @@ class OperationalDashboardTest extends TestCase
             $this->assertSame(1, $counts[AppointmentStatus::Canceled->value]);
             $this->assertSame(1, $counts[AppointmentStatus::NoShow->value]);
             $this->assertSame(1, $overview->openCashSessions());
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            try {
+                $appointments = $overview->upcomingAppointments();
+                $this->assertCount(1, DB::getQueryLog());
+            } finally {
+                DB::disableQueryLog();
+                DB::flushQueryLog();
+            }
+
             $this->assertSame(['Cliente da fila 1', 'Cliente da fila 2', 'Cliente da fila 3', 'Cliente da fila 4', 'Cliente da fila 5'],
-                $overview->upcomingAppointments()->pluck('customer.name')->all());
+                $appointments->pluck('customer_name')->all());
         });
     }
 

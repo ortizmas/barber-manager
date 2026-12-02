@@ -106,7 +106,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 
 - [x] TASK-074 — Auditoria de segurança
 - [x] TASK-075 — Revisão de LGPD
-- [ ] TASK-076 — Otimização de consultas
+- [x] TASK-076 — Otimização de consultas
 - [ ] TASK-077 — Testes completos
 - [ ] TASK-078 — Revisão de responsividade
 - [ ] TASK-079 — Backup e restauração
