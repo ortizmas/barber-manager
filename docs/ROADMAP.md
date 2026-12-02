@@ -100,7 +100,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-070 — Lembretes automáticos
 - [x] TASK-071 — Dashboard operacional
 - [x] TASK-072 — Relatórios gerenciais
-- [ ] TASK-073 — Exportações
+- [x] TASK-073 — Exportações
 
 ## FASE 10 — Produção
 

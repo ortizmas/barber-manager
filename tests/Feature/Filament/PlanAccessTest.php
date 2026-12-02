@@ -69,6 +69,9 @@ class PlanAccessTest extends TestCase
             $this->get('/painel/'.$this->tenant->slug.'/'.$path)->assertForbidden();
         }
         $this->get('/agendar/'.$this->tenant->slug)->assertNotFound();
+        $this->postJson(route('company.reports.export', ['tenant' => $this->tenant, 'report' => 'financeiro']), [
+            'from' => '2026-12-01', 'until' => '2026-12-31',
+        ])->assertForbidden();
 
         $this->signInTenant($neighbor);
         $this->get('/painel/'.$neighbor->slug.'/produtos')->assertOk();

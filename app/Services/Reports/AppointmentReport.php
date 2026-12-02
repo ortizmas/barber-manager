@@ -32,7 +32,7 @@ class AppointmentReport
         return $validated;
     }
 
-    public function handle(array $filters): array
+    public function handle(array $filters, bool $paginate = true): array
     {
         $filters = $this->validateFilters($filters);
         $timezone = app(TenantContext::class)->get()->timezone;
@@ -63,8 +63,9 @@ class AppointmentReport
                 ->on("{$table}.id", "appointments.{$foreignKey}"))
             ->addSelect("{$table}.id", "{$table}.name")
             ->groupBy("{$table}.id", "{$table}.name")
-            ->orderByDesc('total')->orderBy("{$table}.name")->orderBy("{$table}.id")
-            ->simplePaginate(25);
+            ->orderByDesc('total')->orderBy("{$table}.name")->orderBy("{$table}.id");
+
+        $breakdown = $paginate ? $breakdown->simplePaginate(25) : $breakdown->lazy(500);
 
         return compact('summary', 'breakdown', 'grouping');
     }

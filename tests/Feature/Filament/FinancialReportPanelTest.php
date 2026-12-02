@@ -157,6 +157,27 @@ class FinancialReportPanelTest extends TestCase
         $this->assertStringNotContainsString('Categoria numerada 25', $html);
     }
 
+    public function test_financial_csv_keeps_currency_and_decimal_precision_and_sanitizes_categories(): void
+    {
+        $branch = Branch::factory()->for($this->tenant)->create();
+        $expense = $this->movement($branch, $this->manager, '@Categoria', 'expense');
+        $this->entry($expense, '9999999999.99', '2026-12-06');
+        $this->entry($expense, '0.02', '2026-12-06');
+        $this->entry($expense, '12.10', '2026-12-06', 'USD');
+        $this->obligation($expense, '6.50', '2026-12-06');
+
+        $this->get($this->url())->assertOk()->assertSee('Exportar CSV');
+        $csv = $this->post(route('company.reports.export', ['tenant' => $this->tenant, 'report' => 'financeiro']), [
+            'from' => '2026-12-06', 'until' => '2026-12-06', 'branch_id' => $branch->id,
+        ])->assertOk()->assertDownload('relatorio-financeiro-2026-12-06-2026-12-06.csv')->streamedContent();
+
+        $this->assertStringContainsString('Realizado;"Saldo realizado";;BRL;-10000000000,01', $csv);
+        $this->assertStringContainsString('Realizado;Despesas;;USD;12,10', $csv);
+        $this->assertStringContainsString('"Contas em aberto";"A pagar";;BRL;6,50', $csv);
+        $this->assertStringContainsString('"Por categoria";"[texto] @Categoria";Despesa;BRL;10000000000,01', $csv);
+        $this->assertDatabaseHas('report_exports', ['tenant_id' => $this->tenant->id, 'user_id' => $this->manager->id, 'type' => 'financeiro']);
+    }
+
     private function assertHasFilterError(string $snapshot, string $field): void
     {
         $this->assertArrayHasKey($field, json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR)['memo']['errors']);

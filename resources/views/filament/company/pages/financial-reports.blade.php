@@ -7,6 +7,7 @@
                 Aplicar filtros
             </x-filament::button>
         </form>
+        @include('filament.company.components.report-export-button', ['type' => \App\Enums\ReportExportType::Financial, 'filters' => $appliedFilters])
     </x-filament::section>
 
     @php

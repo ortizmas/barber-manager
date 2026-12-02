@@ -3,6 +3,7 @@
 use App\Http\Controllers\AppointmentConfirmationController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\PublicBookingController;
+use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Middleware\ResolvePublicBookingTenant;
 use Illuminate\Support\Facades\Route;
@@ -51,3 +52,7 @@ Route::match(['GET', 'POST'], 'confirmar-agendamento/{tenant:slug}/{appointment}
     ->where('token', '[A-Za-z0-9]{48}')
     ->middleware('throttle:30,1,appointment-confirmation')
     ->name('appointment-confirmation.show');
+
+Route::post('painel/{tenant:slug}/relatorios/{report}/exportar', ReportExportController::class)
+    ->middleware(['tenant', 'throttle:10,1,report-exports'])
+    ->name('company.reports.export');

@@ -110,6 +110,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-070 — Lembretes automáticos](tasks/TASK-070.md) — `COMPLETED`.
 - [TASK-071 — Dashboard operacional](tasks/TASK-071.md) — `COMPLETED`.
 - [TASK-072 — Relatórios gerenciais](tasks/TASK-072.md) — `COMPLETED`.
+- [TASK-073 — Exportações](tasks/TASK-073.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

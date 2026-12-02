@@ -26,7 +26,7 @@ class FinancialReport
         return ReportPeriod::validate($filters);
     }
 
-    public function handle(array $filters): array
+    public function handle(array $filters, bool $paginate = true): array
     {
         abort_unless(static::canView(), 403);
         $filters = $this->validateFilters($filters);
@@ -62,8 +62,9 @@ class FinancialReport
             ->select('financial_entries.currency', 'financial_entries.type', 'financial_categories.name')
             ->selectRaw('SUM(financial_entries.amount) AS total')
             ->groupBy('financial_entries.currency', 'financial_entries.type', 'financial_categories.id', 'financial_categories.name')
-            ->orderBy('financial_entries.currency')->orderBy('financial_entries.type')->orderBy('financial_categories.name')->orderBy('financial_categories.id')
-            ->simplePaginate(25);
+            ->orderBy('financial_entries.currency')->orderBy('financial_entries.type')->orderBy('financial_categories.name')->orderBy('financial_categories.id');
+
+        $categories = $paginate ? $categories->simplePaginate(25) : $categories->lazy(500);
 
         return compact('realized', 'pending', 'categories');
     }

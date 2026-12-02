@@ -20,6 +20,7 @@ use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ManagementReportPanelTest extends TestCase
@@ -118,6 +119,68 @@ class ManagementReportPanelTest extends TestCase
         $page = $this->actingAs($manager)->get($this->url($tenant))->assertOk()->assertSee('Nenhum agendamento para o período e a unidade.');
         $manager->revokePermissionTo(Permission::ReportsView->value);
         $this->updatePage($page, ManagementReports::class, [], 'applyFilters')->assertForbidden();
+    }
+
+    public function test_csv_uses_applied_filters_and_exports_every_matching_group_with_audit(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $this->travelTo(CarbonImmutable::parse('2026-12-07 12:00 UTC'));
+        $tenant = Tenant::factory()->create(['timezone' => 'America/Manaus']);
+        $foreign = Tenant::factory()->create();
+        $branch = Branch::factory()->for($tenant)->create();
+        $other = Branch::factory()->for($foreign)->create();
+        $context = app(TenantContext::class);
+        $context->run($tenant, function () use ($branch): void {
+            foreach (range(1, 26) as $number) {
+                $this->appointment($branch, sprintf('Profissional %02d', $number), 'Corte', '2026-12-07 10:00', AppointmentStatus::Completed);
+            }
+            $this->appointment($branch, ' =1+1', 'Corte', '2026-12-07 10:00', AppointmentStatus::Confirmed);
+            $this->appointment($branch, 'Fora do filtro', 'Corte', '2026-12-08 04:00', AppointmentStatus::Confirmed);
+        });
+        $context->run($foreign, fn () => $this->appointment($other, 'Profissional externo', 'Corte', '2026-12-07 10:00', AppointmentStatus::Completed));
+        $exportUrl = route('company.reports.export', ['tenant' => $tenant, 'report' => 'gerencial']);
+        $manager = User::factory()->forTenant($tenant)->create()->givePermissionTo(
+            Permission::ReportsView->value, Permission::AppointmentsView->value,
+        );
+        $filters = ['from' => '2026-12-07', 'until' => '2026-12-07', 'branch_id' => $branch->id, 'grouping' => 'professional'];
+
+        $this->postJson($exportUrl, $filters)->assertForbidden();
+        $this->actingAs($manager)->get($this->url($tenant))->assertOk()->assertDontSee('Exportar CSV');
+        $this->postJson($exportUrl, $filters)->assertForbidden();
+        $manager->givePermissionTo(Permission::ReportsExport->value);
+
+        $this->app->instance('env', 'local');
+        try {
+            $this->post($exportUrl, $filters)->assertStatus(419);
+        } finally {
+            $this->app->instance('env', 'testing');
+        }
+
+        $page = $this->get($this->url($tenant))->assertOk()->assertSee('Exportar CSV');
+        $result = $this->updatePage($page, ManagementReports::class, [
+            'data.from' => $filters['from'], 'data.until' => $filters['until'],
+        ], 'applyFilters')->assertOk();
+        $this->assertStringContainsString('name="from" value="2026-12-07"', $result->json('components.0.effects.html'));
+        $this->get($exportUrl)->assertMethodNotAllowed();
+        $this->postJson($exportUrl, ['branch_id' => $other->id] + $filters)->assertUnprocessable()->assertJsonValidationErrors('data.branch_id');
+        $this->postJson(route('company.reports.export', ['tenant' => $foreign, 'report' => 'gerencial']), $filters)->assertForbidden();
+        $this->assertDatabaseEmpty('report_exports');
+
+        $response = $this->post($exportUrl, $filters + ['tenant_id' => $foreign->id])->assertOk()
+            ->assertDownload('relatorio-gerencial-2026-12-07-2026-12-07.csv')
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->assertHeader('Cache-Control', 'no-store, private');
+        $this->assertFalse($context->has());
+        $csv = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF".'Profissional;Agendamentos;Concluídos;Cancelados;Ausências', $csv);
+        $this->assertStringContainsString('Total;27;26;0;0', $csv);
+        $this->assertStringContainsString('Profissional 26";1;1;0;0', $csv);
+        $this->assertStringContainsString('"[texto]  =1+1";1;0;0;0', $csv);
+        $this->assertStringNotContainsString('Fora do filtro', $csv);
+        $this->assertStringNotContainsString('Profissional externo', $csv);
+        $this->assertDatabaseHas('report_exports', ['tenant_id' => $tenant->id, 'user_id' => $manager->id, 'type' => 'gerencial']);
+        $audit = DB::table('report_exports')->sole();
+        $this->assertEquals($filters, json_decode($audit->filters, true, flags: JSON_THROW_ON_ERROR));
     }
 
     private function url(Tenant $tenant): string
