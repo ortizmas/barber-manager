@@ -16,6 +16,7 @@ class Customer extends Model
         return [
             'is_active' => 'boolean',
             'whatsapp_consented_at' => 'immutable_datetime',
+            'reminder_email_consented_at' => 'immutable_datetime',
         ];
     }
 }

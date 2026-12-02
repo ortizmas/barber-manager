@@ -11,13 +11,13 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-069 — Integração com WhatsApp](tasks/TASK-069.md) — `COMPLETED`.
+[TASK-070 — Lembretes automáticos](tasks/TASK-070.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-TASK-070 — Lembretes automáticos.
+TASK-071 — Dashboard operacional.
 
 ## Tarefas concluídas
 
@@ -201,6 +201,8 @@ TASK-070 — Lembretes automáticos.
 
 - TASK-069 — Compartilhamento manual do link de confirmação pelo WhatsApp, com autorização vinculada ao telefone. Migration aplicada no banco local.
 
+- TASK-070 — Lembretes automáticos por e-mail para clientes que autorizaram o contato, com revalidação na fila de banco. Migration aplicada no PostgreSQL local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -274,6 +276,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de lembretes, clientes, confirmação, agenda e portal | **38 testes e 409 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **332 testes e 2298 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan schedule:list`, `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes de clientes, confirmação, agenda e portal | **35 testes e 377 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **329 testes e 2266 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

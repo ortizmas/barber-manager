@@ -111,6 +111,30 @@ class CustomerPanelTest extends TestCase
         ]);
     }
 
+    public function test_reminder_consent_is_bound_to_the_email_address(): void
+    {
+        $this->signIn(Role::Manager);
+        $page = $this->get($this->url('/criar'))->assertOk()->assertSee('Cliente autorizou lembretes por e-mail');
+        $this->updatePage($page, CreateCustomer::class, [
+            'data.name' => 'Cliente de lembretes',
+            'data.email' => 'cliente@example.test',
+            'data.reminder_email_consent' => true,
+        ], 'create')->assertOk();
+
+        $customer = app(TenantContext::class)->run($this->tenant, fn () => Customer::query()->sole());
+        $this->assertNotNull($customer->reminder_email_consented_at);
+        $page = $this->get($this->url('/'.$customer->id.'/editar'))->assertOk();
+        $this->updatePage($page, EditCustomer::class, [
+            'data.email' => 'outro@example.test',
+            'data.reminder_email_consent' => true,
+        ], 'save')->assertOk();
+        $this->assertDatabaseHas('customers', [
+            'id' => $customer->id,
+            'email' => 'outro@example.test',
+            'reminder_email_consented_at' => null,
+        ]);
+    }
+
     public function test_access_requires_permissions_and_records_from_the_current_company(): void
     {
         $local = $this->customer($this->tenant, 'Local');

@@ -24,6 +24,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\Feature\Filament\UpdatesLivewirePage;
 use Tests\TestCase;
@@ -188,6 +189,7 @@ class AppointmentConfirmationTest extends TestCase
 
         $context = app(TenantContext::class);
         $context->run($this->tenant, function () use ($appointment): void {
+            $appointment->forceFill(['reminder_request_id' => Str::uuid()->toString(), 'reminder_sent_at' => now()])->saveOrFail();
             WorkSchedule::query()->create([
                 'branch_id' => $appointment->branch_id,
                 'professional_id' => $appointment->professional_id,
@@ -209,6 +211,8 @@ class AppointmentConfirmationTest extends TestCase
             'status' => AppointmentStatus::Scheduled->value,
             'confirmation_token_hash' => null,
             'confirmation_expires_at' => null,
+            'reminder_request_id' => null,
+            'reminder_sent_at' => null,
         ]);
     }
 

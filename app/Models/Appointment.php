@@ -32,6 +32,7 @@ class Appointment extends Model
             'status' => AppointmentStatus::class,
             'price' => 'decimal:2',
             'confirmation_expires_at' => 'immutable_datetime',
+            'reminder_sent_at' => 'immutable_datetime',
         ];
     }
 
@@ -39,6 +40,12 @@ class Appointment extends Model
     protected function occupying(Builder $query): void
     {
         $query->whereIn('status', AppointmentStatus::occupyingValues());
+    }
+
+    #[Scope]
+    protected function awaitingVisit(Builder $query): void
+    {
+        $query->whereIn('status', [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed]);
     }
 
     public function canChangeAttendanceStatus(AppointmentStatus $target, CarbonImmutable $at): bool

@@ -56,6 +56,10 @@ class CustomerResource extends Resource
                         ->default(false)
                         ->formatStateUsing(fn (?Customer $record): bool => $record?->whatsapp_consented_at !== null)
                         ->helperText('Registre a autorização do cliente. Alterar o número revoga a autorização anterior.'),
+                    Toggle::make('reminder_email_consent')->label('Cliente autorizou lembretes por e-mail')
+                        ->default(false)
+                        ->formatStateUsing(fn (?Customer $record): bool => $record?->reminder_email_consented_at !== null)
+                        ->helperText('Alterar o endereço revoga a autorização anterior.'),
                 ]),
         ]);
     }

@@ -14,6 +14,7 @@ class EditCustomer extends EditRecord
     protected function afterSave(): void
     {
         $this->data['whatsapp_consent'] = $this->getRecord()->whatsapp_consented_at !== null;
+        $this->data['reminder_email_consent'] = $this->getRecord()->reminder_email_consented_at !== null;
     }
 
     protected function handleRecordUpdate(Model $record, array $data): Model
