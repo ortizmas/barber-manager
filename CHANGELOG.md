@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-077 — Proteção da suíte contra execução fora do PostgreSQL dedicado a testes.
+
 - TASK-076 — Redução de consultas nos indicadores do Master e nos próximos atendimentos da barbearia.
 
 - TASK-075 — Aviso de privacidade no portal, contato público por barbearia e redução dos dados de reserva mantidos em sessão.
