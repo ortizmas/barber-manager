@@ -31,6 +31,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
@@ -40,6 +41,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
@@ -165,6 +167,25 @@ class AppointmentCalendar extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('appointmentEmail')
+                ->label('Avisos por e-mail')
+                ->icon(Heroicon::OutlinedEnvelope)
+                ->color('gray')
+                ->authorize(fn (): bool => static::canAccess())
+                ->fillForm(fn (): array => ['enabled' => Auth::user()->appointment_email_opt_in])
+                ->schema([
+                    Toggle::make('enabled')
+                        ->label('Receber avisos de agendamentos por e-mail')
+                        ->helperText('Receba um aviso quando um cliente agendar pelo portal ou confirmar por link.')
+                        ->rules(['required', 'boolean']),
+                ])
+                ->successNotificationTitle('Preferência atualizada')
+                ->action(function (array $data): void {
+                    Gate::authorize('viewAny', Appointment::class);
+                    $user = Auth::user();
+                    $user->appointment_email_opt_in = $data['enabled'];
+                    $user->saveOrFail();
+                }),
             Action::make('book')
                 ->label('Novo agendamento')
                 ->icon(Heroicon::OutlinedPlus)

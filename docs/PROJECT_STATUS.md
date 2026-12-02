@@ -11,13 +11,13 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-067 — Notificações internas](tasks/TASK-067.md) — `COMPLETED`.
+[TASK-068 — Notificações por e-mail](tasks/TASK-068.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-TASK-068 — Notificações por e-mail.
+TASK-069 — Integração com WhatsApp.
 
 ## Tarefas concluídas
 
@@ -197,6 +197,8 @@ TASK-068 — Notificações por e-mail.
 
 - TASK-067 — Sino de notificações no painel da barbearia para reservas públicas e confirmações por link, com leitura por destinatário e empresa. Migration aplicada no banco local.
 
+- TASK-068 — Avisos por e-mail para a equipe, com adesão individual, processamento em fila e revalidação de permissão e empresa no envio. Migration aplicada no banco local.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -270,6 +272,9 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de e-mail, portal, confirmação e agenda | **30 testes e 328 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **327 testes e 2243 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
 | 2026-12-01 | `php artisan test -d memory_limit=256M --filter='PublicBookingTest\|AppointmentConfirmationTest'` | **15 testes e 189 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **325 testes e 2222 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |

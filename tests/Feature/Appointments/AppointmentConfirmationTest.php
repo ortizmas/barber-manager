@@ -9,6 +9,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Enums\TenantStatus;
 use App\Filament\Company\Pages\AppointmentCalendar;
+use App\Jobs\SendAppointmentEmail;
 use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\Customer;
@@ -22,6 +23,7 @@ use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use Tests\Feature\Filament\UpdatesLivewirePage;
 use Tests\TestCase;
@@ -64,7 +66,10 @@ class AppointmentConfirmationTest extends TestCase
 
     public function test_confirmation_link_generated_in_the_calendar_requires_post_and_is_idempotent(): void
     {
+        Queue::fake([SendAppointmentEmail::class]);
         $manager = $this->signIn(Role::Manager);
+        $manager->appointment_email_opt_in = true;
+        $manager->saveOrFail();
         $appointment = $this->appointment($this->tenant);
         $page = $this->get($this->calendarUrl())->assertOk();
         $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
@@ -108,6 +113,9 @@ class AppointmentConfirmationTest extends TestCase
         $this->assertDatabaseCount('appointment_status_changes', 1);
         $notice = $manager->notifications()->sole();
         $this->assertSame('Agendamento confirmado pelo cliente', $notice->data['title']);
+        Queue::assertPushed(SendAppointmentEmail::class, fn (SendAppointmentEmail $job): bool => $job->userId === $manager->id
+            && $job->title === 'Agendamento confirmado pelo cliente');
+        Queue::assertPushed(SendAppointmentEmail::class, 1);
         $this->assertStringNotContainsString($token, json_encode($notice->data));
         $this->assertFalse(app(TenantContext::class)->has());
     }

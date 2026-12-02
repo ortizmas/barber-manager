@@ -7,6 +7,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Enums\TenantStatus;
 use App\Filament\Company\Livewire\AppointmentNotifications;
+use App\Jobs\SendAppointmentEmail;
 use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\Customer;
@@ -23,6 +24,7 @@ use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Feature\Filament\UpdatesLivewirePage;
 use Tests\TestCase;
@@ -113,18 +115,22 @@ class PublicBookingTest extends TestCase
     public function test_public_booking_notifies_only_authorized_local_users_and_inbox_scopes_updates(): void
     {
         $this->seed(RolePermissionSeeder::class);
+        Queue::fake([SendAppointmentEmail::class]);
         $foreign = Tenant::factory()->create();
-        $recipient = User::factory()->forTenant($this->tenant)->create()->assignRole(Role::Receptionist->value);
+        $recipient = User::factory()->forTenant($this->tenant)->state(['appointment_email_opt_in' => true])->create()->assignRole(Role::Receptionist->value);
         $colleague = User::factory()->forTenant($this->tenant)->create()->assignRole(Role::Manager->value);
         User::factory()->forTenant($this->tenant)->create();
         User::factory()->forTenant($this->tenant)->create(['is_active' => false])->assignRole(Role::Receptionist->value);
-        User::factory()->forTenant($foreign)->create()->assignRole(Role::Receptionist->value);
+        User::factory()->forTenant($foreign)->state(['appointment_email_opt_in' => true])->create()->assignRole(Role::Receptionist->value);
         User::factory()->create()->assignRole(Role::Master->value);
         $selection = $this->catalogue($this->tenant, 'Local');
 
         $this->post($this->url(), $this->bookingData($selection))->assertRedirect($this->url());
         $this->post($this->url(), $this->bookingData($selection))->assertSessionHasErrors('starts_at');
         $this->assertDatabaseCount('notifications', 2);
+        Queue::assertPushed(SendAppointmentEmail::class, fn (SendAppointmentEmail $job): bool => $job->tenantId === $this->tenant->id
+            && $job->userId === $recipient->id && $job->afterCommit && $job->title === 'Novo agendamento pelo portal');
+        Queue::assertPushed(SendAppointmentEmail::class, 1);
         $notice = $recipient->notifications()->sole();
         $otherNotice = $colleague->notifications()->sole();
         $this->assertSame((string) $this->tenant->id, $notice->data['tenant_id']);

@@ -4,6 +4,7 @@ namespace App\Actions\Appointments;
 
 use App\Enums\Permission;
 use App\Filament\Company\Pages\AppointmentCalendar;
+use App\Jobs\SendAppointmentEmail;
 use App\Models\Appointment;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
@@ -28,9 +29,10 @@ class NotifyAppointmentTeam
             return;
         }
 
+        $time = $appointment->starts_at->setTimezone($tenant->timezone)->format('d/m/Y \à\s H:i');
         $message = Notification::make()
             ->title($title)
-            ->body($appointment->starts_at->setTimezone($tenant->timezone)->format('d/m/Y \à\s H:i'))
+            ->body($time)
             ->actions([
                 Action::make('calendar')->label('Abrir agenda')
                     ->url(AppointmentCalendar::getUrl(panel: 'app', tenant: $tenant, isAbsolute: false))
@@ -39,7 +41,12 @@ class NotifyAppointmentTeam
             ->getDatabaseMessage();
 
         User::query()->where('tenant_id', $tenant->id)
-            ->where('is_active', true)->permission($permission)->chunkById(100,
-                fn ($users) => Notifier::sendNow($users, new DatabaseNotification($message + ['tenant_id' => (string) $tenant->id])));
+            ->where('is_active', true)->permission($permission)->chunkById(100, function ($users) use ($tenant, $message, $title, $time): void {
+                Notifier::sendNow($users, new DatabaseNotification($message + ['tenant_id' => (string) $tenant->id]));
+
+                foreach ($users->where('appointment_email_opt_in', true) as $user) {
+                    SendAppointmentEmail::dispatch($tenant->id, $user->id, $title, $time)->afterCommit();
+                }
+            });
     }
 }

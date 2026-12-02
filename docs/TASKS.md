@@ -105,6 +105,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 ## FASE 09 — Integrações e indicadores
 
 - [TASK-067 — Notificações internas](tasks/TASK-067.md) — `COMPLETED`.
+- [TASK-068 — Notificações por e-mail](tasks/TASK-068.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

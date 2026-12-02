@@ -89,6 +89,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'appointment_email_opt_in' => 'boolean',
         ];
     }
 

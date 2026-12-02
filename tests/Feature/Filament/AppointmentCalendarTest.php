@@ -43,6 +43,24 @@ class AppointmentCalendarTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-12-07 12:00:00 UTC'));
     }
 
+    public function test_staff_can_change_only_their_own_email_preference(): void
+    {
+        $user = $this->signIn(Role::Receptionist);
+        $other = User::factory()->forTenant($this->other)->create();
+        $this->assertFalse($user->refresh()->appointment_email_opt_in);
+        $page = $this->get($this->url())->assertOk()->assertSee('Avisos por e-mail');
+
+        foreach ([true, false] as $enabled) {
+            $modal = $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', ['appointmentEmail'])->assertOk();
+            $this->updateSnapshot($this->snapshot($modal), [
+                'mountedActions.0.data.enabled' => $enabled,
+            ], 'callMountedAction')->assertOk();
+
+            $this->assertSame($enabled, $user->refresh()->appointment_email_opt_in);
+            $this->assertFalse($other->refresh()->appointment_email_opt_in);
+        }
+    }
+
     public function test_local_week_and_day_exclude_other_tenants_and_respect_midnight_boundaries(): void
     {
         $this->signIn(Role::Barber);
