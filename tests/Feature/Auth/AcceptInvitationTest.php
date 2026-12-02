@@ -3,10 +3,13 @@
 namespace Tests\Feature\Auth;
 
 use App\Enums\Role;
+use App\Enums\TenantStatus;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\TenantOwnerInvitation;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
@@ -45,12 +48,17 @@ class AcceptInvitationTest extends TestCase
 
         $this->get($this->signedUrl($owner, $token))
             ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertHeader('X-Frame-Options', 'DENY')
             ->assertSee('Definir senha de acesso');
     }
 
     public function test_the_owner_can_define_the_password(): void
     {
         [$owner, $token] = $this->invitedOwner();
+        $owner->setRememberToken('previous-remember-token');
+        $owner->saveOrFail();
 
         $this->post($this->signedUrl($owner, $token), [
             'name' => 'João Atualizado',
@@ -64,6 +72,48 @@ class AcceptInvitationTest extends TestCase
         $this->assertNotNull($owner->email_verified_at);
         $this->assertTrue(Hash::check('senha-secreta-1', $owner->password));
         $this->assertFalse(Password::broker()->tokenExists($owner, $token));
+        $this->assertNotSame('previous-remember-token', $owner->getRememberToken());
+        $password = $owner->password;
+        $this->post($this->signedUrl($owner, $token), [
+            'name' => 'Nome de reenvio',
+            'password' => 'senha-secreta-2',
+            'password_confirmation' => 'senha-secreta-2',
+        ])->assertForbidden();
+        $this->assertSame($password, $owner->refresh()->password);
+    }
+
+    public function test_inactive_owner_and_suspended_company_cannot_consume_an_invitation(): void
+    {
+        [$owner, $token] = $this->invitedOwner();
+        $link = $this->signedUrl($owner, $token);
+        $credentials = [
+            'name' => 'Nome atualizado',
+            'password' => 'senha-secreta-1',
+            'password_confirmation' => 'senha-secreta-1',
+        ];
+
+        $owner->update(['is_active' => false]);
+        $this->get($link)->assertForbidden();
+        $this->post($link, $credentials)->assertForbidden();
+
+        $owner->update(['is_active' => true]);
+        $owner->tenant->update(['status' => TenantStatus::Suspended]);
+        $this->get($link)->assertForbidden();
+        $this->post($link, $credentials)->assertForbidden();
+
+        $this->assertTrue(Password::broker()->tokenExists($owner, $token));
+        $this->assertNull($owner->refresh()->email_verified_at);
+    }
+
+    public function test_invitation_token_is_encrypted_in_database_queue_payload(): void
+    {
+        [$owner, $token] = $this->invitedOwner();
+        $owner->notify((new TenantOwnerInvitation($token))->onConnection('database'));
+        $job = DB::table('jobs')->sole();
+
+        $this->assertStringNotContainsString($token, $job->payload);
+        $payload = json_decode($job->payload, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertStringContainsString($token, app('encrypter')->decrypt($payload['data']['command']));
     }
 
     public function test_the_password_must_be_confirmed(): void

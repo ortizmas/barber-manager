@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-074 — Auditoria de segurança e endurecimento dos convites de proprietários, com consumo atômico e criptografia do token na fila.
+
 - TASK-073 — Exportação CSV dos relatórios gerenciais e financeiros com filtros aplicados, autorização e auditoria da solicitação.
 
 - TASK-072 — Relatório gerencial de agendamentos por período e unidade, com detalhamento por profissional ou serviço.

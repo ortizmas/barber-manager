@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -12,9 +13,9 @@ use Illuminate\Support\Facades\URL;
  * Invites a company owner to set their access password.
  *
  * The e-mail carries a signed, temporary link pointing to the invitation
- * acceptance page (the tenant panel does not exist yet — see TASK-023).
+ * acceptance page.
  */
-class TenantOwnerInvitation extends Notification implements ShouldQueue
+class TenantOwnerInvitation extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 

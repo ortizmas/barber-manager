@@ -112,6 +112,10 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-072 — Relatórios gerenciais](tasks/TASK-072.md) — `COMPLETED`.
 - [TASK-073 — Exportações](tasks/TASK-073.md) — `COMPLETED`.
 
+## FASE 10 — Produção
+
+- [TASK-074 — Auditoria de segurança](tasks/TASK-074.md) — `COMPLETED`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.

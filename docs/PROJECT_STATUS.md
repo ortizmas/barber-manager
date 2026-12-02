@@ -4,20 +4,20 @@ _Última atualização: 2026-12-01_
 
 ## Fase atual
 
-**FASE 09 — Integrações e indicadores concluída.** A FASE 08 aguarda validação do checkout e dos webhooks. Estoque e fidelização concluídos na FASE 07. Financeiro concluído na FASE 06. Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
+**FASE 10 — Preparação para produção iniciada.** FASE 09 concluída. A FASE 08 aguarda validação do checkout e dos webhooks. Estoque e fidelização concluídos na FASE 07. Financeiro concluído na FASE 06. Agenda concluída na FASE 05. Cadastros operacionais concluídos na FASE 04. Na FASE 03, Painel Master (TASK-018), Dashboard Master
 (TASK-019), cadastro de empresas (TASK-020), onboarding de empresas (TASK-021), cadastro de unidades
 (TASK-022), painel da barbearia (TASK-023) e layout administrativo profissional (TASK-024) concluídos;
 configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de clientes (TASK-026), profissionais (TASK-027), categorias de serviços (TASK-028) e serviços (TASK-029) estão concluídos. O vínculo entre profissionais e serviços (TASK-030), os horários de trabalho (TASK-031) e os bloqueios (TASK-032) também foram concluídos.
 
 ## Tarefa atual
 
-[TASK-073 — Exportações](tasks/TASK-073.md) — `COMPLETED`.
+[TASK-074 — Auditoria de segurança](tasks/TASK-074.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 ## Próximo passo
 
-TASK-074 — Auditoria de segurança.
+TASK-075 — Revisão de LGPD.
 
 ## Tarefas concluídas
 
@@ -209,6 +209,8 @@ TASK-074 — Auditoria de segurança.
 
 - TASK-073 — Downloads CSV dos relatórios com verificação de autorização, filtros e auditoria. Migration aplicada no PostgreSQL local.
 
+- TASK-074 — Auditoria local de segurança e reforço nos convites. A verificação externa fica para a validação do ambiente publicado.
+
 ## Notas de segurança (FASE 02)
 
 - O painel **Master** (`/admin`) é acessível apenas por usuários da plataforma (`tenant_id` nulo) e ativos
@@ -282,6 +284,10 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-01 | Testes de convites, tenancy, webhooks, portal e relatórios | **66 testes e 476 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `php artisan test -d memory_limit=256M` | **341 testes e 2420 asserções — PASS** (PostgreSQL) |
+| 2026-12-01 | `composer audit --locked`, `npm audit` e `composer check-platform-reqs --no-dev` | **PASS** |
+| 2026-12-01 | `./vendor/bin/pint --dirty` e `git diff --check` | **PASS** |
 | 2026-12-01 | Testes de relatórios, exportações e acesso ao plano | **13 testes e 144 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `php artisan test -d memory_limit=256M` | **339 testes e 2403 asserções — PASS** (PostgreSQL) |
 | 2026-12-01 | `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` | **PASS** |
