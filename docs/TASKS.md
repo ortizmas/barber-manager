@@ -108,6 +108,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-068 — Notificações por e-mail](tasks/TASK-068.md) — `COMPLETED`.
 - [TASK-069 — Integração com WhatsApp](tasks/TASK-069.md) — `COMPLETED`.
 - [TASK-070 — Lembretes automáticos](tasks/TASK-070.md) — `COMPLETED`.
+- [TASK-071 — Dashboard operacional](tasks/TASK-071.md) — `COMPLETED`.
 
 ## Concluídas recentemente
 

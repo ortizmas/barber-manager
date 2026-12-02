@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-071 — Dashboard da barbearia com resumo da agenda, próximos atendimentos e caixas abertos conforme as permissões do usuário.
+
 - TASK-070 — Lembretes automáticos por e-mail, com autorização do cliente e revalidação do agendamento na fila.
 
 - TASK-069 — Compartilhamento do link de confirmação pelo WhatsApp, com autorização no cadastro do cliente.
