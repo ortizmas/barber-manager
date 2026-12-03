@@ -15,7 +15,7 @@ class WorkSchedule extends Model
 
     protected function casts(): array
     {
-        return ['weekday' => Weekday::class, 'is_active' => 'boolean'];
+        return ['weekday' => Weekday::class, 'is_active' => 'boolean', 'work_date' => 'immutable_date'];
     }
 
     /** @return BelongsTo<Professional, $this> */

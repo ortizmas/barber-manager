@@ -87,6 +87,7 @@ class FindAvailableSlots
         $shifts = WorkSchedule::query()
             ->where('branch_id', $branchId)
             ->where('weekday', $day->isoWeekday())
+            ->where(fn (Builder $query) => $query->whereNull('work_date')->orWhere('work_date', $day->toDateString()))
             ->where('work_schedules.is_active', true)
             ->when($professionalId !== null, fn (Builder $query) => $query->where('professional_id', $professionalId))
             ->whereHas('professional', fn (Builder $query) => $query

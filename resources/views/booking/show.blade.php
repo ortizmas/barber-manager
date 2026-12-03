@@ -7,15 +7,28 @@
     @fonts
     @vite('resources/css/app.css')
 </head>
-<body class="min-h-screen bg-stone-100 text-gray-950 antialiased">
-    <header class="bg-ink text-white">
-        <div class="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
-            <p class="text-sm font-semibold text-brand-300 wrap-anywhere">{{ $tenant->name }}</p>
-            <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Agendar horário</h1>
+<body class="min-h-screen bg-canvas text-content antialiased">
+    <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-3 focus:text-brand-800">
+        Ir para o conteúdo
+    </a>
+    <header class="sticky top-0 z-20 border-b border-white/10 bg-linear-to-br from-ink to-brand-900 text-white">
+        <div class="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8">
+            <a href="{{ route('public-booking.show', ['tenant' => $tenant]) }}"
+               class="flex min-w-0 items-center gap-3 rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-300">
+                <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-400/15 text-sm font-semibold text-brand-300 ring-1 ring-inset ring-brand-300/25">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($tenant->name, 0, 1)) }}</span>
+                <span class="truncate text-sm font-semibold sm:text-base">{{ $tenant->name }}</span>
+            </a>
+
+            <nav aria-label="Portal de agendamento" class="flex shrink-0 items-center gap-2 text-sm">
+                <a href="#agendamento" class="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-3 font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300 motion-reduce:transition-none">Agendar</a>
+                <a href="#privacidade" class="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-brand-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300 motion-reduce:transition-none">Privacidade</a>
+            </nav>
         </div>
     </header>
 
-    <main class="mx-auto grid max-w-5xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <main id="conteudo" tabindex="-1" class="mx-auto grid max-w-5xl scroll-mt-32 gap-6 px-5 py-7 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl lg:col-span-2">Agendar horário</h1>
+
         @if (session('booking-created'))
             <p role="status" class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-900 lg:col-span-2">
                 Agendamento registrado. Você já pode fechar esta página.
@@ -32,7 +45,7 @@
             </div>
         @endif
 
-        <section class="self-start rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-950/10 sm:p-7" aria-labelledby="selection-title">
+        <section id="agendamento" class="scroll-mt-32 self-start rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-950/10 sm:p-7" aria-labelledby="selection-title">
             <h2 id="selection-title" class="text-xl font-semibold">Escolha o atendimento</h2>
 
             @if ($branches->isEmpty() || $services->isEmpty() || $professionals->isEmpty())
@@ -78,7 +91,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                    <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                         Buscar horários
                     </button>
                 </form>
@@ -106,7 +119,7 @@
                                     @php($local = $slot['starts_at']->setTimezone($tenant->timezone))
                                     <label class="block">
                                         <input type="radio" class="peer sr-only" name="starts_at" value="{{ $slot['starts_at']->toIso8601String() }}" required @checked(old('starts_at') === $slot['starts_at']->toIso8601String())>
-                                        <span class="block cursor-pointer rounded-lg border border-gray-300 px-2 py-2.5 text-center text-sm font-semibold hover:bg-stone-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2">
+                                        <span class="block cursor-pointer rounded-lg border border-gray-300 px-2 py-2.5 text-center text-sm font-semibold hover:bg-brand-50 peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2">
                                             {{ $local->format('H:i') }}
                                             @if (isset($repeatedTimes[$local->format('H:i')]))
                                                 <small class="block">{{ $local->format('P') }}</small>
@@ -128,14 +141,14 @@
                             <p id="phone-use" class="mt-1 text-xs text-gray-600">A barbearia usa seu nome e telefone para identificar a reserva e entrar em contato sobre o atendimento.</p>
                         </div>
 
-                        <button type="submit" class="w-full rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                        <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                             Reservar horário
                         </button>
                     </form>
                 @endif
             </section>
         @endif
-        <details id="privacidade" class="rounded-xl bg-white p-5 text-sm ring-1 ring-gray-950/10 lg:col-span-2">
+        <details id="privacidade" class="scroll-mt-32 rounded-xl bg-white p-5 text-sm ring-1 ring-gray-950/10 lg:col-span-2">
             <summary class="cursor-pointer font-semibold">Privacidade do agendamento</summary>
             <div class="mt-3 space-y-2 text-gray-700">
                 <p>{{ $tenant->name }} usa o nome, o telefone e os dados da reserva para organizar o atendimento e falar com você sobre ele.</p>

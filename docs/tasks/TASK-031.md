@@ -62,3 +62,11 @@ Os horários são persistidos como `TIME` e o dia segue a numeração ISO de 1 (
 - `./vendor/bin/pint --dirty` e `git diff --check` passaram.
 - `npm run build` passou com Node ARM64 e aviso sobre o pacote opcional `fontaine`.
 - A migration dos horários de trabalho foi aplicada ao PostgreSQL local de desenvolvimento.
+
+## Cadastro de escala em lote
+
+Na criação, escolha se o turno se repete semanalmente ou se vale para uma semana ou mês específico. A data de referência identifica o período no calendário, com a semana de segunda a domingo. Marque dias individuais ou use **Segunda a sexta** ou **Todos os dias**.
+
+Turnos com data entram na disponibilidade somente naquela data local. O sistema preserva os turnos semanais cadastrados anteriormente. Se algum horário ativo se sobrepuser a um turno selecionado, a transação desfaz todo o lote.
+
+A migration foi aplicada no PostgreSQL local. Os 28 testes focados passaram com 242 asserções, e o build passou. A suíte completa passou com 346 testes e 2481 asserções no PostgreSQL.

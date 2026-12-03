@@ -44,6 +44,8 @@ class WorkSchedulePanelTest extends TestCase
         $this->signIn(Role::Manager);
         $data = $this->shiftData($this->tenant, 'Marina');
         $page = $this->get($this->url('/criar'))->assertOk()->assertSee('America/Manaus');
+        unset($data['weekday']);
+        $data['weekdays'] = [1];
         $updates = collect($data)->mapWithKeys(fn ($value, string $key): array => ['data.'.$key => $value])->all();
 
         $this->updatePage($page, CreateWorkSchedule::class, $updates + ['data.tenant_id' => $this->other->id], 'create')
@@ -62,6 +64,46 @@ class WorkSchedulePanelTest extends TestCase
             'ends_at' => '11:30:00',
             'is_active' => false,
         ]);
+    }
+
+    public function test_creates_an_entire_week_and_only_weekdays_in_a_specific_month(): void
+    {
+        $this->signIn(Role::Manager);
+        $week = $this->shiftData($this->tenant, 'Profissional semanal');
+        $month = $this->shiftData($this->tenant, 'Profissional mensal');
+        foreach ([[$week, 'week', range(1, 7)], [$month, 'month', range(1, 5)]] as [$data, $period, $days]) {
+            unset($data['weekday']);
+            $data += ['period' => $period, 'reference_date' => '2026-12-02', 'weekdays' => $days];
+            $page = $this->get($this->url('/criar'))->assertOk()->assertSee('Segunda a sexta')->assertSee('Todos os dias');
+            $updates = collect($data)->mapWithKeys(fn ($value, string $key): array => ['data.'.$key => $value])->all();
+            $this->updatePage($page, CreateWorkSchedule::class, $updates, 'create')->assertOk()
+                ->assertJsonStructure(['components' => [['effects' => ['redirect']]]]);
+        }
+
+        $this->assertDatabaseCount('work_schedules', 30);
+        $this->assertDatabaseHas('work_schedules', ['professional_id' => $week['professional_id'], 'work_date' => '2026-11-30']);
+        $this->assertDatabaseHas('work_schedules', ['professional_id' => $week['professional_id'], 'work_date' => '2026-12-06']);
+        $this->assertDatabaseMissing('work_schedules', ['professional_id' => $month['professional_id'], 'work_date' => '2026-12-05']);
+        $this->assertDatabaseMissing('work_schedules', ['professional_id' => $month['professional_id'], 'work_date' => '2027-01-01']);
+    }
+
+    public function test_aborts_the_batch_if_any_selected_day_has_an_overlap(): void
+    {
+        $this->signIn(Role::Manager);
+        $data = $this->shiftData($this->tenant);
+        $this->inTenant(function () use ($data): void {
+            app(SaveWorkSchedule::class)->handle(array_replace($data, ['weekday' => 2]));
+            try {
+                app(SaveWorkSchedule::class)->createBatch($data + [
+                    'period' => 'week', 'reference_date' => '2026-12-02', 'weekdays' => [1, 2, 3],
+                ]);
+                $this->fail('A escala sobreposta deveria ter sido recusada.');
+            } catch (ValidationException $error) {
+                $this->assertArrayHasKey('data.starts_at', $error->errors());
+            }
+
+            $this->assertSame(1, WorkSchedule::query()->count());
+        });
     }
 
     public function test_schedule_list_and_permissions_are_scoped_on_get_and_livewire(): void

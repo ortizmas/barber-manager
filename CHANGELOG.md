@@ -6,6 +6,10 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Identidade Flexcod aplicada aos painéis, ao portal de agendamento e ao convite de acesso.
+
+- Agenda — Cadastro de turnos em lote por dias da semana, semana específica ou mês específico.
+
 - Painéis Master e da barbearia com visão geral, atalhos por permissão e navegação lateral reorganizada.
 
 - TASK-079 — Backup PostgreSQL verificável e restauração transacional em banco isolado, com runbook de recuperação.

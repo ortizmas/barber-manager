@@ -6,18 +6,74 @@ use App\Enums\Weekday;
 use App\Models\Branch;
 use App\Models\Professional;
 use App\Models\WorkSchedule;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class SaveWorkSchedule
 {
+    public function createBatch(array $data): WorkSchedule
+    {
+        Gate::authorize('create', WorkSchedule::class);
+
+        if (is_array($data['weekdays'] ?? null)) {
+            $data['weekdays'] = array_map(static fn (mixed $day): mixed => $day instanceof Weekday ? $day->value : $day, $data['weekdays']);
+        }
+
+        $selection = Validator::make(['data' => $data], [
+            'data.period' => ['required', Rule::in(['recurring', 'week', 'month'])],
+            'data.reference_date' => ['exclude_if:data.period,recurring', 'required', 'date_format:Y-m-d', 'not_regex:/^0000-/'],
+            'data.weekdays' => ['required', 'array', 'list', 'min:1', 'max:7'],
+            'data.weekdays.*' => ['bail', 'required', 'integer', 'between:1,7', 'distinct'],
+        ])->validate()['data'];
+
+        $days = array_map('intval', $selection['weekdays']);
+        $dates = [];
+        if ($selection['period'] === 'recurring') {
+            foreach ($days as $day) {
+                $dates[] = [$day, null];
+            }
+        } else {
+            $reference = CarbonImmutable::parse($selection['reference_date'], 'UTC');
+            $isWeek = $selection['period'] === 'week';
+            $start = $isWeek ? $reference->startOfWeek(CarbonImmutable::MONDAY) : $reference->startOfMonth();
+            $end = $isWeek ? $start->addDays(7) : $start->addMonth();
+
+            for ($date = $start; $date < $end; $date = $date->addDay()) {
+                if (in_array($date->isoWeekday(), $days, true)) {
+                    $dates[] = [$date->isoWeekday(), $date->toDateString()];
+                }
+            }
+        }
+
+        return DB::transaction(function () use ($data, $dates): WorkSchedule {
+            $first = null;
+            foreach ($dates as [$weekday, $date]) {
+                $record = $this->save(array_replace($data, ['weekday' => $weekday]), null, $date);
+                $first ??= $record;
+            }
+
+            return $first;
+        });
+    }
+
     /** @param array<string, mixed> $data */
     public function handle(array $data, ?WorkSchedule $schedule = null): WorkSchedule
     {
         Gate::authorize($schedule === null ? 'create' : 'update', $schedule ?? WorkSchedule::class);
 
+        if ($schedule?->work_date !== null) {
+            $data['weekday'] = $schedule->weekday;
+        }
+
+        return $this->save($data, $schedule, null);
+    }
+
+    private function save(array $data, ?WorkSchedule $schedule, ?string $date): WorkSchedule
+    {
         if (($data['weekday'] ?? null) instanceof Weekday) {
             $data['weekday'] = $data['weekday']->value;
         }
@@ -40,10 +96,15 @@ class SaveWorkSchedule
             'data.is_active' => 'situação',
         ])->validate()['data'];
 
-        return DB::transaction(function () use ($schedule, $attributes): WorkSchedule {
+        return DB::transaction(function () use ($schedule, $attributes, $date): WorkSchedule {
             $schedule = $schedule === null
                 ? new WorkSchedule
                 : WorkSchedule::query()->lockForUpdate()->findOrFail($schedule->getKey());
+
+            $date = $schedule->work_date?->toDateString() ?? $date;
+            if ($date !== null) {
+                $attributes['weekday'] = CarbonImmutable::parse($date, 'UTC')->isoWeekday();
+            }
 
             $branch = Branch::withTrashed()->find($attributes['branch_id']);
 
@@ -66,6 +127,8 @@ class SaveWorkSchedule
                 ->where('professional_id', $professional->id)
                 ->where('weekday', $attributes['weekday'])
                 ->where('is_active', true)
+                ->when($date !== null, fn ($query) => $query->where(fn ($query) => $query
+                    ->whereNull('work_date')->orWhere('work_date', $date)))
                 ->where('starts_at', '<', $attributes['ends_at'])
                 ->where('ends_at', '>', $attributes['starts_at'])
                 ->when($schedule->exists, fn ($query) => $query->whereKeyNot($schedule->getKey()))
@@ -75,7 +138,7 @@ class SaveWorkSchedule
                 ]);
             }
 
-            $schedule->fill($attributes)->save();
+            $schedule->fill($attributes)->forceFill(['work_date' => $date])->saveOrFail();
 
             return $schedule;
         });

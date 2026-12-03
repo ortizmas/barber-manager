@@ -58,6 +58,44 @@ e [`/agendar/barbearia-central`](http://localhost:8000/agendar/barbearia-central
 Na barra lateral da barbearia, **Relatórios** reúne os relatórios financeiros e gerenciais.
 Em **Empresa**, o atalho para o portal aparece quando ele está disponível.
 
+## Tutorial de agendamento online
+
+### 1. Cadastre a barbearia e confira a unidade
+
+1. No **Painel Master**, abra **Plataforma → Empresas** e crie a empresa. Preencha também os dados do proprietário e da unidade principal. O cadastro cria a unidade e envia ao proprietário um convite para definir a senha.
+2. Anote o **Slug** na lista de empresas. Ele identifica a barbearia nos endereços do painel e do portal.
+3. Se precisar de outra unidade, use **Plataforma → Unidades** no Master. Confira se a unidade que receberá as reservas está ativa.
+
+### 2. Cadastre o serviço e vincule o profissional
+
+No **painel da barbearia**:
+
+1. Abra **Cadastros → Categorias de serviços** e crie uma categoria se precisar de uma nova.
+2. Vá a **Cadastros → Serviços** e cadastre o atendimento. Informe **Nome**, **Categoria**, **Preço** e **Duração** em minutos. Mantenha o serviço ativo e salve.
+3. Vá a **Cadastros → Profissionais** e crie ou edite o profissional. Em **Serviços oferecidos**, selecione os serviços que ele realiza. Mantenha o profissional ativo e salve. Esse vínculo é necessário para que o portal ofereça a reserva.
+
+### 3. Cadastre os horários de trabalho
+
+1. Abra **Agendamentos → Horários de trabalho** e crie um horário.
+2. Selecione o **Profissional** e a **Unidade**. Em **Aplicar horário a**, escolha **Todas as semanas**, **Uma semana específica** ou **Um mês específico**. Para um período específico, indique uma data dentro dele.
+3. Marque os dias desejados ou use **Segunda a sexta** ou **Todos os dias**. Informe **Início** e **Término**, deixe o horário ativo e salve. A mesma faixa será aplicada aos dias selecionados. Se houver sobreposição em um deles, a escala inteira será recusada.
+4. Para feriados, folgas ou outras exceções, use **Agendamentos → Bloqueios e indisponibilidades**.
+
+### 4. Ative o portal e confira a reserva como cliente
+
+1. No painel da barbearia, entre com uma conta que possa gerenciar as configurações. Abra **Empresa → Configurações da empresa → Agendamento público**, ligue **Habilitar reservas pelo portal** e salve. Para desativar, desligue a mesma opção e salve.
+2. Abra **Abrir portal** nessa seção ou use `/agendar/{slug}`. O controle de ativação fica no painel da barbearia.
+3. No portal, selecione **Unidade**, **Serviço**, **Profissional** e **Data**. Clique em **Buscar horários**.
+4. Para fazer uma reserva, escolha um horário, informe nome e telefone com DDD e clique em **Reservar horário**. A equipe pode consultar a reserva em **Agendamentos → Agenda**.
+
+### Se o portal não mostrar opções
+
+| O que aparece | O que conferir |
+|---|---|
+| **404 — Not Found** | Confira o slug, se a empresa está ativa, se o portal foi habilitado e se a assinatura permite acesso ao portal. |
+| **Ainda não há atendimentos disponíveis para reserva online** | Confira se há uma unidade e um serviço ativos e se pelo menos um profissional ativo está vinculado a um serviço ativo em **Serviços oferecidos**. |
+| **Nenhum horário disponível** após a busca | Confira se o profissional oferece o serviço escolhido e tem um turno ativo naquela unidade e dia da semana. Verifique também bloqueios, reservas existentes e se há tempo livre para a duração do serviço. |
+
 ## Qualidade
 
 ```bash

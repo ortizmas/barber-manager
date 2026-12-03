@@ -77,7 +77,7 @@ class AppPanelProvider extends PanelProvider
             ->brandName(config('app.name'))
             ->font('Instrument Sans')
             ->colors([
-                'primary' => '#c6a15b',
+                'primary' => config('brand.primary'),
             ])
             ->viteTheme('resources/css/filament/theme.css')
             ->maxContentWidth(Width::Full)

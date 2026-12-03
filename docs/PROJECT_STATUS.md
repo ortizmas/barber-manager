@@ -17,6 +17,8 @@ As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
 Ajuste de navegação e layout concluído antes da TASK-080. Os dois painéis ganharam visão geral e atalhos por permissão. Os relatórios têm grupo próprio na barra lateral e o portal ativo pode ser aberto pelo menu de empresa.
 
+Identidade visual Flexcod aplicada aos painéis, ao portal e aos convites. Ver [design system](UI_DESIGN_SYSTEM.md).
+
 ## Próximo passo
 
 TASK-080 — Configuração da Hostinger.
@@ -296,6 +298,8 @@ Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 
 | Data | Comando | Resultado |
 |---|---|---|
+| 2026-12-02 | Paleta Flexcod, Chrome headless | **15 combinações — PASS** |
+| 2026-12-02 | `php artisan test -d memory_limit=256M` | **346 testes e 2481 asserções — PASS** (PostgreSQL) |
 | 2026-12-02 | Navegação dos painéis e permissões | **26 testes e 156 asserções — PASS** (PostgreSQL) |
 | 2026-12-02 | `php artisan test -d memory_limit=256M` | **343 testes e 2456 asserções — PASS** (PostgreSQL) |
 | 2026-12-02 | Chrome headless, dois painéis entre 320 e 1440 px | **10 combinações — PASS**, menu móvel validado |

@@ -10,12 +10,17 @@ use App\Models\Branch;
 use App\Models\WorkSchedule;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -47,7 +52,7 @@ class WorkScheduleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Turno semanal')
+            Section::make('Escala de trabalho')
                 ->description(fn (): string => 'Fuso horário: '.(app(TenantContext::class)->get()?->timezone ?? config('tenant.defaults.timezone')))
                 ->columnSpanFull()
                 ->columns(2)
@@ -62,7 +67,26 @@ class WorkScheduleResource extends Resource
                         ->getOptionLabelFromRecordUsing(fn (Branch $branch): string => $branch->name.($branch->trashed() ? ' (removida)' : ''))
                         ->searchable(['name'])->required()
                         ->saveRelationshipsUsing(null),
-                    Select::make('weekday')->label('Dia da semana')->options(Weekday::class)->required(),
+                    Select::make('period')->label('Aplicar horário a')
+                        ->options(['recurring' => 'Todas as semanas', 'week' => 'Uma semana específica', 'month' => 'Um mês específico'])
+                        ->default('recurring')->required()->live()->visibleOn('create'),
+                    DatePicker::make('reference_date')->label('Data de referência')->format('Y-m-d')
+                        ->helperText('Escolha qualquer data da semana ou do mês desejado.')
+                        ->visible(fn (Get $get, string $operation): bool => $operation === 'create' && in_array($get('period'), ['week', 'month'], true))
+                        ->required(),
+                    CheckboxList::make('weekdays')->label('Dias da semana')->options(Weekday::class)
+                        ->columns(['default' => 2, 'md' => 4])->columnSpanFull()->required()->visibleOn('create')
+                        ->hintActions([
+                            Action::make('weekdaysOnly')->label('Segunda a sexta')
+                                ->action(fn (Set $set) => $set('weekdays', range(1, 5))),
+                            Action::make('allDays')->label('Todos os dias')
+                                ->action(fn (Set $set) => $set('weekdays', range(1, 7))),
+                        ]),
+                    Select::make('weekday')->label('Dia da semana')->options(Weekday::class)->required()
+                        ->disabled(fn (?WorkSchedule $record): bool => $record?->work_date !== null)
+                        ->visibleOn('edit'),
+                    DatePicker::make('work_date')->label('Data do turno')->displayFormat('d/m/Y')
+                        ->disabled()->dehydrated(false)->visible(fn (?WorkSchedule $record): bool => $record?->work_date !== null),
                     Toggle::make('is_active')->label('Ativo')->default(true),
                     TimePicker::make('starts_at')->label('Início')->seconds(false)->format('H:i')->required(),
                     TimePicker::make('ends_at')->label('Término')->seconds(false)->format('H:i')->required(),
@@ -76,6 +100,7 @@ class WorkScheduleResource extends Resource
             ->columns([
                 TextColumn::make('professional.name')->label('Profissional')->searchable()->sortable(),
                 TextColumn::make('branch.name')->label('Unidade')->sortable(),
+                TextColumn::make('work_date')->label('Data')->date('d/m/Y')->placeholder('Semanal')->sortable(),
                 TextColumn::make('weekday')->label('Dia da semana')->sortable(),
                 TextColumn::make('starts_at')->label('Início')->formatStateUsing(fn (string $state): string => substr($state, 0, 5))->sortable(),
                 TextColumn::make('ends_at')->label('Término')->formatStateUsing(fn (string $state): string => substr($state, 0, 5))->sortable(),

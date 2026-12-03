@@ -11,8 +11,13 @@ class CreateWorkSchedule extends CreateRecord
 {
     protected static string $resource = WorkScheduleResource::class;
 
+    protected function getRedirectUrl(): string
+    {
+        return WorkScheduleResource::getUrl('index');
+    }
+
     protected function handleRecordCreation(array $data): Model
     {
-        return app(SaveWorkSchedule::class)->handle($data);
+        return app(SaveWorkSchedule::class)->createBatch($data);
     }
 }

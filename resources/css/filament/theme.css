@@ -6,7 +6,7 @@
  *
  * Importa o tema base do Filament 5 e os tokens do design system e, em seguida,
  * aplica os ajustes de layout do projeto (sidebar escura "ink" com destaques
- * dourados), conforme docs/UI_DESIGN_SYSTEM.md.
+ * verdes), conforme docs/UI_DESIGN_SYSTEM.md.
  */
 @import '../../../vendor/filament/filament/resources/css/theme.css';
 @import '../tokens.css';
@@ -21,14 +21,18 @@
 
 .fi-body {
     --bm-sidebar-bg: var(--color-ink);
-    --bm-sidebar-fg: #e5e7eb;
-    --bm-sidebar-muted: #9ca3af;
+    --bm-sidebar-fg: #e7eee8;
+    --bm-sidebar-muted: #a6b6a8;
     --bm-sidebar-hover: rgb(255 255 255 / 0.06);
     --bm-sidebar-ring: rgb(255 255 255 / 0.08);
-    --bm-sidebar-active-bg: rgb(198 161 91 / 0.16);
+    --bm-sidebar-active-bg: color-mix(in srgb, var(--color-brand-400) 16%, transparent);
     --bm-sidebar-active-fg: var(--color-brand-400);
 
     background-color: var(--color-canvas);
+}
+
+.dark .fi-body {
+    background-color: #101411;
 }
 
 /* ---------------------------------------------------------------------------
@@ -142,4 +146,20 @@
 
 [dir="rtl"] .fi-body .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
     box-shadow: inset -2px 0 var(--bm-sidebar-active-fg);
+}
+
+.fi-body .fi-topbar {
+    border-block-end: 1px solid color-mix(in srgb, var(--color-brand-500) 12%, transparent);
+}
+
+.fi-body .fi-main-sidebar .fi-sidebar-group-btn,
+.fi-body .fi-main-sidebar .fi-sidebar-item-btn {
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-body .fi-main-sidebar .fi-sidebar-group-btn,
+    .fi-body .fi-main-sidebar .fi-sidebar-item-btn {
+        transition: none;
+    }
 }

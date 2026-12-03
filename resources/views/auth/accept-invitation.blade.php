@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Definir senha — {{ config('app.name') }}</title>
+    @fonts
+    @vite('resources/css/app.css')
     <style>
         :root { color-scheme: light; }
         * { box-sizing: border-box; }
@@ -15,8 +17,8 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background: #f4f5f7;
-            color: #1f2933;
+            background: var(--color-canvas);
+            color: var(--color-content);
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
         .card {
@@ -38,19 +40,19 @@
             border-radius: 8px;
             font-size: 14px;
         }
-        input:focus { outline: 2px solid #c6a15b; outline-offset: 1px; border-color: #c6a15b; }
+        input:focus { outline: 2px solid var(--color-brand-600); outline-offset: 1px; border-color: var(--color-brand-600); }
         button {
             width: 100%;
             padding: 11px 16px;
             border: 0;
             border-radius: 8px;
-            background: #c6a15b;
-            color: #1f2933;
+            background: var(--color-brand-600);
+            color: #fff;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
         }
-        button:hover { background: #b8914c; }
+        button:hover { background: var(--color-brand-700); }
         .errors {
             margin-bottom: 16px;
             padding: 12px 14px;

@@ -58,6 +58,21 @@ class FindAvailableSlotsTest extends TestCase
         });
     }
 
+    public function test_specific_shift_is_visible_only_on_its_local_date(): void
+    {
+        $this->signIn(Role::Barber);
+
+        $this->inTenant(function (): void {
+            [$branch, $service, $professional] = $this->catalogue($this->tenant);
+            $this->shift($branch, $professional, '09:00', '10:00');
+            WorkSchedule::query()->sole()->forceFill(['work_date' => '2026-12-07'])->saveOrFail();
+
+            $engine = app(FindAvailableSlots::class);
+            $this->assertNotEmpty($engine->handle($branch->id, $service->id, '2026-12-07'));
+            $this->assertSame([], $engine->handle($branch->id, $service->id, '2026-12-14'));
+        });
+    }
+
     public function test_applies_all_relevant_block_scopes_across_dates_and_accepts_touching_boundaries(): void
     {
         $this->signIn(Role::Manager);

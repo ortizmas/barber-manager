@@ -8,8 +8,8 @@
     @fonts
     @vite('resources/css/app.css')
 </head>
-<body class="min-h-screen bg-stone-100 text-gray-950 antialiased">
-    <header class="bg-ink text-white">
+<body class="min-h-screen bg-canvas text-content antialiased">
+    <header class="border-b border-brand-800 bg-linear-to-br from-ink to-brand-900 text-white">
         <div class="mx-auto max-w-2xl px-5 py-8 sm:px-8 sm:py-12">
             <p class="text-sm font-semibold text-brand-300">{{ $tenant->name }}</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Confirmação de agendamento</h1>
@@ -46,7 +46,7 @@
             @else
                 <form method="POST" action="{{ $action }}">
                     @csrf
-                    <button type="submit" class="w-full rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                    <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                         Confirmar agendamento
                     </button>
                 </form>
