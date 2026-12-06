@@ -1,6 +1,6 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-12-05_
+_Última atualização: 2026-12-06_
 
 ## Fase atual
 
@@ -22,6 +22,8 @@ A sidebar expandida dos dois painéis foi refinada com grupos mais discretos e u
 Identidade visual Flexcod aplicada aos painéis, ao portal e aos convites. Ver [design system](UI_DESIGN_SYSTEM.md).
 
 Ajuste adicional antes da TASK-080: [acesso do Master em modo suporte](tasks/ADMIN-SUPPORT.md) — `COMPLETED`.
+
+Confirmação de reservas pelo portal planejada nas [TASK-084 a TASK-086](TASKS.md#confirmação-de-reservas-pelo-portal). As três estão pendentes.
 
 ## Próximo passo
 

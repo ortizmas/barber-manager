@@ -115,5 +115,11 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [ ] TASK-082 — Smoke tests em produção
 - [ ] TASK-083 — Revisão final e documentação
 
+## Confirmação de reservas pelo portal
+
+- [ ] TASK-084 — Reserva provisória e prazo por empresa
+- [ ] TASK-085 — Confirmação manual pelo WhatsApp
+- [ ] TASK-086 — Expiração e liberação de horários
+
 > As tarefas podem ser reorganizadas conforme dependências técnicas, com registro neste arquivo e em
 > `PROJECT_STATUS.md`.
