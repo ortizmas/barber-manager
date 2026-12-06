@@ -159,7 +159,17 @@ class ProfessionalPanelTest extends TestCase
         $this->signIn(Role::Manager);
         $cut = $this->service($this->tenant, 'Corte');
         $beard = $this->service($this->tenant, 'Barba', isActive: false);
+        $this->service($this->other, 'Serviço externo');
         $page = $this->get($this->url('/criar'))->assertOk();
+        $this->updatePage($page, CreateProfessional::class, [], 'callSchemaComponentMethod', [
+            'form.service_ids', 'getOptionsForJs',
+        ])->assertOk()->assertJsonPath('components.0.effects.returns.0.0.label', 'Corte')
+            ->assertJsonPath('components.0.effects.returns.0.1.label', 'Barba (inativo)')
+            ->assertJsonCount(2, 'components.0.effects.returns.0');
+        $this->updatePage($page, CreateProfessional::class, [], 'callSchemaComponentMethod', [
+            'form.service_ids', 'getSearchResultsForJs', ['cor'],
+        ])->assertOk()->assertJsonPath('components.0.effects.returns.0.0.label', 'Corte')
+            ->assertJsonCount(1, 'components.0.effects.returns.0');
 
         $this->updatePage($page, CreateProfessional::class, [
             'data.name' => 'Ana',

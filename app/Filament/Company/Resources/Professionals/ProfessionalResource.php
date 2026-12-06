@@ -58,13 +58,21 @@ class ProfessionalResource extends Resource
                     Toggle::make('is_active')->label('Ativo')->default(true),
                     Select::make('service_ids')
                         ->label('Serviços oferecidos')
+                        ->placeholder('Abra a lista ou digite o nome de um serviço')
+                        ->helperText('Selecione quantos serviços o profissional oferece. A lista abre com até 50 opções e a busca consulta o catálogo da empresa.')
                         ->multiple()
                         ->relationship('services', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query
-                            ->when(Gate::denies('viewAny', Service::class), fn (Builder $query): Builder => $query->whereRaw('1 = 0')))
+                            ->when(Gate::denies('viewAny', Service::class), fn (Builder $query): Builder => $query->whereRaw('1 = 0'))
+                            ->orderByDesc('services.is_active')->orderBy('services.name')->orderBy('services.id'))
                         ->getOptionLabelFromRecordUsing(fn (Service $service): string => $service->is_active
                             ? $service->name
                             : $service->name.' (inativo)')
-                        ->searchable(['name'])
+                        ->searchable(['services.name'])
+                        ->preload()
+                        ->optionsLimit(50)
+                        ->searchDebounce(250)
+                        ->searchingMessage('Buscando serviços…')
+                        ->noSearchResultsMessage('Nenhum serviço encontrado.')
                         ->visible(fn (): bool => Gate::allows('viewAny', Service::class))
                         ->dehydrated()
                         ->saveRelationshipsUsing(null)

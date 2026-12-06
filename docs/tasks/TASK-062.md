@@ -66,3 +66,5 @@ A migration de histórico foi aplicada no PostgreSQL local.
 - Os testes focados passaram com 22 testes e 99 asserções no PostgreSQL.
 - `php artisan test -d memory_limit=256M` passou com 303 testes e 2012 asserções no PostgreSQL.
 - `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` passaram.
+
+No Master, **Comercialização → Assinaturas SaaS → Ajustar período de teste** permite editar o prazo da empresa na própria lista. A data e hora são exibidas no fuso da barbearia e registradas na auditoria já usada pelo cadastro de empresas.

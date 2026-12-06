@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Subscriptions;
 use App\Actions\SubscriptionCheckouts\ManageSubscriptionCheckout;
 use App\Actions\Subscriptions\CancelSubscription;
 use App\Actions\Subscriptions\ChangeSubscriptionPlan;
+use App\Actions\Subscriptions\ReactivateSubscription;
 use App\Actions\Subscriptions\RequireSubscriptionPayment;
+use App\Actions\Tenants\UpdateTenant;
 use App\Enums\PlanChangeTiming;
 use App\Enums\SubscriptionBillingStatus;
 use App\Enums\SubscriptionCheckoutStatus;
@@ -19,9 +21,11 @@ use App\Services\Payments\StripeCheckout;
 use App\Services\Subscriptions\SubscriptionBilling;
 use App\Support\Tenancy\TenantScope;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -101,6 +105,9 @@ class SubscriptionResource extends Resource
                 TextColumn::make('billing_interval')->label('Periodicidade')->badge(),
                 TextColumn::make('price')->label('Preço por período')
                     ->money(fn (Subscription $record): string => $record->currency, locale: 'pt_BR'),
+                TextColumn::make('tenant.trial_ends_at')->label('Fim do teste')
+                    ->dateTime('d/m/Y H:i', fn (Subscription $record): string => $record->tenant->timezone)
+                    ->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('starts_on')->label('Início')->date('d/m/Y')->sortable(),
                 TextColumn::make('ends_on')->label('Expira em')->date('d/m/Y')->sortable(),
                 TextColumn::make('status')->label('Situação')->badge()->state(fn (Subscription $record): SubscriptionStatus => $record->status()),
@@ -120,6 +127,8 @@ class SubscriptionResource extends Resource
                 TextColumn::make('cancel_reason')->label('Motivo do cancelamento')->wrap()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->recordActions([
+                self::reactivateAction(),
+                self::adjustTrialAction(),
                 self::changePlanAction(),
                 self::requirePaymentAction(),
                 self::checkoutActions(),
@@ -142,6 +151,57 @@ class SubscriptionResource extends Resource
                     }),
             ])
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('starts_on')->orderByDesc('id'));
+    }
+
+    private static function reactivateAction(): Action
+    {
+        return Action::make('reactivate')->label('Reativar')->icon(Heroicon::OutlinedArrowPath)
+            ->authorize(fn (Subscription $record): bool => Gate::allows('reactivate', $record))
+            ->visible(fn (Subscription $record): bool => $record->canceled_at !== null
+                && ! $record->tenant->trashed() && $record->tenant->isActive()
+                && CarbonImmutable::now($record->tenant->timezone)->toDateString() < $record->ends_on->toDateString())
+            ->modalHeading('Reativar assinatura')
+            ->modalDescription('A assinatura retoma as datas e as condições de pagamento originais.')
+            ->schema([Textarea::make('reason')->label('Motivo')->required()->maxLength(255)])
+            ->successNotificationTitle('Assinatura reativada')
+            ->action(function (Subscription $record, array $data, Action $action): void {
+                try {
+                    app(ReactivateSubscription::class)->handle($record, $data['reason']);
+                } catch (ValidationException $exception) {
+                    throw ValidationException::withMessages([
+                        'mountedActions.'.$action->getNestingIndex().'.data.reason' => $exception->errors()['reason'],
+                    ]);
+                }
+            });
+    }
+
+    private static function adjustTrialAction(): Action
+    {
+        return Action::make('adjustTrial')->label('Ajustar período de teste')->icon(Heroicon::OutlinedClock)
+            ->authorize(fn (Subscription $record): bool => Gate::allows('update', $record->tenant))
+            ->visible(fn (Subscription $record): bool => ! $record->tenant->trashed())
+            ->modalHeading('Ajustar período de teste da empresa')
+            ->fillForm(fn (Subscription $record): array => ['trial_ends_at' => $record->tenant->trial_ends_at?->toDateTimeString()])
+            ->schema([
+                DateTimePicker::make('trial_ends_at')->label('Fim do período de teste')
+                    ->timezone(fn (Subscription $record): string => $record->tenant->timezone)
+                    ->helperText('Informe a data e a hora no fuso da empresa.')
+                    ->seconds(false)->native(false)->required(),
+            ])
+            ->successNotificationTitle('Período de teste atualizado')
+            ->action(function (Subscription $record, array $data, Action $action): void {
+                $tenant = $record->tenant;
+                Gate::authorize('update', $tenant);
+                abort_if($tenant->trashed(), 404);
+
+                try {
+                    app(UpdateTenant::class)->handle($tenant, ['trial_ends_at' => $data['trial_ends_at']]);
+                } catch (ValidationException $exception) {
+                    throw ValidationException::withMessages([
+                        'mountedActions.'.$action->getNestingIndex().'.data.trial_ends_at' => $exception->errors()['data.trial_ends_at'],
+                    ]);
+                }
+            });
     }
 
     private static function requirePaymentAction(): Action

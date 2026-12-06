@@ -70,8 +70,14 @@ class PlanAccess
     {
         $today = CarbonImmutable::now($tenant->timezone)->toDateString();
 
-        return app(TenantContext::class)->run($tenant, fn (): ?Plan => Subscription::query()
-            ->applicableOn($today)
-            ->with('plan')->first()?->plan);
+        return app(TenantContext::class)->run($tenant, function () use ($tenant, $today): ?Plan {
+            $plan = Subscription::query()->applicableOn($today)->with('plan')->first()?->plan;
+
+            if ($plan !== null || ! $tenant->isOnTrial()) {
+                return $plan;
+            }
+
+            return Subscription::query()->latest('id')->with('plan')->first()?->plan;
+        });
     }
 }

@@ -72,7 +72,7 @@ No **painel da barbearia**:
 
 1. Abra **Cadastros → Categorias de serviços** e crie uma categoria se precisar de uma nova.
 2. Vá a **Cadastros → Serviços** e cadastre o atendimento. Informe **Nome**, **Categoria**, **Preço** e **Duração** em minutos. Mantenha o serviço ativo e salve.
-3. Vá a **Cadastros → Profissionais** e crie ou edite o profissional. Em **Serviços oferecidos**, selecione os serviços que ele realiza. Mantenha o profissional ativo e salve. Esse vínculo é necessário para que o portal ofereça a reserva.
+3. Vá a **Cadastros → Profissionais** e crie ou edite o profissional. Em **Serviços oferecidos**, abra a lista para ver as primeiras opções ou digite parte do nome para buscar no catálogo. Selecione os serviços que ele realiza. Mantenha o profissional ativo e salve. Esse vínculo é necessário para que o portal ofereça a reserva.
 
 ### 3. Cadastre os horários de trabalho
 

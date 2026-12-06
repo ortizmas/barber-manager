@@ -4,6 +4,7 @@ namespace Tests\Feature\Filament;
 
 use App\Actions\Subscriptions\CancelSubscription;
 use App\Actions\Subscriptions\CreateSubscription as RegisterSubscription;
+use App\Actions\Subscriptions\ReactivateSubscription;
 use App\Enums\Permission;
 use App\Enums\Role;
 use App\Enums\SubscriptionStatus;
@@ -77,6 +78,47 @@ class SubscriptionPanelTest extends TestCase
         $replacement = app(RegisterSubscription::class)->handle($this->data(), (string) Str::uuid());
         $this->assertSame('2028-01-31', $replacement->starts_on->toDateString());
         $this->assertSame('Plano novo', $replacement->plan_name);
+    }
+
+    public function test_master_reactivates_a_canceled_subscription_and_adjusts_trial_from_the_list(): void
+    {
+        $subscription = app(RegisterSubscription::class)->handle($this->data(), Str::uuid()->toString());
+        app(CancelSubscription::class)->handle($subscription, 'Cancelada por engano');
+
+        $list = $this->get('/admin/assinaturas')->assertOk()->assertSee('Reativar')->assertSee('Ajustar período de teste');
+        $modal = $this->updatePage($list, ListSubscriptions::class, [], 'mountAction', [
+            'reactivate', [], ['table' => true, 'recordKey' => (string) $subscription->id],
+        ])->assertOk();
+        $this->updateSnapshot($modal->json('components.0.snapshot'), ['mountedActions.0.data.reason' => 'Corrigir cancelamento'], 'callMountedAction')->assertOk();
+        $this->assertDatabaseHas('subscriptions', ['id' => $subscription->id, 'canceled_at' => null]);
+        $this->assertDatabaseHas('subscription_reactivations', [
+            'subscription_id' => $subscription->id, 'reactivated_by' => $this->master->id,
+            'previous_canceled_by' => $this->master->id, 'previous_cancel_reason' => 'Cancelada por engano',
+            'reason' => 'Corrigir cancelamento',
+        ]);
+
+        $list = $this->get('/admin/assinaturas')->assertOk()->assertSee('Vigente');
+        $modal = $this->updatePage($list, ListSubscriptions::class, [], 'mountAction', [
+            'adjustTrial', [], ['table' => true, 'recordKey' => (string) $subscription->id],
+        ])->assertOk();
+        $this->updateSnapshot($modal->json('components.0.snapshot'), ['mountedActions.0.data.trial_ends_at' => '2028-02-10 10:30:00'], 'callMountedAction')->assertOk();
+        $this->assertSame('2028-02-10 14:30:00', $this->tenant->refresh()->trial_ends_at->toDateTimeString());
+        $this->assertDatabaseHas('tenant_trial_changes', ['tenant_id' => $this->tenant->id, 'created_by' => $this->master->id]);
+    }
+
+    public function test_reactivation_preserves_cancellation_when_another_contract_overlaps(): void
+    {
+        $subscription = app(RegisterSubscription::class)->handle($this->data(), Str::uuid()->toString());
+        $canceled = app(CancelSubscription::class)->handle($subscription, 'Cancelada por engano');
+        app(RegisterSubscription::class)->handle($this->data(), Str::uuid()->toString());
+
+        $this->assertInvalid(fn () => app(ReactivateSubscription::class)->handle($canceled, 'Corrigir'), 'reason');
+        $this->assertDatabaseHas('subscriptions', ['id' => $canceled->id, 'cancel_reason' => 'Cancelada por engano']);
+        $this->assertDatabaseEmpty('subscription_reactivations');
+
+        $this->actingAs(User::factory()->forTenant($this->tenant)->create()->assignRole(Role::Owner->value));
+        $this->expectException(AuthorizationException::class);
+        app(ReactivateSubscription::class)->handle($canceled, 'Corrigir');
     }
 
     public function test_prevents_overlapping_periods_and_preserves_request_replays(): void

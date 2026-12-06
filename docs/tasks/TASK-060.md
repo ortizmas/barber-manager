@@ -65,3 +65,7 @@ A migration foi aplicada no PostgreSQL local.
 - Os testes focados de assinaturas, planos e painel Master passaram com 9 testes e 92 asserções.
 - `php artisan test -d memory_limit=256M` passou com 295 testes e 1950 asserções no PostgreSQL.
 - `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` passaram.
+
+### Corrigir cancelamento
+
+Em **Comercialização → Assinaturas SaaS**, use **Reativar** na assinatura cancelada e informe o motivo. A reativação usa as datas originais, exige empresa ativa e é recusada após o término original ou quando há sobreposição com outro contrato. A auditoria guarda o cancelamento anterior, o motivo da reativação e o administrador responsável.

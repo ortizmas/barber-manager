@@ -82,10 +82,16 @@
 
                     <fieldset class="min-w-0">
                         <legend class="text-sm font-semibold">Serviço</legend>
+                        <div data-service-search-controls class="mt-2" hidden>
+                            <label for="service-search" class="mb-1 block text-sm font-medium">Buscar serviço</label>
+                            <input id="service-search" type="search" autocomplete="off" placeholder="Ex.: corte ou barba"
+                                   data-service-search aria-controls="booking-services"
+                                   class="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
+                        </div>
                         <p class="mt-1 text-sm text-muted" data-service-help aria-live="polite" hidden></p>
-                        <div @class(['mt-2 grid gap-2', 'lg:grid-cols-2' => $selection === []])>
+                        <div id="booking-services" @class(['mt-2 grid gap-2', 'lg:grid-cols-2' => $selection === []])>
                             @foreach ($services as $service)
-                                <label data-service-option class="min-w-0">
+                                <label data-service-option="{{ $service->name }}" class="min-w-0">
                                     <input type="radio" name="service_id" value="{{ $service->id }}" required
                                            class="peer sr-only" @checked(($selection['service_id'] ?? null) == $service->id)>
                                     <span class="flex min-h-14 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-gray-300 px-3 py-2.5 text-sm hover:border-brand-600 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2">
@@ -95,6 +101,10 @@
                                 </label>
                             @endforeach
                         </div>
+                        <button type="button" data-service-toggle aria-controls="booking-services" hidden
+                                class="mt-2 min-h-11 rounded-lg px-3 text-sm font-semibold text-brand-800 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600">
+                            Ver todos os serviços
+                        </button>
                     </fieldset>
 
                     <div class="grid gap-4 sm:grid-cols-2">

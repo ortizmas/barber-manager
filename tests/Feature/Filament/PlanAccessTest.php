@@ -5,10 +5,12 @@ namespace Tests\Feature\Filament;
 use App\Actions\Branches\CreateBranch;
 use App\Actions\Plans\SavePlan;
 use App\Actions\Professionals\SaveProfessional;
+use App\Actions\Subscriptions\CancelSubscription;
 use App\Actions\Subscriptions\CreateSubscription;
 use App\Enums\PlanFeature;
 use App\Enums\Role;
 use App\Filament\Company\Pages\LoyaltySettings;
+use App\Filament\Company\Resources\Professionals\Pages\CreateProfessional;
 use App\Filament\Resources\Plans\Pages\EditPlan;
 use App\Filament\Resources\TenantUsers\Pages\CreateUser;
 use App\Filament\Resources\TenantUsers\Pages\EditUser;
@@ -140,6 +142,57 @@ class PlanAccessTest extends TestCase
         $details = ['name' => 'Base', 'price' => '0', 'billing_interval' => 'annual', 'is_active' => true];
         $this->assertInvalid(fn () => $action->handle(['disabled_features' => ['unknown']] + $details, $this->plan), 'data.disabled_features.0');
         $this->assertInvalid(fn () => $action->handle(['max_users' => -1] + $details, $this->plan), 'data.max_users');
+    }
+
+    public function test_trial_professional_quota_uses_the_linked_plan_after_canceling_before_start(): void
+    {
+        $this->tenant->update(['trial_ends_at' => now()->addDays(3)]);
+        $this->plan->update(['max_professionals' => 2]);
+        $subscription = app(CreateSubscription::class)->handle([
+            'tenant_id' => $this->tenant->id, 'plan_id' => $this->plan->id, 'starts_on' => '2027-01-09',
+        ], Str::uuid()->toString());
+        app(CancelSubscription::class)->handle($subscription, 'Cancelada antes de iniciar');
+
+        $this->signInTenant($this->tenant);
+        app(TenantContext::class)->run($this->tenant, function (): void {
+            foreach (['Primeiro', 'Segundo'] as $name) {
+                app(SaveProfessional::class)->handle(['name' => $name, 'is_active' => true]);
+            }
+        });
+
+        $page = $this->get('/painel/'.$this->tenant->slug.'/profissionais/criar')->assertOk();
+        $result = $this->updatePage($page, CreateProfessional::class, ['data.name' => 'Terceiro'], 'create')->assertOk();
+        $errors = json_decode($result->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR)['memo']['errors'];
+        $this->assertArrayHasKey('data.name', $errors);
+        $this->assertDatabaseCount('professionals', 2);
+
+        $other = Tenant::factory()->create(['trial_ends_at' => now()->addDays(3)]);
+        $this->signInTenant($other);
+        app(TenantContext::class)->run($other, fn () => app(SaveProfessional::class)->handle(['name' => 'Outra empresa', 'is_active' => true]));
+        $this->assertDatabaseHas('professionals', ['tenant_id' => $other->id, 'name' => 'Outra empresa']);
+    }
+
+    public function test_trial_enforces_blocked_modules_after_the_linked_subscription_is_canceled_before_start(): void
+    {
+        $this->tenant->update(['trial_ends_at' => now()->addDays(3)]);
+        $this->plan->update(['disabled_features' => array_column(PlanFeature::cases(), 'value')]);
+        $subscription = app(CreateSubscription::class)->handle([
+            'tenant_id' => $this->tenant->id, 'plan_id' => $this->plan->id, 'starts_on' => '2027-01-09',
+        ], Str::uuid()->toString());
+        app(CancelSubscription::class)->handle($subscription, 'Cancelada antes de iniciar');
+
+        $this->signInTenant($this->tenant);
+        $base = '/painel/'.$this->tenant->slug;
+        $this->get($base)->assertOk();
+        foreach (['produtos', 'relatorios-financeiros', 'cupons'] as $path) {
+            $this->get($base.'/'.$path)->assertForbidden();
+        }
+        $this->get('/agendar/'.$this->tenant->slug)->assertNotFound();
+
+        $other = Tenant::factory()->create(['trial_ends_at' => now()->addDays(3), 'public_booking_enabled' => true]);
+        $this->signInTenant($other);
+        $this->get('/painel/'.$other->slug.'/produtos')->assertOk();
+        $this->get('/agendar/'.$other->slug)->assertOk();
     }
 
     private function subscribe(Tenant $tenant, ?string $start = null): void

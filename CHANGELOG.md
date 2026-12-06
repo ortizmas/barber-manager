@@ -6,6 +6,12 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Os módulos bloqueados do plano também são aplicados durante o teste quando a assinatura vinculada ainda não começou ou foi cancelada antes do início.
+
+- Limites de cadastro do plano são aplicados durante o teste da empresa mesmo se a primeira assinatura foi cancelada antes do início.
+
+- Master pode reativar assinaturas canceladas e ajustar o fim do teste na lista de assinaturas SaaS.
+
 - Portal público com capa ilustrativa, seleção por cartões e serviços filtrados pelo profissional escolhido.
 
 - Identidade Flexcod aplicada aos painéis, ao portal de agendamento e ao convite de acesso.
