@@ -38,7 +38,7 @@ class BookPublicAppointment
             $current = Tenant::query()->sharedLock()->findOrFail($tenant->id);
             Gate::authorize('bookPublicly', $current);
 
-            return $context->run($current, function () use ($branchId, $professionalId, $serviceId, $startsAt, $name, $phone): Appointment {
+            return $context->run($current, function () use ($current, $branchId, $professionalId, $serviceId, $startsAt, $name, $phone): Appointment {
                 $service = Service::query()->where('is_active', true)->sharedLock()->find($serviceId);
 
                 if ($service === null) {
@@ -46,13 +46,33 @@ class BookPublicAppointment
                 }
 
                 $slot = $this->reservation->requirePublicSlot($branchId, $serviceId, $professionalId, $startsAt);
+                $confirmationDueAt = $this->confirmationDueAt($current, $slot['starts_at']);
                 $customer = Customer::query()->create(['name' => $name, 'phone' => $phone, 'is_active' => true]);
 
-                $appointment = $this->reservation->create($branchId, $customer->id, $service, $slot);
+                $appointment = $this->reservation->create($branchId, $customer->id, $service, $slot, $confirmationDueAt);
                 $this->notifications->handle($appointment, 'Novo agendamento pelo portal');
 
                 return $appointment;
             });
         });
+    }
+
+    private function confirmationDueAt(Tenant $tenant, CarbonImmutable $startsAt): ?CarbonImmutable
+    {
+        if ($tenant->public_booking_confirmation_minutes === null) {
+            return null;
+        }
+
+        $now = CarbonImmutable::now('UTC');
+        $dueAt = min(
+            $now->addMinutes($tenant->public_booking_confirmation_minutes),
+            $startsAt->utc()->subMinute(),
+        );
+
+        if ($dueAt <= $now) {
+            throw ValidationException::withMessages(['starts_at' => 'Selecione um horário com antecedência suficiente para confirmar a reserva.']);
+        }
+
+        return $dueAt;
     }
 }

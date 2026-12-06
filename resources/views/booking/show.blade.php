@@ -37,7 +37,12 @@
                  class="h-40 w-full object-cover object-center sm:h-full sm:min-h-60">
         </section>
 
-        @if (session('booking-created'))
+        @if (session('booking-confirmation-due.tenant_id') === $tenant->id)
+            <div role="status" class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 lg:col-span-2">
+                <p class="font-semibold">Aguardando confirmação</p>
+                <p>Confirme até {{ session('booking-confirmation-due.label') }} (horário da barbearia).</p>
+            </div>
+        @elseif (session('booking-created') && ! session()->has('booking-confirmation-due'))
             <p role="status" class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-900 lg:col-span-2">
                 Agendamento registrado. Você já pode fechar esta página.
             </p>

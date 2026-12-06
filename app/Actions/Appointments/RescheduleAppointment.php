@@ -47,6 +47,10 @@ class RescheduleAppointment
                 'occurred_at' => CarbonImmutable::now('UTC'),
             ]);
 
+            $confirmationDueAt = $record->status === AppointmentStatus::Scheduled
+                ? $record->public_booking_confirmation_due_at?->min($slot['starts_at']->utc()->subMinute())
+                : null;
+
             $record->fill([
                 'branch_id' => $branchId,
                 'professional_id' => $professionalId,
@@ -56,6 +60,7 @@ class RescheduleAppointment
             ]);
 
             $record->forceFill([
+                'public_booking_confirmation_due_at' => $confirmationDueAt,
                 'confirmation_token_hash' => null,
                 'confirmation_expires_at' => null,
                 'reminder_request_id' => null,

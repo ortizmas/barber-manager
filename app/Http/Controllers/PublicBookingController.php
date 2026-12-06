@@ -53,7 +53,7 @@ class PublicBookingController extends Controller
         $startsAt = CarbonImmutable::parse($data['starts_at']);
 
         try {
-            $book->handle(
+            $appointment = $book->handle(
                 $data['branch_id'],
                 $data['professional_id'],
                 $data['service_id'],
@@ -75,6 +75,16 @@ class PublicBookingController extends Controller
             ])->withErrors($exception->errors());
         }
 
-        return to_route('public-booking.show', ['tenant' => $tenant])->with('booking-created', true);
+        $response = to_route('public-booking.show', ['tenant' => $tenant])->with('booking-created', true);
+
+        if ($appointment->public_booking_confirmation_due_at !== null) {
+            $response->with('booking-confirmation-due', [
+                'tenant_id' => $tenant->id,
+                'label' => $appointment->public_booking_confirmation_due_at
+                    ->setTimezone($tenant->timezone)->format('d/m/Y H:i:s'),
+            ]);
+        }
+
+        return $response;
     }
 }

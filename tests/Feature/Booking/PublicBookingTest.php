@@ -123,12 +123,53 @@ class PublicBookingTest extends TestCase
             $this->assertSame($this->tenant->id, $appointment->tenant_id);
             $this->assertSame($selection['professional_id'], $appointment->professional_id);
             $this->assertSame(AppointmentStatus::Scheduled, $appointment->status);
+            $this->assertNull($appointment->public_booking_confirmation_due_at);
             $this->assertSame('45.50', $appointment->price);
             $this->assertSame('2026-12-07 13:30:00', $appointment->ends_at->toDateTimeString());
             $this->assertSame('Cliente Visitante', $appointment->customer->name);
             $this->assertSame('11987654321', $appointment->customer->phone);
         });
         $this->assertFalse($context->has());
+    }
+
+    public function test_configured_public_bookings_hold_the_slot_and_show_the_utc_deadline_in_local_time(): void
+    {
+        $this->tenant->update(['public_booking_confirmation_minutes' => 30]);
+        $selection = $this->catalogue($this->tenant, 'Local');
+
+        $this->post($this->url(), $this->bookingData($selection) + [
+            'public_booking_confirmation_due_at' => '2026-12-09T00:00:00Z',
+        ])->assertRedirect($this->url());
+
+        $this->get($this->url())->assertOk()
+            ->assertSee('Aguardando confirmação')
+            ->assertSee('07/12/2026 08:30:00');
+
+        app(TenantContext::class)->run($this->tenant, function (): void {
+            $appointment = Appointment::query()->occupying()->sole();
+            $this->assertSame('2026-12-07 12:30:00', $appointment->public_booking_confirmation_due_at->toDateTimeString());
+            $this->assertTrue($appointment->canConfirm(CarbonImmutable::parse('2026-12-07 12:29:59 UTC')));
+            $this->assertFalse($appointment->canConfirm(CarbonImmutable::parse('2026-12-07 12:30:00 UTC')));
+        });
+
+        $this->postJson($this->url(), $this->bookingData($selection))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('starts_at');
+        $this->assertDatabaseCount('appointments', 1);
+        $this->assertDatabaseCount('customers', 1);
+    }
+
+    public function test_long_deadline_is_capped_before_the_service(): void
+    {
+        $this->tenant->update(['public_booking_confirmation_minutes' => 1440]);
+        $selection = $this->catalogue($this->tenant, 'Local');
+
+        $this->post($this->url(), $this->bookingData($selection))->assertRedirect($this->url());
+
+        app(TenantContext::class)->run($this->tenant, function (): void {
+            $appointment = Appointment::query()->sole();
+            $this->assertSame('2026-12-07 12:59:00', $appointment->public_booking_confirmation_due_at->toDateTimeString());
+        });
     }
 
     public function test_public_booking_notifies_only_authorized_local_users_and_inbox_scopes_updates(): void

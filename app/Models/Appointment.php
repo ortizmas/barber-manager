@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['branch_id', 'customer_id', 'professional_id', 'service_id', 'starts_at', 'ends_at', 'status', 'price', 'currency'])]
+#[Fillable(['branch_id', 'customer_id', 'professional_id', 'service_id', 'starts_at', 'ends_at', 'status', 'price', 'currency', 'public_booking_confirmation_due_at'])]
 #[Hidden(['confirmation_token_hash', 'confirmation_expires_at'])]
 class Appointment extends Model
 {
@@ -32,6 +32,7 @@ class Appointment extends Model
             'status' => AppointmentStatus::class,
             'price' => 'decimal:2',
             'confirmation_expires_at' => 'immutable_datetime',
+            'public_booking_confirmation_due_at' => 'immutable_datetime',
             'reminder_sent_at' => 'immutable_datetime',
         ];
     }
@@ -71,7 +72,9 @@ class Appointment extends Model
 
     public function canConfirm(CarbonImmutable $at): bool
     {
-        return $this->status === AppointmentStatus::Scheduled && $at < $this->starts_at;
+        return $this->status === AppointmentStatus::Scheduled
+            && $at < $this->starts_at
+            && ($this->public_booking_confirmation_due_at === null || $at < $this->public_booking_confirmation_due_at);
     }
 
     public function acceptsConfirmationToken(string $token, CarbonImmutable $at): bool

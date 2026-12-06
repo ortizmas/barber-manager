@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Support\Documents\Cnpj;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -28,7 +29,7 @@ trait NormalizesTenantData
     {
         $attributes = [];
 
-        foreach (['name', 'slug', 'document', 'email', 'privacy_contact_email', 'phone', 'status', 'timezone', 'currency', 'primary_color', 'secondary_color', 'trial_ends_at', 'public_booking_enabled'] as $key) {
+        foreach (['name', 'slug', 'document', 'email', 'privacy_contact_email', 'phone', 'status', 'timezone', 'currency', 'primary_color', 'secondary_color', 'trial_ends_at', 'public_booking_enabled', 'public_booking_confirmation_minutes'] as $key) {
             if (! array_key_exists($key, $data)) {
                 continue;
             }
@@ -43,11 +44,25 @@ trait NormalizesTenantData
                 'currency' => $this->normalizeCurrency($data[$key]),
                 'trial_ends_at' => $this->normalizeTrialEnd($data[$key]),
                 'public_booking_enabled' => filter_var($data[$key], FILTER_VALIDATE_BOOLEAN),
+                'public_booking_confirmation_minutes' => $this->normalizeConfirmationMinutes($data[$key]),
                 default => $this->normalizeString($data[$key]),
             };
         }
 
         return $attributes;
+    }
+
+    private function normalizeConfirmationMinutes(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $data = Validator::make(['data' => ['public_booking_confirmation_minutes' => $value]], [
+            'data.public_booking_confirmation_minutes' => ['required', 'integer', 'between:1,'.Tenant::MAX_CONFIRMATION_MINUTES],
+        ], [], ['data.public_booking_confirmation_minutes' => 'prazo para confirmar'])->validate();
+
+        return (int) $data['data']['public_booking_confirmation_minutes'];
     }
 
     private function normalizePrivacyContactEmail(mixed $value): ?string

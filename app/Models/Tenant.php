@@ -25,9 +25,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'secondary_color',
     'trial_ends_at',
     'public_booking_enabled',
+    'public_booking_confirmation_minutes',
 ])]
 class Tenant extends Model
 {
+    public const MAX_CONFIRMATION_MINUTES = 10080;
+
     /** @use HasFactory<TenantFactory> */
     use HasFactory, SoftDeletes;
 
@@ -42,6 +45,7 @@ class Tenant extends Model
             'status' => TenantStatus::class,
             'trial_ends_at' => 'datetime',
             'public_booking_enabled' => 'boolean',
+            'public_booking_confirmation_minutes' => 'integer',
         ];
     }
 

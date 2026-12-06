@@ -109,11 +109,12 @@ class CompanySettingsTest extends TestCase
             'data.email' => 'inválido',
             'data.timezone' => 'Fuso/Inexistente',
             'data.currency' => '123',
+            'data.public_booking_confirmation_minutes' => 0,
             'data.primary_color' => '#abc',
         ])->assertOk();
 
         $errors = json_decode($response->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR)['memo']['errors'];
-        foreach (['name', 'document', 'email', 'timezone', 'currency', 'primary_color'] as $field) {
+        foreach (['name', 'document', 'email', 'timezone', 'currency', 'primary_color', 'public_booking_confirmation_minutes'] as $field) {
             $this->assertArrayHasKey('data.'.$field, $errors);
         }
 
@@ -131,11 +132,14 @@ class CompanySettingsTest extends TestCase
         $page = $this->get($this->settingsUrl($tenant))->assertOk()->assertSee('Habilitar reservas pelo portal');
         $this->saveSettings($page, [
             'data.public_booking_enabled' => true,
+            'data.public_booking_confirmation_minutes' => 120,
             'data.tenant_id' => $other->id,
         ])->assertOk();
 
         $this->assertTrue($tenant->fresh()->public_booking_enabled);
         $this->assertFalse($other->fresh()->public_booking_enabled);
+        $this->assertSame(120, $tenant->fresh()->public_booking_confirmation_minutes);
+        $this->assertNull($other->fresh()->public_booking_confirmation_minutes);
         $this->get($portal)->assertOk();
     }
 

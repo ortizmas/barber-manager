@@ -98,6 +98,12 @@ No **painel da barbearia**:
 3. No portal, escolha o **Profissional** para ver os serviços que ele oferece. Selecione o **Serviço**, confira a **Unidade** e a **Data** e clique em **Buscar horários**.
 4. Para fazer uma reserva, escolha um horário, informe nome e telefone com DDD e clique em **Reservar horário**. A equipe pode consultar a reserva em **Agendamentos → Agenda**.
 
+### Prazo para confirmar reservas
+
+Em **Empresa → Configurações da empresa → Agendamento público**, preencha **Prazo para confirmar** em minutos para ativar a reserva provisória em novos agendamentos pelo portal. O cliente verá o vencimento no horário da barbearia. Deixe o campo em branco para usar o fluxo sem prazo.
+
+Nesta etapa, se a reserva vencer, a equipe pode cancelar pela **Agenda** para disponibilizar o horário novamente. A liberação automática entra na TASK-086.
+
 ### Se o portal não mostrar opções
 
 | O que aparece | O que conferir |

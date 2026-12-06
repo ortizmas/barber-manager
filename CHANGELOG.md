@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-084 — Prazo de confirmação configurável por empresa, exibido ao cliente depois da reserva pelo portal.
+
 - Sidebar expandida dos painéis com hierarquia entre grupos e links, marcador da página atual e largura adaptada a telas estreitas.
 
 - Master pode entrar no painel de uma empresa por até 30 minutos para suporte, com motivo obrigatório e histórico por empresa.

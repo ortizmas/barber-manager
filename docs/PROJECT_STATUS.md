@@ -11,7 +11,7 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-079 — Backup e restauração](tasks/TASK-079.md) — `COMPLETED`.
+[TASK-084 — Reserva provisória e prazo por empresa](tasks/TASK-084.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
@@ -23,11 +23,11 @@ Identidade visual Flexcod aplicada aos painéis, ao portal e aos convites. Ver [
 
 Ajuste adicional antes da TASK-080: [acesso do Master em modo suporte](tasks/ADMIN-SUPPORT.md) — `COMPLETED`.
 
-Confirmação de reservas pelo portal planejada nas [TASK-084 a TASK-086](TASKS.md#confirmação-de-reservas-pelo-portal). As três estão pendentes.
+Confirmação de reservas pelo portal planejada nas [TASK-084 a TASK-086](TASKS.md#confirmação-de-reservas-pelo-portal). TASK-085 e TASK-086 aguardam implementação.
 
 ## Próximo passo
 
-TASK-080 — Configuração da Hostinger.
+Na confirmação do portal, TASK-085 — Confirmação manual pelo WhatsApp. Na preparação para produção, TASK-080 — Configuração da Hostinger.
 
 ## Tarefas concluídas
 

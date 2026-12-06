@@ -181,11 +181,32 @@ class AppointmentConfirmationTest extends TestCase
         $this->assertDatabaseEmpty('appointment_status_changes');
     }
 
+    public function test_public_reservation_deadline_blocks_confirmation_even_with_an_unexpired_link(): void
+    {
+        $this->signIn(Role::Manager);
+        $appointment = $this->appointment($this->tenant);
+        $deadline = CarbonImmutable::parse('2026-12-07 12:30:00 UTC');
+        app(TenantContext::class)->run($this->tenant, fn () => $appointment
+            ->forceFill(['public_booking_confirmation_due_at' => $deadline])->saveOrFail());
+        $link = $this->issue($appointment);
+        $this->get($link)->assertOk();
+
+        $this->travelTo($deadline);
+        $this->get($link)->assertNotFound();
+        $this->post($link)->assertNotFound();
+        $this->assertDatabaseEmpty('appointment_status_changes');
+    }
+
     public function test_rescheduling_invalidates_the_previous_confirmation_link(): void
     {
         $this->signIn(Role::Manager);
         $appointment = $this->appointment($this->tenant);
+        $deadline = CarbonImmutable::parse('2026-12-07 12:30:00 UTC');
+        app(TenantContext::class)->run($this->tenant, fn () => $appointment
+            ->forceFill(['public_booking_confirmation_due_at' => $deadline])->saveOrFail());
         $link = $this->issue($appointment);
+        $this->post($link)->assertRedirect($link);
+        $this->travelTo($deadline);
 
         $context = app(TenantContext::class);
         $context->run($this->tenant, function () use ($appointment): void {
@@ -209,6 +230,7 @@ class AppointmentConfirmationTest extends TestCase
         $this->assertDatabaseHas('appointments', [
             'id' => $appointment->id,
             'status' => AppointmentStatus::Scheduled->value,
+            'public_booking_confirmation_due_at' => null,
             'confirmation_token_hash' => null,
             'confirmation_expires_at' => null,
             'reminder_request_id' => null,

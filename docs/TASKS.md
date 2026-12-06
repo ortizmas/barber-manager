@@ -128,7 +128,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 
 ## Confirmação de reservas pelo portal
 
-- **TASK-084 — Reserva provisória e prazo por empresa** — `PENDING`.
+- [TASK-084 — Reserva provisória e prazo por empresa](tasks/TASK-084.md) — `COMPLETED`.
   Depende de TASK-039 e TASK-040. Criar a configuração de prazo por empresa e registrar o vencimento em UTC para novos agendamentos do portal. O prazo deve terminar antes do atendimento. Enquanto estiver válida, a reserva pendente ocupa o horário e o portal mostra **Aguardando confirmação** e o prazo no fuso da empresa. Preservar o fluxo administrativo e os agendamentos existentes.
 - **TASK-085 — Confirmação manual pelo WhatsApp** — `PENDING`.
   Depende de TASK-084 e TASK-069. Mostrar pendências e prazo na Agenda e reutilizar o atalho de envio manual pelo WhatsApp. O link individual deve respeitar o vencimento da reserva. Abrir a página do link só exibe os dados, e confirmar exige uma ação explícita. Validar idempotência, autorização, isolamento entre empresas e invalidação de links substituídos ou de horários alterados.

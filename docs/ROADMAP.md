@@ -117,7 +117,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 
 ## Confirmação de reservas pelo portal
 
-- [ ] TASK-084 — Reserva provisória e prazo por empresa
+- [x] TASK-084 — Reserva provisória e prazo por empresa
 - [ ] TASK-085 — Confirmação manual pelo WhatsApp
 - [ ] TASK-086 — Expiração e liberação de horários
 
