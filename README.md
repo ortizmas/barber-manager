@@ -85,7 +85,7 @@ No **painel da barbearia**:
 
 1. No painel da barbearia, entre com uma conta que possa gerenciar as configurações. Abra **Empresa → Configurações da empresa → Agendamento público**, ligue **Habilitar reservas pelo portal** e salve. Para desativar, desligue a mesma opção e salve.
 2. Abra **Abrir portal** nessa seção ou use `/agendar/{slug}`. O controle de ativação fica no painel da barbearia.
-3. No portal, selecione **Unidade**, **Serviço**, **Profissional** e **Data**. Clique em **Buscar horários**.
+3. No portal, escolha o **Profissional** para ver os serviços que ele oferece. Selecione o **Serviço**, confira a **Unidade** e a **Data** e clique em **Buscar horários**.
 4. Para fazer uma reserva, escolha um horário, informe nome e telefone com DDD e clique em **Reservar horário**. A equipe pode consultar a reserva em **Agendamentos → Agenda**.
 
 ### Se o portal não mostrar opções

@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Portal público com capa ilustrativa, seleção por cartões e serviços filtrados pelo profissional escolhido.
+
 - Identidade Flexcod aplicada aos painéis, ao portal de agendamento e ao convite de acesso.
 
 - Agenda — Cadastro de turnos em lote por dias da semana, semana específica ou mês específico.

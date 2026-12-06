@@ -10,7 +10,6 @@ use App\Models\Service;
 use App\Models\Tenant;
 use App\Services\Availability\FindAvailableSlots;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -22,7 +21,7 @@ class PublicBookingController extends Controller
         $selection = $request->validated();
         $today = CarbonImmutable::now($tenant->timezone)->toDateString();
         $professionals = Professional::query()->where('is_active', true)
-            ->whereHas('services', fn (Builder $query) => $query->where('services.is_active', true));
+            ->withWhereHas('services', fn ($query) => $query->where('services.is_active', true)->select('services.id'));
 
         $slots = $selection === [] ? [] : $availability->forPublicBooking(
             $selection['branch_id'],
