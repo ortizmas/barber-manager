@@ -39,7 +39,7 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 | TASK-021 | Onboarding de empresas | ✅ Concluída | Action `OnboardTenant`: cria empresa + unidade principal + proprietário (`role owner`) em transação e envia **convite por e-mail** com rota assinada e página de aceite própria |
 | TASK-022 | Cadastro de unidades | ✅ Concluída | CRUD de unidades no painel **Master** (grupo `Plataforma`), escopado por empresa; Actions `CreateBranch`/`UpdateBranch` (normalização em `Concerns\NormalizesBranchData`), `BranchPolicy` e validação de CNPJ |
 | TASK-023 | Painel da barbearia | ✅ Concluída | Painel Filament `app` em `/painel/{tenant:slug}`; `User` implementa `HasTenants` (`canAccessTenant`/`getTenants`); tenancy nativa usada apenas para rota/URL, isolamento mantido por `EnsureTenantContext` |
-| TASK-024 | Layout administrativo profissional | ✅ Concluída | Design system em `resources/css/tokens.css` (fonte única); tema Filament compartilhado `resources/css/filament/theme.css` (sidebar escura `ink` + destaques dourados) aplicado aos painéis `admin` e `app` via `viteTheme`; fonte Instrument Sans, largura total e sidebar lateral recolhível |
+| TASK-024 | Layout administrativo profissional | ✅ Concluída | Design system em `resources/css/tokens.css` (fonte única); tema Filament compartilhado `resources/css/filament/theme.css` (sidebar escura `ink` e destaques verdes) aplicado aos painéis `admin` e `app` via `viteTheme`; fonte Instrument Sans, largura total e sidebar lateral recolhível, com hierarquia revisada no modo expandido |
 
 ## Próximas tarefas desbloqueadas
 

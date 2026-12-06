@@ -24,7 +24,7 @@
     --bm-sidebar-fg: #e7eee8;
     --bm-sidebar-muted: #a6b6a8;
     --bm-sidebar-hover: rgb(255 255 255 / 0.06);
-    --bm-sidebar-ring: rgb(255 255 255 / 0.08);
+    --bm-sidebar-ring: rgb(255 255 255 / 0.1);
     --bm-sidebar-active-bg: color-mix(in srgb, var(--color-brand-400) 16%, transparent);
     --bm-sidebar-active-fg: var(--color-brand-400);
 
@@ -74,25 +74,82 @@
     background-color: var(--bm-sidebar-hover);
 }
 
-/* Abas da navegação lateral */
-.fi-body .fi-main-sidebar .fi-sidebar-group-btn {
+/* Hierarquia da navegação expandida */
+.fi-body .fi-main-sidebar.fi-sidebar-open {
+    max-inline-size: calc(100vw - 2.5rem);
+    border-inline-end: 1px solid var(--bm-sidebar-ring);
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-nav {
+    padding: 1rem 0.875rem;
+    gap: 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--bm-sidebar-muted) 40%, transparent) transparent;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-nav-groups {
+    margin-inline: 0;
+    gap: 0.625rem;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group-btn {
+    gap: 0.625rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid transparent;
     border-radius: 0.625rem;
-    border-inline-start: 2px solid transparent;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group-label {
+    color: var(--bm-sidebar-muted);
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group-btn > .fi-icon {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    flex-shrink: 0;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group.fi-active > .fi-sidebar-group-btn {
     background-color: var(--bm-sidebar-hover);
 }
 
-.fi-body .fi-main-sidebar .fi-sidebar-group.fi-collapsible > .fi-sidebar-group-btn:hover {
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group.fi-active > .fi-sidebar-group-btn > .fi-sidebar-group-label {
+    color: var(--bm-sidebar-fg);
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group.fi-active > .fi-sidebar-group-btn > .fi-icon,
+.fi-body .fi-main-sidebar .fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn .fi-icon {
+    color: var(--bm-sidebar-active-fg);
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group.fi-collapsible > .fi-sidebar-group-btn:hover {
     background-color: var(--bm-sidebar-ring);
 }
 
-.fi-body .fi-main-sidebar .fi-sidebar-group.fi-active > .fi-sidebar-group-btn {
-    border-inline-start-color: var(--bm-sidebar-active-fg);
-    background-color: var(--bm-sidebar-active-bg);
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group-btn:focus-within {
+    border-color: var(--bm-sidebar-ring);
 }
 
-.fi-body .fi-main-sidebar .fi-sidebar-group.fi-active > .fi-sidebar-group-btn .fi-sidebar-group-label,
-.fi-body .fi-main-sidebar .fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn .fi-icon {
-    color: var(--bm-sidebar-active-fg);
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-group-btn ~ .fi-sidebar-group-items {
+    padding-inline-start: 0.5rem;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-item-btn {
+    gap: 0.625rem;
+    padding-inline: 0.6875rem;
+    border-radius: 0.625rem;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-item-btn > .fi-icon,
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-item-grouped-border {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+}
+
+.fi-body .fi-main-sidebar.fi-sidebar-open .fi-sidebar-item-grouped-border {
+    flex-shrink: 0;
 }
 
 .fi-body .fi-main-sidebar .fi-sidebar-group-collapse-btn:focus-visible,
@@ -140,12 +197,14 @@
     white-space: normal;
 }
 
-.fi-body .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    box-shadow: inset 2px 0 var(--bm-sidebar-active-fg);
-}
-
-[dir="rtl"] .fi-body .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    box-shadow: inset -2px 0 var(--bm-sidebar-active-fg);
+.fi-body .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn::before {
+    position: absolute;
+    inset-block: 0.625rem;
+    inset-inline-start: 0;
+    inline-size: 0.1875rem;
+    border-radius: 999px;
+    background-color: var(--bm-sidebar-active-fg);
+    content: "";
 }
 
 .fi-body .fi-topbar {

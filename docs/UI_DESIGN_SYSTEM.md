@@ -44,7 +44,9 @@ dos painéis).
 - A navegação lateral usa abas recolhíveis do Filament. No Master, os grupos são **Plataforma**,
   **Usuários** e **Comercialização**. No painel da barbearia, são **Agendamentos**, **Cadastros**,
   **Financeiro**, **Estoque**, **Fidelidade**, **Relatórios** e **Empresa**. As abas e os atalhos respeitam as
-  permissões do perfil. A seção da página atual recebe destaque, inclusive no modo compacto.
+  permissões do perfil. Na sidebar expandida, títulos discretos e links recuados distinguem os grupos.
+  O item atual tem fundo verde suave, texto verde e um marcador lateral. A navegação mantém rótulos
+  que podem quebrar linha, foco visível e uma largura que deixa espaço para fechar o menu no celular.
 - Fonte: *Instrument Sans* (carregada via `laravel-vite-plugin/fonts`).
 
 A paleta parte do verde, do quase preto e do cinza claro usados no site da marca. [Flexcod](https://flexcod.com/)
