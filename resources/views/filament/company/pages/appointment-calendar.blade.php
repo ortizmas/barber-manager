@@ -79,6 +79,9 @@
                             @php
                                 $start = $appointment->starts_at->setTimezone($this->timezone);
                                 $end = $appointment->ends_at->setTimezone($this->timezone);
+                                $confirmationDueAt = $appointment->status === \App\Enums\AppointmentStatus::Scheduled
+                                    ? $appointment->public_booking_confirmation_due_at?->setTimezone($this->timezone)
+                                    : null;
                             @endphp
                             <li
                                 wire:key="calendar-appointment-{{ $day->toDateString() }}-{{ $appointment->id }}"
@@ -93,9 +96,18 @@
                                 <p class="wrap-break-word font-semibold text-gray-950 dark:text-white">{{ $appointment->service->name }}</p>
                                 <p class="wrap-break-word text-gray-700 dark:text-gray-300">{{ $appointment->customer->name }}</p>
                                 <p class="wrap-break-word text-xs text-gray-600 dark:text-gray-400">{{ $appointment->professional->name }} · {{ $appointment->branch->name }}</p>
-                                <x-filament::badge :color="$appointment->status->color()" size="sm">
-                                    {{ $appointment->status->getLabel() }}
-                                </x-filament::badge>
+                                @if ($confirmationDueAt)
+                                    <x-filament::badge :color="$now < $confirmationDueAt ? 'warning' : 'gray'" size="sm">
+                                        {{ $now < $confirmationDueAt ? 'Aguardando confirmação' : 'Prazo de confirmação vencido' }}
+                                    </x-filament::badge>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">
+                                        Prazo <time datetime="{{ $confirmationDueAt->toIso8601String() }}">{{ $confirmationDueAt->format('d/m/Y H:i:s') }}</time>
+                                    </p>
+                                @else
+                                    <x-filament::badge :color="$appointment->status->color()" size="sm">
+                                        {{ $appointment->status->getLabel() }}
+                                    </x-filament::badge>
+                                @endif
 
                                 @if ($appointment->payment_exists)
                                     <x-filament::badge color="success" size="sm">Pago</x-filament::badge>

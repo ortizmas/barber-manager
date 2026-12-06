@@ -127,7 +127,12 @@ class AppointmentConfirmationTest extends TestCase
         $appointment = $this->appointment($this->tenant);
         $foreign = $this->appointment(Tenant::factory()->create());
         $context = app(TenantContext::class);
-        $page = $this->get($this->calendarUrl())->assertOk();
+        $context->run($this->tenant, fn () => $appointment->forceFill([
+            'public_booking_confirmation_due_at' => '2026-12-07 12:30:00',
+        ])->saveOrFail());
+        $page = $this->get($this->calendarUrl())->assertOk()
+            ->assertSee('Aguardando confirmação')
+            ->assertSee('07/12/2026 08:30:00');
         $open = fn (Appointment $record) => $this->updatePage($page, AppointmentCalendar::class, [], 'mountAction', [
             'confirmationLink', ['appointment' => $record->id],
         ])->assertOk();
@@ -146,6 +151,7 @@ class AppointmentConfirmationTest extends TestCase
         $this->assertSame('/5511999990000', parse_url($url, PHP_URL_PATH));
         parse_str(parse_url($url, PHP_URL_QUERY), $query);
         $this->assertStringContainsString('07/12/2026 às 09:00', $query['text']);
+        $this->assertStringContainsString('O link é válido até 07/12/2026 08:30:00', $query['text']);
         $this->assertStringNotContainsString('Cliente Confidencial', $query['text']);
         $state = json_decode($snapshot, true, flags: JSON_THROW_ON_ERROR);
         $this->assertStringContainsString($state['data']['mountedActions'][0][0][0]['data'][0]['link'], $query['text']);
@@ -181,7 +187,7 @@ class AppointmentConfirmationTest extends TestCase
         $this->assertDatabaseEmpty('appointment_status_changes');
     }
 
-    public function test_public_reservation_deadline_blocks_confirmation_even_with_an_unexpired_link(): void
+    public function test_public_reservation_link_expires_at_the_configured_deadline(): void
     {
         $this->signIn(Role::Manager);
         $appointment = $this->appointment($this->tenant);
@@ -189,9 +195,17 @@ class AppointmentConfirmationTest extends TestCase
         app(TenantContext::class)->run($this->tenant, fn () => $appointment
             ->forceFill(['public_booking_confirmation_due_at' => $deadline])->saveOrFail());
         $link = $this->issue($appointment);
+        $this->assertDatabaseHas('appointments', [
+            'id' => $appointment->id,
+            'confirmation_expires_at' => '2026-12-07 12:30:00',
+        ]);
         $this->get($link)->assertOk();
+        $this->assertDatabaseEmpty('appointment_status_changes');
 
         $this->travelTo($deadline);
+        $this->get($this->calendarUrl())->assertOk()
+            ->assertSee('Prazo de confirmação vencido')
+            ->assertDontSee('Gerar link');
         $this->get($link)->assertNotFound();
         $this->post($link)->assertNotFound();
         $this->assertDatabaseEmpty('appointment_status_changes');

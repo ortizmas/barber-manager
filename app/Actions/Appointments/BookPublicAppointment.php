@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Models\Tenant;
 use App\Services\Appointments\ReserveAppointmentSlot;
 use App\Support\Tenancy\TenantContext;
+use App\Support\WhatsApp\ClickToChat;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,7 @@ class BookPublicAppointment
         CarbonImmutable $startsAt,
         string $name,
         string $phone,
+        bool $whatsappConsent = false,
     ): Appointment {
         $context = app(TenantContext::class);
         $tenant = $context->get();
@@ -34,11 +36,11 @@ class BookPublicAppointment
 
         Gate::authorize('bookPublicly', $tenant);
 
-        return $this->reservation->transaction(function () use ($context, $tenant, $branchId, $professionalId, $serviceId, $startsAt, $name, $phone): Appointment {
+        return $this->reservation->transaction(function () use ($context, $tenant, $branchId, $professionalId, $serviceId, $startsAt, $name, $phone, $whatsappConsent): Appointment {
             $current = Tenant::query()->sharedLock()->findOrFail($tenant->id);
             Gate::authorize('bookPublicly', $current);
 
-            return $context->run($current, function () use ($current, $branchId, $professionalId, $serviceId, $startsAt, $name, $phone): Appointment {
+            return $context->run($current, function () use ($current, $branchId, $professionalId, $serviceId, $startsAt, $name, $phone, $whatsappConsent): Appointment {
                 $service = Service::query()->where('is_active', true)->sharedLock()->find($serviceId);
 
                 if ($service === null) {
@@ -47,7 +49,15 @@ class BookPublicAppointment
 
                 $slot = $this->reservation->requirePublicSlot($branchId, $serviceId, $professionalId, $startsAt);
                 $confirmationDueAt = $this->confirmationDueAt($current, $slot['starts_at']);
-                $customer = Customer::query()->create(['name' => $name, 'phone' => $phone, 'is_active' => true]);
+                $allowWhatsApp = $confirmationDueAt !== null && $whatsappConsent;
+
+                if ($allowWhatsApp && ClickToChat::normalizePhone($phone) === null) {
+                    throw ValidationException::withMessages(['phone' => 'Informe um telefone com DDD ou um número internacional com DDI e sinal de + para contato pelo WhatsApp.']);
+                }
+
+                $customer = new Customer(['name' => $name, 'phone' => $phone, 'is_active' => true]);
+                $customer->whatsapp_consented_at = $allowWhatsApp ? now('UTC') : null;
+                $customer->saveOrFail();
 
                 $appointment = $this->reservation->create($branchId, $customer->id, $service, $slot, $confirmationDueAt);
                 $this->notifications->handle($appointment, 'Novo agendamento pelo portal');

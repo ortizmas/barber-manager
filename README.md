@@ -102,7 +102,14 @@ No **painel da barbearia**:
 
 Em **Empresa → Configurações da empresa → Agendamento público**, preencha **Prazo para confirmar** em minutos para ativar a reserva provisória em novos agendamentos pelo portal. O cliente verá o vencimento no horário da barbearia. Deixe o campo em branco para usar o fluxo sem prazo.
 
-Nesta etapa, se a reserva vencer, a equipe pode cancelar pela **Agenda** para disponibilizar o horário novamente. A liberação automática entra na TASK-086.
+### Confirme a reserva pelo WhatsApp
+
+1. O cliente pode marcar a autorização de contato pelo WhatsApp ao reservar em um portal com prazo configurado.
+2. Na **Agenda**, localize a reserva com **Aguardando confirmação** e clique em **Gerar link**.
+3. Com a autorização registrada, clique em **Abrir no WhatsApp**, confira a mensagem preenchida e envie pelo WhatsApp. Também é possível copiar o link para compartilhar com o cliente.
+4. O cliente abre o link e clica em **Confirmar agendamento**. A Agenda passa a mostrar **Confirmado**.
+
+O link vence no primeiro limite aplicável entre 48 horas da emissão, o início do atendimento e o prazo da reserva. Se a reserva vencer, a equipe pode cancelar pela **Agenda** para disponibilizar o horário novamente. A liberação automática entra na TASK-086.
 
 ### Se o portal não mostrar opções
 

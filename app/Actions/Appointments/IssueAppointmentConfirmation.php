@@ -23,14 +23,20 @@ class IssueAppointmentConfirmation
 
             if (! $record->canConfirm($now)) {
                 throw ValidationException::withMessages([
-                    'status' => 'O link só pode ser gerado para uma reserva agendada antes do início.',
+                    'status' => 'O link só pode ser gerado para uma reserva agendada dentro do prazo de confirmação.',
                 ]);
+            }
+
+            $expiresAt = min($now->addHours(48), $record->starts_at);
+
+            if ($record->public_booking_confirmation_due_at !== null) {
+                $expiresAt = min($expiresAt, $record->public_booking_confirmation_due_at);
             }
 
             $token = Str::random(48);
             $record->forceFill([
                 'confirmation_token_hash' => hash('sha256', $token),
-                'confirmation_expires_at' => min($now->addHours(48), $record->starts_at),
+                'confirmation_expires_at' => $expiresAt,
             ]);
 
             if (! $record->save()) {

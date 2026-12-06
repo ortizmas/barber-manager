@@ -39,6 +39,13 @@ class ShareConfirmationOnWhatsApp
         ]);
         $time = $record->starts_at->setTimezone($tenant->timezone)->format('d/m/Y \à\s H:i');
 
-        return ClickToChat::url($phone, "Olá! Confirme seu agendamento em {$tenant->name} para {$time} pelo link:\n{$confirmationUrl}");
+        $message = "Olá! Confirme seu agendamento em {$tenant->name} para {$time}.";
+
+        if ($record->public_booking_confirmation_due_at !== null) {
+            $deadline = $record->confirmation_expires_at->setTimezone($tenant->timezone)->format('d/m/Y H:i:s');
+            $message .= " O link é válido até {$deadline} (horário da barbearia).";
+        }
+
+        return ClickToChat::url($phone, "{$message}\n{$confirmationUrl}");
     }
 }

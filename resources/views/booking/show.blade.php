@@ -177,6 +177,12 @@
                             <label for="phone" class="mb-1 block text-sm font-medium">Telefone com DDD</label>
                             <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required aria-describedby="phone-use" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
                             <p id="phone-use" class="mt-1 text-xs text-gray-600">A barbearia usa seu nome e telefone para identificar a reserva e entrar em contato sobre o atendimento.</p>
+                            @if ($tenant->public_booking_confirmation_minutes !== null)
+                                <label class="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                                    <input name="whatsapp_consent" type="checkbox" value="1" class="size-4 shrink-0 rounded border-gray-400 accent-brand-700">
+                                    <span>Autorizo a barbearia a entrar em contato pelo WhatsApp sobre meus agendamentos.</span>
+                                </label>
+                            @endif
                         </div>
 
                         <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">

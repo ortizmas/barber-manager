@@ -60,6 +60,7 @@ class PublicBookingController extends Controller
                 $startsAt,
                 $data['customer_name'],
                 (str_starts_with($data['phone'], '+') ? '+' : '').preg_replace('/\D/', '', $data['phone']),
+                (bool) ($data['whatsapp_consent'] ?? false),
             );
         } catch (ValidationException $exception) {
             if ($request->expectsJson()) {

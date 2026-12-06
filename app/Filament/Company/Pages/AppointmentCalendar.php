@@ -244,7 +244,7 @@ class AppointmentCalendar extends Page
             ->authorize(fn (?Appointment $record): bool => $record !== null && Gate::allows('update', $record)
                 && $record->canConfirm(CarbonImmutable::now('UTC')))
             ->modalHeading('Link de confirmação')
-            ->modalDescription('Compartilhe o link apenas com o cliente. Gerar outro link invalida o anterior.')
+            ->modalDescription('Compartilhe o link com o cliente. Se ele autorizou o contato, abra o WhatsApp e envie a mensagem por lá. Gerar outro link invalida o anterior.')
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('Fechar')
             ->extraModalFooterActions(function (Action $action, ?Appointment $record): array {

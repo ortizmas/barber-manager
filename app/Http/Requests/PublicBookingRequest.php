@@ -30,6 +30,7 @@ class PublicBookingRequest extends FormRequest
 
         return $rules + [
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i:sP', 'not_regex:/^0000-/'],
+            'whatsapp_consent' => ['sometimes', 'boolean'],
             'customer_name' => ['required', 'string', 'max:'.ContactDetails::NAME_MAX_LENGTH, 'not_regex:/\x00/'],
             'phone' => ['required', 'string', 'max:'.ContactDetails::PHONE_MAX_LENGTH, 'regex:/\A\+?(?:[(). -]*[0-9]){10,15}[(). -]*\z/'],
         ];
@@ -50,6 +51,7 @@ class PublicBookingRequest extends FormRequest
             'starts_at' => 'horário',
             'customer_name' => 'nome',
             'phone' => 'telefone',
+            'whatsapp_consent' => 'autorização para contato pelo WhatsApp',
         ];
     }
 

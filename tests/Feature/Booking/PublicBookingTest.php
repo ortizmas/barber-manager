@@ -137,8 +137,10 @@ class PublicBookingTest extends TestCase
         $this->tenant->update(['public_booking_confirmation_minutes' => 30]);
         $selection = $this->catalogue($this->tenant, 'Local');
 
+        $this->get($this->url($selection))->assertOk()->assertSee('Autorizo a barbearia');
         $this->post($this->url(), $this->bookingData($selection) + [
             'public_booking_confirmation_due_at' => '2026-12-09T00:00:00Z',
+            'whatsapp_consent' => '1',
         ])->assertRedirect($this->url());
 
         $this->get($this->url())->assertOk()
@@ -146,7 +148,8 @@ class PublicBookingTest extends TestCase
             ->assertSee('07/12/2026 08:30:00');
 
         app(TenantContext::class)->run($this->tenant, function (): void {
-            $appointment = Appointment::query()->occupying()->sole();
+            $appointment = Appointment::query()->occupying()->with('customer')->sole();
+            $this->assertSame('2026-12-07 12:00:00', $appointment->customer->whatsapp_consented_at->toDateTimeString());
             $this->assertSame('2026-12-07 12:30:00', $appointment->public_booking_confirmation_due_at->toDateTimeString());
             $this->assertTrue($appointment->canConfirm(CarbonImmutable::parse('2026-12-07 12:29:59 UTC')));
             $this->assertFalse($appointment->canConfirm(CarbonImmutable::parse('2026-12-07 12:30:00 UTC')));
@@ -159,6 +162,20 @@ class PublicBookingTest extends TestCase
         $this->assertDatabaseCount('customers', 1);
     }
 
+    public function test_whatsapp_opt_in_requires_a_number_that_can_be_used_for_the_message(): void
+    {
+        $this->tenant->update(['public_booking_confirmation_minutes' => 30]);
+        $selection = $this->catalogue($this->tenant, 'Local');
+
+        $this->postJson($this->url(), array_replace($this->bookingData($selection), [
+            'phone' => '00123456789',
+            'whatsapp_consent' => '1',
+        ]))->assertUnprocessable()->assertJsonValidationErrors('phone');
+
+        $this->assertDatabaseEmpty('customers');
+        $this->assertDatabaseEmpty('appointments');
+    }
+
     public function test_long_deadline_is_capped_before_the_service(): void
     {
         $this->tenant->update(['public_booking_confirmation_minutes' => 1440]);
@@ -169,6 +186,7 @@ class PublicBookingTest extends TestCase
         app(TenantContext::class)->run($this->tenant, function (): void {
             $appointment = Appointment::query()->sole();
             $this->assertSame('2026-12-07 12:59:00', $appointment->public_booking_confirmation_due_at->toDateTimeString());
+            $this->assertNull($appointment->customer->whatsapp_consented_at);
         });
     }
 

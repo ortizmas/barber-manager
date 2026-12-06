@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-085 — Agenda exibe prazos de confirmação e permite compartilhar pelo WhatsApp um link com validade limitada pelo prazo da reserva.
+
 - TASK-084 — Prazo de confirmação configurável por empresa, exibido ao cliente depois da reserva pelo portal.
 
 - Sidebar expandida dos painéis com hierarquia entre grupos e links, marcador da página atual e largura adaptada a telas estreitas.
