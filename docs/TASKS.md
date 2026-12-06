@@ -122,6 +122,10 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 - [TASK-078 — Revisão de responsividade](tasks/TASK-078.md) — `COMPLETED`.
 - [TASK-079 — Backup e restauração](tasks/TASK-079.md) — `COMPLETED`.
 
+## Ajustes adicionais
+
+- [Acesso do Master em modo suporte](tasks/ADMIN-SUPPORT.md) — `COMPLETED`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.

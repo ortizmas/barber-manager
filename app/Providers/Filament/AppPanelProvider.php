@@ -34,6 +34,7 @@ use App\Filament\Company\Widgets\UpcomingAppointments;
 use App\Filament\Pages\CompanySettings;
 use App\Filament\Shared\Dashboard;
 use App\Filament\Shared\QuickAccess;
+use App\Http\Middleware\EnsureCompanySupportSession;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Models\Tenant;
 use Filament\Facades\Filament;
@@ -128,6 +129,7 @@ class AppPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
+                EnsureCompanySupportSession::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])

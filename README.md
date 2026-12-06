@@ -58,6 +58,16 @@ e [`/agendar/barbearia-central`](http://localhost:8000/agendar/barbearia-central
 Na barra lateral da barbearia, **Relatórios** reúne os relatórios financeiros e gerenciais.
 Em **Empresa**, o atalho para o portal aparece quando ele está disponível.
 
+## Tutorial de acesso para suporte
+
+1. Entre no **Painel Master** e abra **Plataforma → Empresas**.
+2. Na linha da empresa, clique em **Acessar em suporte**.
+3. Selecione um usuário ativo da empresa, informe o motivo do acesso e clique em **Iniciar suporte**.
+4. No painel da empresa, use os recursos disponíveis para o usuário selecionado. A faixa **Modo suporte** mostra a conta em uso e o horário de expiração.
+5. Clique em **Encerrar suporte** para retornar à lista de empresas no Master. Após 30 minutos, o acesso expira e é preciso entrar novamente no Master.
+
+A empresa precisa estar ativa. Bloqueios do período de teste ou da assinatura também se aplicam no modo suporte. Na linha da empresa, **Histórico de suporte** mostra os 20 acessos mais recentes, com administrador, usuário, motivo e horários.
+
 ## Tutorial de agendamento online
 
 ### 1. Cadastre a barbearia e confira a unidade

@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\Permission;
 use App\Enums\PlanFeature;
+use App\Models\SupportSession;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Subscriptions\PlanAccess;
@@ -26,6 +27,11 @@ class TenantPolicy
             && app(TenantTrial::class)->allowsAccess($tenant)
             && app(SubscriptionBilling::class)->allowsAccess($tenant)
             && app(PlanAccess::class)->allows(PlanFeature::PublicBooking, $tenant);
+    }
+
+    public function support(User $user, Tenant $tenant): bool
+    {
+        return $user->is_active && $this->manage($user) && ! $tenant->trashed() && $tenant->isActive();
     }
 
     public function manageSettings(User $user, Tenant $tenant): bool
@@ -79,7 +85,7 @@ class TenantPolicy
 
     public function forceDelete(User $user, Tenant $tenant): bool
     {
-        return $this->manage($user);
+        return $this->manage($user) && ! SupportSession::query()->whereBelongsTo($tenant)->exists();
     }
 
     public function forceDeleteAny(User $user): bool

@@ -1,6 +1,6 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-12-02_
+_Última atualização: 2026-12-05_
 
 ## Fase atual
 
@@ -18,6 +18,8 @@ As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 Ajuste de navegação e layout concluído antes da TASK-080. Os dois painéis ganharam visão geral e atalhos por permissão. Os relatórios têm grupo próprio na barra lateral e o portal ativo pode ser aberto pelo menu de empresa.
 
 Identidade visual Flexcod aplicada aos painéis, ao portal e aos convites. Ver [design system](UI_DESIGN_SYSTEM.md).
+
+Ajuste adicional antes da TASK-080: [acesso do Master em modo suporte](tasks/ADMIN-SUPPORT.md) — `COMPLETED`.
 
 ## Próximo passo
 

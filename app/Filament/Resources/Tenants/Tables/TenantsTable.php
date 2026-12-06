@@ -3,7 +3,11 @@
 namespace App\Filament\Resources\Tenants\Tables;
 
 use App\Enums\TenantStatus;
+use App\Filament\Shared\Dashboard;
+use App\Models\SupportSession;
 use App\Models\Tenant;
+use App\Services\Support\CompanySupport;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -12,10 +16,15 @@ use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Validation\ValidationException;
 
 class TenantsTable
 {
@@ -70,6 +79,18 @@ class TenantsTable
                 TrashedFilter::make(),
             ])
             ->recordActions([
+                self::supportAction(),
+                Action::make('supportHistory')
+                    ->label('Histórico de suporte')
+                    ->icon(Heroicon::OutlinedClock)
+                    ->authorize('view')
+                    ->modalContent(fn (Tenant $record) => view('filament.support.history', [
+                        'sessions' => SupportSession::query()->whereBelongsTo($record)
+                            ->with(['master', 'user'])->latest('id')->limit(20)->get(),
+                        'timezone' => $record->timezone,
+                    ]))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Fechar'),
                 EditAction::make(),
                 DeleteAction::make(),
                 RestoreAction::make(),
@@ -79,8 +100,44 @@ class TenantsTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
+                    ForceDeleteBulkAction::make()->authorizeIndividualRecords('forceDelete'),
                 ]),
             ]);
+    }
+
+    private static function supportAction(): Action
+    {
+        return Action::make('support')
+            ->label('Acessar em suporte')
+            ->icon(Heroicon::OutlinedLifebuoy)
+            ->authorize('support')
+            ->modalDescription('A sessão dura até 30 minutos e segue as permissões da conta selecionada. O acesso será registrado.')
+            ->modalSubmitActionLabel('Iniciar suporte')
+            ->schema([
+                Select::make('user_id')
+                    ->label('Usuário da empresa')
+                    ->required()
+                    ->searchable()
+                    ->options(fn (Tenant $record): array => $record->users()->where('is_active', true)
+                        ->orderBy('name')->limit(50)->pluck('name', 'id')->all())
+                    ->getSearchResultsUsing(fn (Tenant $record, string $search): array => $record->users()
+                        ->where('is_active', true)->whereLike('name', '%'.$search.'%')
+                        ->orderBy('name')->limit(50)->pluck('name', 'id')->all())
+                    ->getOptionLabelUsing(fn (Tenant $record, $value): ?string => $record->users()
+                        ->where('is_active', true)->whereKey($value)->value('name')),
+                Textarea::make('reason')->label('Motivo do acesso')->required()->minLength(5)->maxLength(255),
+            ])
+            ->action(function (Action $action, Tenant $record, array $data, Schema $schema): void {
+                try {
+                    app(CompanySupport::class)->start($record, $data);
+                } catch (ValidationException $exception) {
+                    throw ValidationException::withMessages(collect($exception->errors())
+                        ->mapWithKeys(fn (array $messages, string $field): array => [
+                            $schema->getStatePath().'.'.$field => $messages,
+                        ])->all());
+                }
+
+                $action->successRedirectUrl(Dashboard::getUrl(panel: 'app', tenant: $record));
+            });
     }
 }

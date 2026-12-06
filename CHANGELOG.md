@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Master pode entrar no painel de uma empresa por até 30 minutos para suporte, com motivo obrigatório e histórico por empresa.
+
 - Os módulos bloqueados do plano também são aplicados durante o teste quando a assinatura vinculada ainda não começou ou foi cancelada antes do início.
 
 - Limites de cadastro do plano são aplicados durante o teste da empresa mesmo se a primeira assinatura foi cancelada antes do início.

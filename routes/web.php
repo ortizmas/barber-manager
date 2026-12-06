@@ -56,3 +56,5 @@ Route::match(['GET', 'POST'], 'confirmar-agendamento/{tenant:slug}/{appointment}
 Route::post('painel/{tenant:slug}/relatorios/{report}/exportar', ReportExportController::class)
     ->middleware(['tenant', 'throttle:10,1,report-exports'])
     ->name('company.reports.export');
+
+Route::post('suporte/encerrar', fn () => abort(403))->name('company-support.stop');
