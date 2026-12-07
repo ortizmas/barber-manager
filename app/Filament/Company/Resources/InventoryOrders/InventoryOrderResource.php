@@ -83,6 +83,7 @@ class InventoryOrderResource extends Resource
                 ->mutateDehydratedStateUsing(fn (?array $state): array => $state ?? [])
                 ->schema([
                     Select::make('product_id')->label('Produto')->searchable()->required()->live()
+                        ->options(fn (Select $component): array => $component->getSearchResults(''))
                         ->getSearchResultsUsing(fn (string $search): array => Product::query()->where('is_active', true)
                             ->where(fn (Builder $query) => $query->whereLike('name', '%'.$search.'%')->orWhereLike('sku', '%'.$search.'%'))
                             ->orderBy('name')->limit(30)->get(['id', 'name', 'sku'])

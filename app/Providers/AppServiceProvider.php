@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Http\Middleware\EnsureTenantContext;
 use App\Support\Tenancy\TenantContext;
+use Filament\Forms\Components\Select;
 use Filament\Support\Facades\FilamentView;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +30,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Select::configureUsing(fn (Select $field) => $field
+            ->preload(fn (Select $component): bool => $component->isSearchable()
+                && ($component->hasRelationship() || $component->hasDynamicSearchResults()))
+            ->searchPrompt('Buscar opções'));
+
+        SelectFilter::configureUsing(fn (SelectFilter $filter) => $filter->preload());
+
         Table::configureUsing(fn (Table $table) => $table
             ->searchPlaceholder('Pesquisar nesta lista')
             ->emptyStateIcon(Heroicon::OutlinedRectangleStack)

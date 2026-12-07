@@ -10,14 +10,15 @@ for (const form of document.querySelectorAll('[data-booking-catalogue]')) {
     const search = form.querySelector('[data-service-search]');
     const searchControls = form.querySelector('[data-service-search-controls]');
     const toggle = form.querySelector('[data-service-toggle]');
-    const previewSize = 6;
+    const previewSize = 10;
     let showAll = false;
 
     const updateServices = () => {
         const professional = form.querySelector('[name="professional_id"]:checked');
         const serviceIds = new Set(professional?.dataset.services.split(',') ?? []);
         const query = normalizeSearch(search.value);
-        const matching = options.filter(option => serviceIds.has(option.input.value) && option.name.includes(query));
+        const eligibleServices = options.filter(option => serviceIds.has(option.input.value));
+        const matching = eligibleServices.filter(option => option.name.includes(query));
         const visible = new Set(query || showAll ? matching : matching.slice(0, previewSize));
         const selected = options.find(option => option.input.checked && serviceIds.has(option.input.value));
 
@@ -28,7 +29,7 @@ for (const form of document.querySelectorAll('[data-booking-catalogue]')) {
             option.input.disabled = option.label.hidden;
         }
 
-        searchControls.hidden = !professional;
+        searchControls.hidden = eligibleServices.length <= previewSize;
         search.setCustomValidity(professional && query && !matching.length && !selected ? 'Busque outro serviço.' : '');
         toggle.hidden = Boolean(query) || matching.length <= previewSize;
         toggle.textContent = showAll ? 'Ver menos serviços' : 'Ver todos os serviços';

@@ -29,6 +29,9 @@ Revisão de UI/UX dos painéis documentada no [Design System](UI_DESIGN_SYSTEM.m
 
 A configuração de planos separa módulos e limites. Os painéis explicam bloqueios por plano, e o portal público mostra uma mensagem genérica de indisponibilidade.
 
+Seletores pesquisáveis dos painéis e seus filtros exibem opções antes da busca. O portal mostra
+até dez serviços do profissional antes de oferecer busca e expansão.
+
 ## Próximo passo
 
 TASK-080 — Configuração da Hostinger.

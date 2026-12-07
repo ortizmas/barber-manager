@@ -52,6 +52,37 @@ class ServicePanelTest extends TestCase
         $this->assertFalse(app(TenantContext::class)->has());
     }
 
+    public function test_category_selects_offer_local_options_before_typing_and_search_beyond_the_first_page(): void
+    {
+        $this->signIn(Role::Manager);
+        for ($index = 1; $index <= 50; $index++) {
+            $this->category($this->tenant, sprintf('Categoria local %02d', $index));
+        }
+        $this->category($this->tenant, 'Especial');
+        $this->category($this->other, 'Especial externa');
+
+        $list = $this->get($this->url())->assertOk();
+        $this->updatePage($list, ListServices::class, [], 'callSchemaComponentMethod', [
+            'tableFiltersForm.service_category_id.value', 'getOptionsForJs',
+        ])->assertOk()
+            ->assertJsonCount(50, 'components.0.effects.returns.0')
+            ->assertJsonPath('components.0.effects.returns.0.0.label', 'Categoria local 01');
+
+        $page = $this->get($this->url('/criar'))->assertOk();
+
+        $this->updatePage($page, CreateService::class, [], 'callSchemaComponentMethod', [
+            'form.service_category_id', 'getOptionsForJs',
+        ])->assertOk()
+            ->assertJsonCount(50, 'components.0.effects.returns.0')
+            ->assertJsonPath('components.0.effects.returns.0.0.label', 'Categoria local 01');
+
+        $this->updatePage($page, CreateService::class, [], 'callSchemaComponentMethod', [
+            'form.service_category_id', 'getSearchResultsForJs', ['Especial'],
+        ])->assertOk()
+            ->assertJsonCount(1, 'components.0.effects.returns.0')
+            ->assertJsonPath('components.0.effects.returns.0.0.label', 'Especial');
+    }
+
     public function test_manager_can_create_edit_and_change_service_status(): void
     {
         $this->signIn(Role::Manager);

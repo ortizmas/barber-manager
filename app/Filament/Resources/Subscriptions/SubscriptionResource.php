@@ -283,6 +283,7 @@ class SubscriptionResource extends Resource
             ->modalSubmitActionLabel('Registrar troca')
             ->schema([
                 Select::make('plan_id')->label('Novo plano')->required()->searchable()
+                    ->options(fn (Select $component): array => $component->getSearchResults(''))
                     ->getSearchResultsUsing(fn (string $search, Subscription $record): array => Plan::query()
                         ->where('is_active', true)->whereKeyNot($record->plan_id)->whereLike('name', '%'.$search.'%')
                         ->orderBy('name')->limit(30)->get()->mapWithKeys(fn (Plan $plan): array => [$plan->id => self::planLabel($plan)])->all())

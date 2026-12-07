@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Seletores pesquisáveis e filtros exibem opções ao abrir. No portal, até dez serviços aparecem após selecionar o profissional.
+
 - Configuração de planos separa módulos bloqueados e limites de cadastro. A tentativa de abrir um módulo bloqueado exibe uma explicação, e o portal indisponível orienta o cliente a procurar a barbearia.
 
 - Tema administrativo compartilhado com ações principais nos dashboards, indicadores alinhados e padrões de navegação, formulários e tabelas nos modos claro e escuro.

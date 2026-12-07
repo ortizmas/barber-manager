@@ -74,6 +74,14 @@ cadastro de clientes misturava identificação com autorizações. A revisão vi
 Filament renderizadas com dados de teste, em desktop, tablet de 768 px e celular de 360 px.
 A suíte PostgreSQL passou com 366 testes e 2695 asserções. O build e o Pint passaram.
 
+### Seletores e filtros pesquisáveis
+
+Mostre as opções iniciais ao abrir o seletor. A busca serve para reduzir a lista ou localizar
+opções além da primeira página. Os relacionamentos usam o limite do Filament de 50 opções por
+página. Seletores com busca própria mantêm seus limites e reutilizam os mesmos filtros de empresa,
+estado e dependências para a lista inicial. No portal, mostre até 10 serviços válidos do profissional
+selecionado e ofereça busca e expansão quando houver mais opções.
+
 ### Mensagens de indisponibilidade
 
 Em módulos do painel bloqueados pelo plano, explique a restrição e ofereça o retorno à visão

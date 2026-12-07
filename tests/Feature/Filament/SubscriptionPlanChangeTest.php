@@ -63,6 +63,12 @@ class SubscriptionPlanChangeTest extends TestCase
         $modal = $this->updatePage($page, ListSubscriptions::class, [], 'mountAction', [
             'changePlan', [], ['table' => true, 'recordKey' => (string) $this->source->id],
         ])->assertOk();
+        $this->updateSnapshot($modal->json('components.0.snapshot'), [], 'callSchemaComponentMethod', [
+            'mountedActionSchema0.plan_id', 'getOptionsForJs',
+        ])->assertOk()
+            ->assertJsonCount(1, 'components.0.effects.returns.0')
+            ->assertJsonPath('components.0.effects.returns.0.0.value', (string) $this->target->id);
+
         $result = $this->updateSnapshot($modal->json('components.0.snapshot'), [
             'mountedActions.0.data.plan_id' => (string) $this->target->id,
             'mountedActions.0.data.timing' => 'immediate',

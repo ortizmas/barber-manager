@@ -107,6 +107,7 @@ class FinancialObligationResource extends Resource
                     ->schema([
                         Select::make('payment_method_id')->label('Método de pagamento')->required()
                             ->searchable()
+                            ->options(fn (Select $component): array => $component->getSearchResults(''))
                             ->getSearchResultsUsing(fn (string $search): array => PaymentMethod::query()
                                 ->where('is_active', true)->whereLike('name', '%'.$search.'%')->orderBy('name')->limit(30)->pluck('name', 'id')->all())
                             ->getOptionLabelUsing(fn ($value) => PaymentMethod::query()->where('is_active', true)->whereKey($value)->value('name')),
