@@ -110,7 +110,7 @@ class FindAvailableSlots
             ->get(['professional_id', 'starts_at', 'ends_at'])
             ->groupBy(fn (ScheduleBlock $block): int => $block->professional_id ?? 0);
 
-        $appointments = Appointment::query()->occupying()
+        $appointments = Appointment::query()->occupying()->withoutExpiredReservationsAt($now)
             ->when($rescheduling !== null, fn (Builder $query) => $query->whereKeyNot($rescheduling->getKey()))
             ->whereIn('professional_id', $shifts->keys())
             ->where('starts_at', '<', $dayEnd)

@@ -30,7 +30,7 @@ class OperationalOverview
         Gate::authorize('viewAny', Appointment::class);
         $now = $this->localNow();
 
-        return $this->appointmentsToday($now)->awaitingVisit()
+        return $this->appointmentsToday($now)->awaitingVisit()->withoutExpiredReservationsAt($now->utc())
             ->where('appointments.starts_at', '>=', $now->utc())
             ->leftJoin('branches', fn (JoinClause $join) => $join
                 ->on('branches.tenant_id', 'appointments.tenant_id')->on('branches.id', 'appointments.branch_id'))

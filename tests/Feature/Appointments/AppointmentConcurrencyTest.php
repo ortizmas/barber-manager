@@ -191,6 +191,65 @@ class AppointmentConcurrencyTest extends TestCase
         ]);
     }
 
+    public function test_a_confirmation_that_wins_the_lock_preserves_the_reservation_and_blocks_rebooking(): void
+    {
+        $data = $this->fixture();
+        $token = Str::random(48);
+        $appointmentId = $this->appointment($data, '13:00', $token, self::NOW);
+        [$confirmation, $confirmationPid] = $this->worker('confirm', $data, [
+            'appointment_id' => $appointmentId,
+            'token' => $token,
+            'actor_id' => null,
+            'now' => '2026-12-07 11:59:59 UTC',
+        ]);
+        [$booking, $bookingPid] = $this->worker('public-book', $data, ['actor_id' => null]);
+
+        $confirmation->send('run');
+        $confirmation->receive('saved');
+        $booking->send('run');
+        $this->assertWaitingFor($booking, $bookingPid, $confirmationPid);
+        $this->commit($confirmation);
+
+        $this->assertSame(['starts_at'], $booking->receive('rejected')['fields']);
+        $this->assertDatabaseHas('appointments', ['id' => $appointmentId, 'status' => AppointmentStatus::Confirmed->value]);
+        $this->assertDatabaseMissing('appointment_status_changes', [
+            'appointment_id' => $appointmentId, 'new_status' => AppointmentStatus::Expired->value,
+        ]);
+    }
+
+    public function test_rebooking_expires_the_old_reservation_and_a_waiting_confirmation_is_rejected(): void
+    {
+        $data = $this->fixture();
+        $foreign = $this->fixture();
+        $token = Str::random(48);
+        $appointmentId = $this->appointment($data, '13:00', $token, self::NOW);
+        $foreignId = $this->appointment($foreign, '13:00', null, self::NOW);
+        [$booking, $bookingPid] = $this->worker('public-book', $data, ['actor_id' => null]);
+        [$confirmation, $confirmationPid] = $this->worker('confirm', $data, [
+            'appointment_id' => $appointmentId,
+            'token' => $token,
+            'actor_id' => null,
+            'now' => '2026-12-07 11:59:59 UTC',
+        ]);
+
+        $booking->send('run');
+        $replacementId = $booking->receive('saved')['appointment_id'];
+        $confirmation->send('run');
+        $this->assertWaitingFor($confirmation, $confirmationPid, $bookingPid);
+        $this->commit($booking);
+
+        $this->assertSame(404, $confirmation->receive('rejected')['status']);
+        $this->assertDatabaseHas('appointments', ['id' => $replacementId, 'status' => AppointmentStatus::Scheduled->value]);
+        $this->assertDatabaseHas('appointments', [
+            'id' => $appointmentId, 'status' => AppointmentStatus::Expired->value, 'confirmation_token_hash' => null,
+        ]);
+        $this->assertDatabaseHas('appointments', ['id' => $foreignId, 'status' => AppointmentStatus::Scheduled->value]);
+        $this->assertSame(1, DB::table('appointment_status_changes')->where('appointment_id', $appointmentId)->count());
+        $this->assertDatabaseHas('appointment_status_changes', [
+            'appointment_id' => $appointmentId, 'actor_id' => null, 'new_status' => AppointmentStatus::Expired->value,
+        ]);
+    }
+
     public function test_independent_tenants_can_book_the_same_time_before_either_transaction_commits(): void
     {
         $local = $this->fixture();
@@ -249,7 +308,7 @@ class AppointmentConcurrencyTest extends TestCase
         self::fail("O backend PostgreSQL {$waitingPid} não aguardou o backend {$blockingPid}.");
     }
 
-    private function appointment(array $data, string $time, ?string $token = null): int
+    private function appointment(array $data, string $time, ?string $token = null, ?string $dueAt = null): int
     {
         $start = CarbonImmutable::parse('2026-12-07 '.$time.' UTC');
 
@@ -263,6 +322,7 @@ class AppointmentConcurrencyTest extends TestCase
             'ends_at' => $start->addMinutes(30)->toDateTimeString(),
             'price' => '45.00',
             'currency' => 'BRL',
+            'public_booking_confirmation_due_at' => $dueAt === null ? null : CarbonImmutable::parse($dueAt)->utc()->toDateTimeString(),
             'confirmation_token_hash' => $token === null ? null : hash('sha256', $token),
             'confirmation_expires_at' => $token === null ? null : $start->toDateTimeString(),
         ]);

@@ -52,6 +52,25 @@ class ChangeAppointmentStatus
         });
     }
 
+    /** The caller must hold the reservation row lock in its tenant context. */
+    public function expireLocked(Appointment $record): bool
+    {
+        $now = CarbonImmutable::now('UTC');
+
+        if (! $record->hasExpiredReservationAt($now)) {
+            return false;
+        }
+
+        $record->forceFill([
+            'confirmation_token_hash' => null,
+            'confirmation_expires_at' => null,
+            'reminder_request_id' => null,
+        ]);
+        $this->saveTransition($record, AppointmentStatus::Expired, $now, null, 'Prazo de confirmação encerrado.');
+
+        return true;
+    }
+
     private function transition(Appointment $appointment, AppointmentStatus $target, ?string $reason = null): Appointment
     {
         Gate::authorize('update', $appointment);
@@ -67,7 +86,7 @@ class ChangeAppointmentStatus
             $now = CarbonImmutable::now('UTC');
 
             $allowed = match (true) {
-                $reason !== null => $record->canChangeReservation(),
+                $reason !== null => $record->canChangeReservation($now),
                 $target === AppointmentStatus::Confirmed => $record->canConfirm($now),
                 default => $record->canChangeAttendanceStatus($target, $now),
             };

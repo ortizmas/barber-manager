@@ -2,6 +2,7 @@
 
 namespace App\Services\Appointments;
 
+use App\Actions\Appointments\ExpireAppointmentReservations;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Services\Availability\FindAvailableSlots;
@@ -14,7 +15,10 @@ use Illuminate\Validation\ValidationException;
 
 class ReserveAppointmentSlot
 {
-    public function __construct(private FindAvailableSlots $availability) {}
+    public function __construct(
+        private FindAvailableSlots $availability,
+        private ExpireAppointmentReservations $expiration,
+    ) {}
 
     /** @return array{professional_id: int, starts_at: CarbonImmutable, ends_at: CarbonImmutable} */
     public function requireSlot(
@@ -69,7 +73,13 @@ class ReserveAppointmentSlot
     {
         $slot = collect($slots)->first(fn (array $slot): bool => $slot['starts_at']->equalTo($startsAt));
 
-        return $slot ?? throw $this->unavailable();
+        if ($slot === null) {
+            throw $this->unavailable();
+        }
+
+        $this->expiration->forSlot($slot['professional_id'], $slot['starts_at'], $slot['ends_at']);
+
+        return $slot;
     }
 
     /** @param Closure(): Appointment $write */

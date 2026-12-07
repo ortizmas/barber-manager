@@ -49,9 +49,32 @@ class Appointment extends Model
         $query->whereIn('appointments.status', [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed]);
     }
 
+    #[Scope]
+    protected function expiredReservationsAt(Builder $query, CarbonImmutable $at): void
+    {
+        $query->where('appointments.status', AppointmentStatus::Scheduled)
+            ->where('appointments.public_booking_confirmation_due_at', '<=', $at);
+    }
+
+    #[Scope]
+    protected function withoutExpiredReservationsAt(Builder $query, CarbonImmutable $at): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->where('appointments.status', '!=', AppointmentStatus::Scheduled)
+            ->orWhereNull('appointments.public_booking_confirmation_due_at')
+            ->orWhere('appointments.public_booking_confirmation_due_at', '>', $at));
+    }
+
+    public function hasExpiredReservationAt(CarbonImmutable $at): bool
+    {
+        return $this->status === AppointmentStatus::Scheduled
+            && $this->public_booking_confirmation_due_at !== null
+            && $this->public_booking_confirmation_due_at <= $at;
+    }
+
     public function canChangeAttendanceStatus(AppointmentStatus $target, CarbonImmutable $at): bool
     {
-        return in_array($target, $this->status->attendanceTransitions(), true)
+        return ! $this->hasExpiredReservationAt($at) && in_array($target, $this->status->attendanceTransitions(), true)
             && ($target !== AppointmentStatus::NoShow || $at >= $this->starts_at);
     }
 
@@ -74,7 +97,7 @@ class Appointment extends Model
     {
         return $this->status === AppointmentStatus::Scheduled
             && $at < $this->starts_at
-            && ($this->public_booking_confirmation_due_at === null || $at < $this->public_booking_confirmation_due_at);
+            && ! $this->hasExpiredReservationAt($at);
     }
 
     public function acceptsConfirmationToken(string $token, CarbonImmutable $at): bool
@@ -87,9 +110,10 @@ class Appointment extends Model
             && hash_equals($this->confirmation_token_hash, hash('sha256', $token));
     }
 
-    public function canChangeReservation(): bool
+    public function canChangeReservation(?CarbonImmutable $at = null): bool
     {
-        return in_array($this->status, [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed], true);
+        return in_array($this->status, [AppointmentStatus::Scheduled, AppointmentStatus::Confirmed], true)
+            && ! $this->hasExpiredReservationAt($at ?? CarbonImmutable::now('UTC'));
     }
 
     public function matchesReservationSlot(int $branchId, int $professionalId, CarbonImmutable $startsAt): bool

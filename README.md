@@ -109,7 +109,7 @@ Em **Empresa → Configurações da empresa → Agendamento público**, preencha
 3. Com a autorização registrada, clique em **Abrir no WhatsApp**, confira a mensagem preenchida e envie pelo WhatsApp. Também é possível copiar o link para compartilhar com o cliente.
 4. O cliente abre o link e clica em **Confirmar agendamento**. A Agenda passa a mostrar **Confirmado**.
 
-O link vence no primeiro limite aplicável entre 48 horas da emissão, o início do atendimento e o prazo da reserva. Se a reserva vencer, a equipe pode cancelar pela **Agenda** para disponibilizar o horário novamente. A liberação automática entra na TASK-086.
+O link vence no primeiro limite aplicável entre 48 horas da emissão, o início do atendimento e o prazo da reserva. Se a reserva vencer sem confirmação, o horário volta a ficar disponível automaticamente. A **Agenda** registra a reserva como **Expirado** após a próxima execução do agendador ou assim que o horário for reservado novamente.
 
 ### Se o portal não mostrar opções
 

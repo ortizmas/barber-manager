@@ -51,7 +51,7 @@ class QueueAppointmentReminders
     {
         $now = CarbonImmutable::now('UTC');
 
-        return Appointment::query()->awaitingVisit()
+        return Appointment::query()->awaitingVisit()->withoutExpiredReservationsAt($now)
             ->whereNull('reminder_request_id')
             ->where('starts_at', '>', $now)
             ->where('starts_at', '<=', $now->addHours(24))

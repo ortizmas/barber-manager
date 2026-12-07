@@ -119,7 +119,7 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 
 - [x] TASK-084 — Reserva provisória e prazo por empresa
 - [x] TASK-085 — Confirmação manual pelo WhatsApp
-- [ ] TASK-086 — Expiração e liberação de horários
+- [x] TASK-086 — Expiração e liberação de horários
 
 > As tarefas podem ser reorganizadas conforme dependências técnicas, com registro neste arquivo e em
 > `PROJECT_STATUS.md`.

@@ -12,6 +12,7 @@ enum AppointmentStatus: string implements HasLabel
     case Completed = 'completed';
     case Canceled = 'canceled';
     case NoShow = 'no_show';
+    case Expired = 'expired';
 
     public function getLabel(): string
     {
@@ -22,6 +23,7 @@ enum AppointmentStatus: string implements HasLabel
             self::Completed => 'Concluído',
             self::Canceled => 'Cancelado',
             self::NoShow => 'Não compareceu',
+            self::Expired => 'Expirado',
         };
     }
 
@@ -31,7 +33,7 @@ enum AppointmentStatus: string implements HasLabel
             self::Scheduled => 'info',
             self::Confirmed, self::Completed => 'success',
             self::InProgress => 'warning',
-            self::Canceled => 'gray',
+            self::Canceled, self::Expired => 'gray',
             self::NoShow => 'danger',
         };
     }

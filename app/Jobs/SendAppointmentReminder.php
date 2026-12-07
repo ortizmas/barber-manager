@@ -39,7 +39,9 @@ class SendAppointmentReminder implements ShouldQueue
                 ->where('reminder_request_id', $this->requestId)->whereNull('reminder_sent_at')
                 ->lockForUpdate()->find($this->appointmentId);
 
-            if ($record === null || $record->starts_at <= CarbonImmutable::now('UTC')) {
+            $now = CarbonImmutable::now('UTC');
+
+            if ($record === null || $record->starts_at <= $now || $record->hasExpiredReservationAt($now)) {
                 return;
             }
 

@@ -211,6 +211,46 @@ class AppointmentConfirmationTest extends TestCase
         $this->assertDatabaseEmpty('appointment_status_changes');
     }
 
+    public function test_scheduler_records_expiration_once_and_keeps_confirmed_and_future_reservations(): void
+    {
+        $this->signIn(Role::Manager);
+        $other = Tenant::factory()->create();
+        $expired = $this->appointment($this->tenant);
+        $foreign = $this->appointment($other);
+        $confirmed = $this->appointment($this->tenant);
+        $pending = $this->appointment($this->tenant);
+        $legacy = $this->appointment($this->tenant);
+        $context = app(TenantContext::class);
+        foreach ([[$this->tenant, $expired], [$other, $foreign]] as [$tenant, $record]) {
+            $context->run($tenant, fn () => $record->forceFill([
+                'public_booking_confirmation_due_at' => now(),
+                'confirmation_token_hash' => hash('sha256', 'expired'),
+                'confirmation_expires_at' => now(),
+            ])->saveOrFail());
+        }
+
+        $context->run($this->tenant, function () use ($confirmed, $pending): void {
+            $confirmed->forceFill(['status' => AppointmentStatus::Confirmed, 'public_booking_confirmation_due_at' => now()])->saveOrFail();
+            $pending->forceFill(['public_booking_confirmation_due_at' => now()->addMinute()])->saveOrFail();
+        });
+
+        $this->artisan('appointments:expire-reservations')->expectsOutput('Reservas expiradas: 2')->assertSuccessful();
+        $this->artisan('appointments:expire-reservations')->expectsOutput('Reservas expiradas: 0')->assertSuccessful();
+        foreach ([$expired, $foreign] as $record) {
+            $this->assertDatabaseHas('appointments', [
+                'id' => $record->id, 'status' => 'expired', 'confirmation_token_hash' => null, 'confirmation_expires_at' => null,
+            ]);
+            $this->assertDatabaseHas('appointment_status_changes', [
+                'appointment_id' => $record->id, 'tenant_id' => $record->tenant_id, 'actor_id' => null, 'new_status' => 'expired',
+            ]);
+        }
+        $this->assertDatabaseCount('appointment_status_changes', 2);
+        $this->assertDatabaseHas('appointments', ['id' => $confirmed->id, 'status' => 'confirmed']);
+        $this->assertDatabaseHas('appointments', ['id' => $pending->id, 'status' => 'scheduled']);
+        $this->assertDatabaseHas('appointments', ['id' => $legacy->id, 'status' => 'scheduled']);
+        $this->assertFalse($context->has());
+    }
+
     public function test_rescheduling_invalidates_the_previous_confirmation_link(): void
     {
         $this->signIn(Role::Manager);

@@ -11,7 +11,7 @@ configurações da empresa (TASK-025) concluídas. Na FASE 04, os cadastros de c
 
 ## Tarefa atual
 
-[TASK-085 — Confirmação manual pelo WhatsApp](tasks/TASK-085.md) — `COMPLETED`.
+[TASK-086 — Expiração e liberação de horários](tasks/TASK-086.md) — `COMPLETED`.
 
 As tarefas 064 e 065 continuam aguardando validação no sandbox da Stripe.
 
@@ -23,11 +23,11 @@ Identidade visual Flexcod aplicada aos painéis, ao portal e aos convites. Ver [
 
 Ajuste adicional antes da TASK-080: [acesso do Master em modo suporte](tasks/ADMIN-SUPPORT.md) — `COMPLETED`.
 
-Confirmação de reservas pelo portal planejada nas [TASK-084 a TASK-086](TASKS.md#confirmação-de-reservas-pelo-portal). TASK-084 e TASK-085 concluídas. TASK-086 aguarda implementação.
+Confirmação de reservas pelo portal planejada nas [TASK-084 a TASK-086](TASKS.md#confirmação-de-reservas-pelo-portal). Implementação concluída e validada no PostgreSQL.
 
 ## Próximo passo
 
-Na confirmação do portal, TASK-086 — Expiração e liberação de horários. Na preparação para produção, TASK-080 — Configuração da Hostinger.
+TASK-080 — Configuração da Hostinger.
 
 ## Tarefas concluídas
 

@@ -162,6 +162,27 @@ class PublicBookingTest extends TestCase
         $this->assertDatabaseCount('customers', 1);
     }
 
+    public function test_the_portal_reopens_the_slot_at_the_deadline_without_waiting_for_cron(): void
+    {
+        $this->tenant->update(['public_booking_confirmation_minutes' => 30]);
+        $selection = $this->catalogue($this->tenant, 'Local');
+        $payload = $this->bookingData($selection);
+        $slot = 'name="starts_at" value="2026-12-07T13:00:00+00:00"';
+        $this->post($this->url(), $payload)->assertRedirect($this->url());
+        $this->get($this->url($selection))->assertOk()->assertDontSee($slot, false);
+
+        $this->travel(30)->minutes();
+        $this->get($this->url($selection))->assertOk()->assertSee($slot, false);
+        $this->assertDatabaseEmpty('appointment_status_changes');
+        $this->post($this->url(), $payload)->assertRedirect($this->url());
+
+        $this->assertDatabaseCount('appointments', 2);
+        $this->assertDatabaseHas('appointment_status_changes', [
+            'tenant_id' => $this->tenant->id, 'previous_status' => 'scheduled', 'new_status' => 'expired', 'actor_id' => null,
+        ]);
+        $this->get($this->url($selection))->assertOk()->assertDontSee($slot, false);
+    }
+
     public function test_whatsapp_opt_in_requires_a_number_that_can_be_used_for_the_message(): void
     {
         $this->tenant->update(['public_booking_confirmation_minutes' => 30]);
