@@ -71,3 +71,7 @@ A migration foi aplicada no PostgreSQL local.
 - `./vendor/bin/pint --dirty`, `npm run build` e `git diff --check` passaram.
 
 Durante um teste vigente, quando não há plano aplicável pela vigência, os bloqueios de módulos e os limites de cadastro usam o plano da última assinatura vinculada à empresa. Isso inclui uma assinatura agendada e cancelada antes do início.
+
+### Apresentação de bloqueios
+
+O cadastro do plano separa os módulos bloqueados dos limites de cadastro. As páginas principais de módulos bloqueados exibem uma explicação e um retorno à visão geral. O portal público mostra uma orientação genérica de indisponibilidade e mantém o código HTTP 404.

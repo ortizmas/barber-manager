@@ -27,6 +27,8 @@ Confirmação de reservas pelo portal planejada nas [TASK-084 a TASK-086](TASKS.
 
 Revisão de UI/UX dos painéis documentada no [Design System](UI_DESIGN_SYSTEM.md#padrões-dos-painéis), com tema compartilhado, melhorias de navegação e ações principais nos dashboards.
 
+A configuração de planos separa módulos e limites. Os painéis explicam bloqueios por plano, e o portal público mostra uma mensagem genérica de indisponibilidade.
+
 ## Próximo passo
 
 TASK-080 — Configuração da Hostinger.

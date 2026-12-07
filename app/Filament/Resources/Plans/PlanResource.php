@@ -57,13 +57,37 @@ class PlanResource extends Resource
                 Toggle::make('is_active')->label('Ativo')->default(true),
                 Textarea::make('description')->label('Descrição')->maxLength(CatalogEntryDetails::DESCRIPTION_MAX_LENGTH)->columnSpanFull(),
             ]),
-            Section::make('Funcionalidades e limites')->columnSpanFull()->columns(['default' => 1, 'sm' => 3])->schema([
-                CheckboxList::make('disabled_features')->label('Módulos bloqueados')->options(PlanFeature::class)
-                    ->default([])->columns(['default' => 1, 'sm' => 2])->columnSpanFull(),
-                TextInput::make('max_branches')->label('Limite de unidades')->integer()->minValue(0)->maxValue(2147483647)->placeholder('Sem limite'),
-                TextInput::make('max_professionals')->label('Limite de profissionais')->integer()->minValue(0)->maxValue(2147483647)->placeholder('Sem limite'),
-                TextInput::make('max_users')->label('Limite de usuários')->integer()->minValue(0)->maxValue(2147483647)->placeholder('Sem limite'),
-            ]),
+            Section::make('Funcionalidades e limites')
+                ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                ->description('Configure quais módulos o plano inclui e quantos cadastros cada empresa pode fazer.')
+                ->columnSpanFull()
+                ->schema([
+                    Section::make('Acesso aos módulos')
+                        ->compact()
+                        ->schema([
+                            CheckboxList::make('disabled_features')
+                                ->label('Módulos bloqueados')
+                                ->helperText('Marque somente os módulos que deseja bloquear. Os demais seguem disponíveis conforme as permissões de cada usuário.')
+                                ->options(PlanFeature::class)
+                                ->descriptions([
+                                    PlanFeature::PublicBooking->value => 'Impede novas reservas pelo link público.',
+                                    PlanFeature::FinancialReports->value => 'Bloqueia a consulta e a exportação dos relatórios financeiros.',
+                                    PlanFeature::Inventory->value => 'Bloqueia produtos, fornecedores, estoque, compras e vendas.',
+                                    PlanFeature::Loyalty->value => 'Bloqueia o programa de pontos, os cupons e o clube.',
+                                ])
+                                ->default([])
+                                ->columns(['default' => 1, 'md' => 2]),
+                        ]),
+                    Section::make('Limites de cadastro')
+                        ->compact()
+                        ->description('Deixe em branco para permitir cadastros sem limite. Digite 0 para impedir novos cadastros.')
+                        ->columns(['default' => 1, 'md' => 3])
+                        ->schema([
+                            TextInput::make('max_branches')->label('Unidades')->integer()->minValue(0)->maxValue(2147483647)->placeholder('Sem limite'),
+                            TextInput::make('max_professionals')->label('Profissionais')->integer()->minValue(0)->maxValue(2147483647)->placeholder('Sem limite'),
+                            TextInput::make('max_users')->label('Usuários')->integer()->minValue(0)->maxValue(2147483647)->placeholder('Sem limite'),
+                        ]),
+                ]),
         ]);
     }
 

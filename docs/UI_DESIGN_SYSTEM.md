@@ -74,6 +74,12 @@ cadastro de clientes misturava identificação com autorizações. A revisão vi
 Filament renderizadas com dados de teste, em desktop, tablet de 768 px e celular de 360 px.
 A suíte PostgreSQL passou com 366 testes e 2695 asserções. O build e o Pint passaram.
 
+### Mensagens de indisponibilidade
+
+Em módulos do painel bloqueados pelo plano, explique a restrição e ofereça o retorno à visão
+geral. No portal público, use a mesma mensagem de indisponibilidade para links inválidos e
+portais desativados. Preserve os códigos HTTP e a resposta JSON existente.
+
 ## 4. Acessibilidade e responsividade
 
 - Garantir contraste adequado (AA) ao combinar texto e superfícies.

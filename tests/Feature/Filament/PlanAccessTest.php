@@ -55,7 +55,8 @@ class PlanAccessTest extends TestCase
     {
         $this->subscribe($this->tenant);
         $neighbor = Tenant::factory()->create(['public_booking_enabled' => true]);
-        $page = $this->get('/admin/planos/'.$this->plan->id.'/edit')->assertOk();
+        $page = $this->get('/admin/planos/'.$this->plan->id.'/edit')->assertOk()
+            ->assertSee('Acesso aos módulos')->assertSee('Limites de cadastro');
         $result = $this->updatePage($page, EditPlan::class, [
             'data.disabled_features' => array_column(PlanFeature::cases(), 'value'),
             'data.max_branches' => 2, 'data.max_professionals' => 1, 'data.max_users' => 3,
@@ -68,9 +69,17 @@ class PlanAccessTest extends TestCase
         $this->signInTenant($this->tenant);
         foreach (['produtos', 'fornecedores', 'movimentacoes-de-estoque', 'saldo-de-estoque', 'compras-e-vendas',
             'programa-de-fidelidade', 'cupons', 'assinantes-do-clube', 'relatorios-financeiros'] as $path) {
-            $this->get('/painel/'.$this->tenant->slug.'/'.$path)->assertForbidden();
+            $this->get('/painel/'.$this->tenant->slug.'/'.$path)->assertForbidden()
+                ->assertSee('Módulo não incluído no plano')
+                ->assertSee('Voltar à visão geral');
         }
-        $this->get('/agendar/'.$this->tenant->slug)->assertNotFound();
+        $this->get('/agendar/'.$this->tenant->slug)->assertNotFound()
+            ->assertSee('Agendamento online indisponível')->assertDontSee($this->tenant->name);
+        $this->get('/agendar/empresa-inexistente')->assertNotFound()
+            ->assertSee('Agendamento online indisponível');
+        $this->get('/painel/'.$neighbor->slug.'/produtos')->assertNotFound()
+            ->assertDontSee('Módulo não incluído no plano');
+        $this->getJson('/painel/'.$this->tenant->slug.'/produtos')->assertForbidden();
         $this->postJson(route('company.reports.export', ['tenant' => $this->tenant, 'report' => 'financeiro']), [
             'from' => '2026-12-01', 'until' => '2026-12-31',
         ])->assertForbidden();

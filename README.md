@@ -58,6 +58,12 @@ e [`/agendar/barbearia-central`](http://localhost:8000/agendar/barbearia-central
 Na barra lateral da barbearia, **Relatórios** reúne os relatórios financeiros e gerenciais.
 Em **Empresa**, o atalho para o portal aparece quando ele está disponível.
 
+## Funcionalidades e limites dos planos
+
+No [Painel Master → Planos SaaS](http://localhost:8000/admin/planos), edite o plano e abra **Funcionalidades e limites**. Em **Acesso aos módulos**, marque os recursos que devem ficar bloqueados. Em **Limites de cadastro**, deixe o campo em branco para liberar cadastros sem limite ou informe `0` para impedir novos cadastros.
+
+Ao abrir a página de um módulo bloqueado, a equipe recebe o aviso **Módulo não incluído no plano** e pode voltar à visão geral.
+
 ## Tutorial de acesso para suporte
 
 1. Entre no **Painel Master** e abra **Plataforma → Empresas**.
@@ -115,7 +121,7 @@ O link vence no primeiro limite aplicável entre 48 horas da emissão, o início
 
 | O que aparece | O que conferir |
 |---|---|
-| **404 — Not Found** | Confira o slug, se a empresa está ativa, se o portal foi habilitado e se a assinatura permite acesso ao portal. |
+| **Agendamento online indisponível** | Confira o slug, se a empresa está ativa, se o portal foi habilitado e se a assinatura permite acesso ao portal. |
 | **Ainda não há atendimentos disponíveis para reserva online** | Confira se há uma unidade e um serviço ativos e se pelo menos um profissional ativo está vinculado a um serviço ativo em **Serviços oferecidos**. |
 | **Nenhum horário disponível** após a busca | Confira se o profissional oferece o serviço escolhido e tem um turno ativo naquela unidade e dia da semana. Verifique também bloqueios, reservas existentes e se há tempo livre para a duração do serviço. |
 
