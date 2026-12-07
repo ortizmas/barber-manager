@@ -112,7 +112,7 @@ class CompanySettings extends EditTenantProfile
                         ->minValue(1)
                         ->maxValue(Tenant::MAX_CONFIRMATION_MINUTES)
                         ->suffix('minutos')
-                        ->helperText('Aplica-se a novas reservas do portal. Deixe em branco para continuar sem prazo de confirmação.'),
+                        ->helperText('Aplica-se a novas reservas do portal. Deixe em branco para aplicar o prazo padrão de 120 minutos.'),
                     Toggle::make('public_booking_enabled')
                         ->label('Habilitar reservas pelo portal')
                         ->helperText(fn (): string => route('public-booking.show', ['tenant' => Filament::getTenant()]))

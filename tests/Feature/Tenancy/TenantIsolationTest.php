@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Tenancy;
 
+use App\Enums\Role;
 use App\Exceptions\TenantNotResolvedException;
 use App\Models\Branch;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -127,8 +129,9 @@ class TenantIsolationTest extends TestCase
 
     public function test_middleware_allows_a_master_user_to_act_on_any_tenant(): void
     {
+        $this->seed(RolePermissionSeeder::class);
         $tenant = Tenant::factory()->create(['slug' => 'empresa-master']);
-        $master = User::factory()->create();
+        $master = User::factory()->create()->assignRole(Role::Master->value);
 
         Route::middleware('tenant')
             ->get('/_test/master/{tenant}', fn (): string => (string) app(TenantContext::class)->id());

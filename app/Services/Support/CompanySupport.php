@@ -10,6 +10,8 @@ use App\Services\Subscriptions\TenantTrial;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -34,7 +36,10 @@ class CompanySupport
         $data = Validator::make($data, [
             'user_id' => ['required', 'integer'],
             'reason' => ['required', 'string', 'min:5', 'max:255'],
+            'current_password' => ['required', 'string', 'max:255'],
         ])->validate();
+
+        $this->confirmPassword($master, $data['current_password']);
 
         $user = $tenant->users()->where('is_active', true)->find($data['user_id']);
         if (! $user || ! $user->canAccessTenant($tenant)) {
@@ -58,6 +63,32 @@ class CompanySupport
         $this->clearAuthentication();
         Auth::guard('web')->login($user);
         $this->session->put(self::SESSION_KEY, $support->getKey());
+    }
+
+    public function auditSessionId(int $tenantId, ?int $actorId): ?int
+    {
+        $support = request()->attributes->get(self::SESSION_KEY);
+
+        return $support instanceof SupportSession && $support->tenant_id === $tenantId && $support->user_id === $actorId
+            ? $support->id
+            : null;
+    }
+
+    private function confirmPassword(User $master, #[\SensitiveParameter] string $password): void
+    {
+        $key = 'company-support-password:'.$master->id;
+
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['current_password' => 'Aguarde um minuto antes de tentar novamente.']);
+        }
+
+        RateLimiter::hit($key, 60);
+
+        if (! Hash::check($password, $master->getAuthPassword())) {
+            throw ValidationException::withMessages(['current_password' => 'A senha informada está incorreta.']);
+        }
+
+        RateLimiter::clear($key);
     }
 
     public function current(): ?SupportSession

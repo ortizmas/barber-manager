@@ -2,11 +2,13 @@
 
 use App\Http\Middleware\EnsureCompanySupportSession;
 use App\Http\Middleware\EnsureTenantContext;
+use App\Http\Middleware\SecurityHeaders;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -16,6 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
+        $middleware->trustHosts(at: function (): array {
+            $host = parse_url((string) config('app.url'), PHP_URL_HOST);
+
+            return is_string($host) && $host !== '' ? ['^'.preg_quote($host).'$'] : ['(?!)'];
+        }, subdomains: false);
+
         $middleware->preventRequestForgery(except: ['webhooks/stripe']);
 
         $middleware->web(append: EnsureCompanySupportSession::class);
@@ -25,6 +34,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->respond(fn (Response $response): Response => SecurityHeaders::apply($response, request()));
+
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
             if (! $request->routeIs('public-booking.show', 'public-booking.store') || $request->expectsJson()) {
                 return null;

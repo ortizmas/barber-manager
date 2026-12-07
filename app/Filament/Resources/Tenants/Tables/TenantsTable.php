@@ -18,6 +18,7 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -127,12 +128,14 @@ class TenantsTable
                         ->orderBy('name')->limit(50)->pluck('name', 'id')->all())
                     ->getOptionLabelUsing(fn (Tenant $record, $value): ?string => $record->users()
                         ->where('is_active', true)->whereKey($value)->value('name')),
+                TextInput::make('current_password')->label('Sua senha atual')->password()->required()->maxLength(255),
                 Textarea::make('reason')->label('Motivo do acesso')->required()->minLength(5)->maxLength(255),
             ])
             ->action(function (Action $action, Tenant $record, array $data, Schema $schema): void {
                 try {
                     app(CompanySupport::class)->start($record, $data);
                 } catch (ValidationException $exception) {
+                    $schema->fill([...$data, 'current_password' => null]);
                     throw ValidationException::withMessages(collect($exception->errors())
                         ->mapWithKeys(fn (array $messages, string $field): array => [
                             $schema->getStatePath().'.'.$field => $messages,

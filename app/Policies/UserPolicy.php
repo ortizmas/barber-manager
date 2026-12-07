@@ -43,7 +43,8 @@ class UserPolicy
 
     private function canManage(User $user): bool
     {
-        return $user->isMaster() || $user->can(Permission::UsersManage->value);
+        return $user->is_active && ($user->isMaster()
+            || ($user->tenant_id !== null && $user->can(Permission::UsersManage->value)));
     }
 
     /**

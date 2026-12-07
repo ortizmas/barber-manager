@@ -32,6 +32,8 @@ A configuração de planos separa módulos e limites. Os painéis explicam bloqu
 Seletores pesquisáveis dos painéis e seus filtros exibem opções antes da busca. O portal mostra
 até dez serviços do profissional antes de oferecer busca e expansão.
 
+[Correções da auditoria de segurança](tasks/APPSEC-REMEDIATION.md) implementadas e validadas localmente, com validação operacional pendente. A preparação do ambiente publicado inclui a pré-verificação de segurança e a redação de logs descritas em [Infraestrutura](INFRASTRUCTURE.md).
+
 ## Próximo passo
 
 TASK-080 — Configuração da Hostinger.

@@ -85,7 +85,8 @@ class TenantPolicy
 
     public function forceDelete(User $user, Tenant $tenant): bool
     {
-        return $this->manage($user) && ! SupportSession::query()->whereBelongsTo($tenant)->exists();
+        return $this->manage($user) && ! $tenant->users()->exists()
+            && ! SupportSession::query()->whereBelongsTo($tenant)->exists();
     }
 
     public function forceDeleteAny(User $user): bool

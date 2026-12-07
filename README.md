@@ -68,7 +68,7 @@ Ao abrir a página de um módulo bloqueado, a equipe recebe o aviso **Módulo n�
 
 1. Entre no **Painel Master** e abra **Plataforma → Empresas**.
 2. Na linha da empresa, clique em **Acessar em suporte**.
-3. Selecione um usuário ativo da empresa, informe o motivo do acesso e clique em **Iniciar suporte**.
+3. Selecione um usuário ativo da empresa, informe sua senha atual e o motivo do acesso, e clique em **Iniciar suporte**.
 4. No painel da empresa, use os recursos disponíveis para o usuário selecionado. A faixa **Modo suporte** mostra a conta em uso e o horário de expiração.
 5. Clique em **Encerrar suporte** para retornar à lista de empresas no Master. Após 30 minutos, o acesso expira e é preciso entrar novamente no Master.
 
@@ -106,11 +106,11 @@ No **painel da barbearia**:
 
 ### Prazo para confirmar reservas
 
-Em **Empresa → Configurações da empresa → Agendamento público**, preencha **Prazo para confirmar** em minutos para ativar a reserva provisória em novos agendamentos pelo portal. O cliente verá o vencimento no horário da barbearia. Deixe o campo em branco para usar o fluxo sem prazo.
+Em **Empresa → Configurações da empresa → Agendamento público**, preencha **Prazo para confirmar** em minutos para ativar a reserva provisória em novos agendamentos pelo portal. O cliente verá o vencimento no horário da barbearia. Deixe o campo em branco para usar o prazo padrão de 120 minutos. O portal limita a três reservas pendentes por telefone em cada empresa.
 
 ### Confirme a reserva pelo WhatsApp
 
-1. O cliente pode marcar a autorização de contato pelo WhatsApp ao reservar em um portal com prazo configurado.
+1. O cliente pode marcar a autorização de contato pelo WhatsApp ao reservar pelo portal.
 2. Na **Agenda**, localize a reserva com **Aguardando confirmação** e clique em **Gerar link**.
 3. Com a autorização registrada, clique em **Abrir no WhatsApp**, confira a mensagem preenchida e envie pelo WhatsApp. Também é possível copiar o link para compartilhar com o cliente.
 4. O cliente abre o link e clica em **Confirmar agendamento**. A Agenda passa a mostrar **Confirmado**.

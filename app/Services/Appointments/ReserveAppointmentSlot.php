@@ -54,7 +54,7 @@ class ReserveAppointmentSlot
     }
 
     /** @param array{professional_id: int, starts_at: CarbonImmutable, ends_at: CarbonImmutable} $slot */
-    public function create(int $branchId, int $customerId, Service $service, array $slot, ?CarbonImmutable $confirmationDueAt = null): Appointment
+    public function create(int $branchId, int $customerId, Service $service, array $slot, ?CarbonImmutable $confirmationDueAt = null, ?string $publicContactKey = null): Appointment
     {
         return Appointment::query()->create([
             'branch_id' => $branchId,
@@ -64,6 +64,7 @@ class ReserveAppointmentSlot
             'starts_at' => $slot['starts_at'],
             'ends_at' => $slot['ends_at'],
             'public_booking_confirmation_due_at' => $confirmationDueAt,
+            'public_booking_contact_key' => $publicContactKey,
             'price' => $service->price,
             'currency' => app(TenantContext::class)->get()->currency,
         ]);

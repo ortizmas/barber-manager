@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['branch_id', 'customer_id', 'professional_id', 'service_id', 'starts_at', 'ends_at', 'status', 'price', 'currency', 'public_booking_confirmation_due_at'])]
-#[Hidden(['confirmation_token_hash', 'confirmation_expires_at'])]
+#[Fillable(['branch_id', 'customer_id', 'professional_id', 'service_id', 'starts_at', 'ends_at', 'status', 'price', 'currency', 'public_booking_confirmation_due_at', 'public_booking_contact_key'])]
+#[Hidden(['confirmation_token_hash', 'confirmation_expires_at', 'public_booking_contact_key'])]
 class Appointment extends Model
 {
     use BelongsToTenant;

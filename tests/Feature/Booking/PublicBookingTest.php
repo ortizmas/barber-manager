@@ -114,7 +114,7 @@ class PublicBookingTest extends TestCase
         ]);
 
         $response->assertRedirect($this->url())->assertSessionHas('booking-created', true);
-        $this->get($this->url())->assertOk()->assertSee('Agendamento registrado')
+        $this->get($this->url())->assertOk()->assertSee('Aguardando confirmação')
             ->assertDontSee('Cliente Visitante')->assertDontSee('11987654321');
 
         $context = app(TenantContext::class);
@@ -123,7 +123,7 @@ class PublicBookingTest extends TestCase
             $this->assertSame($this->tenant->id, $appointment->tenant_id);
             $this->assertSame($selection['professional_id'], $appointment->professional_id);
             $this->assertSame(AppointmentStatus::Scheduled, $appointment->status);
-            $this->assertNull($appointment->public_booking_confirmation_due_at);
+            $this->assertSame('2026-12-07 12:59:00', $appointment->public_booking_confirmation_due_at->toDateTimeString());
             $this->assertSame('45.50', $appointment->price);
             $this->assertSame('2026-12-07 13:30:00', $appointment->ends_at->toDateTimeString());
             $this->assertSame('Cliente Visitante', $appointment->customer->name);
@@ -181,6 +181,23 @@ class PublicBookingTest extends TestCase
             'tenant_id' => $this->tenant->id, 'previous_status' => 'scheduled', 'new_status' => 'expired', 'actor_id' => null,
         ]);
         $this->get($this->url($selection))->assertOk()->assertDontSee($slot, false);
+    }
+
+    public function test_pending_reservations_are_limited_for_equivalent_phone_formats(): void
+    {
+        config(['security.max_pending_bookings_per_contact' => 1]);
+        $first = $this->catalogue($this->tenant, 'Local');
+        $second = $this->catalogue($this->tenant, 'Segundo');
+        $this->post($this->url(), $this->bookingData($first))->assertRedirect();
+
+        $secondBooking = array_replace($this->bookingData($second), ['phone' => '+55 11 98765-4321']);
+        $this->postJson($this->url(), $secondBooking)->assertUnprocessable()->assertJsonValidationErrors('phone');
+        $this->assertDatabaseCount('appointments', 1);
+
+        $this->travel(59)->minutes();
+        $secondBooking['starts_at'] = '2026-12-07T13:15:00+00:00';
+        $this->post($this->url(), $secondBooking)->assertRedirect();
+        $this->assertDatabaseCount('appointments', 2);
     }
 
     public function test_whatsapp_opt_in_requires_a_number_that_can_be_used_for_the_message(): void

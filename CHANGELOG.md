@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Segurança — perfil Master explícito, MFA no painel global, reautenticação no suporte, auditoria de ações assistidas e limites de reservas provisórias.
+
 - Seletores pesquisáveis e filtros exibem opções ao abrir. No portal, até dez serviços aparecem após selecionar o profissional.
 
 - Configuração de planos separa módulos bloqueados e limites de cadastro. A tentativa de abrir um módulo bloqueado exibe uma explicação, e o portal indisponível orienta o cliente a procurar a barbearia.

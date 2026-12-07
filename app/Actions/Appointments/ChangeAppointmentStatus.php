@@ -5,6 +5,7 @@ namespace App\Actions\Appointments;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Tenant;
+use App\Services\Support\CompanySupport;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -122,6 +123,7 @@ class ChangeAppointmentStatus
         $change = $record->statusChanges()->create([
             'branch_id' => $record->branch_id,
             'actor_id' => $actorId,
+            'support_session_id' => app(CompanySupport::class)->auditSessionId($record->tenant_id, $actorId),
             'previous_status' => $previous,
             'new_status' => $target,
             'occurred_at' => $now,

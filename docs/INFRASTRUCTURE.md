@@ -78,3 +78,59 @@ Enquanto não confirmado, **não** afirmar limites de capacidade da hospedagem. 
 ## Backup e recuperação
 
 O [procedimento de backup e restauração](BACKUP_RESTORE.md) cobre dump PostgreSQL, verificação SHA-256, recuperação em banco isolado e cópia dos discos locais. A frequência, a retenção e o armazenamento externo serão definidos no ambiente de produção.
+
+## Pré-verificação de segurança da publicação
+
+Execute `php artisan security:check-production` no ambiente que será publicado, usando as
+credenciais de execução da aplicação. O comando só consulta configuração e metadados do
+PostgreSQL. Ele verifica ambiente, HTTPS em `APP_URL`, debug, cookies e privilégios elevados da
+conta de banco. Configure o domínio público exato em `APP_URL`, use `APP_DEBUG=false`,
+`SESSION_SECURE_COOKIE=true` e mantenha `public/` como raiz web. Em conexões PostgreSQL remotas,
+configure TLS com verificação do servidor usando `DB_SSLMODE=verify-full` e uma CA confiável.
+
+Use uma role de migração proprietária do esquema e uma role de execução com acesso apenas aos
+objetos da aplicação. O exemplo abaixo pressupõe roles já provisionadas pelo DBA e deve ser
+adaptado ao banco dedicado. Configure credenciais separadamente com o provedor.
+
+```sql
+GRANT USAGE ON SCHEMA public TO barber_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO barber_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO barber_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE barber_migrator IN SCHEMA public
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO barber_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE barber_migrator IN SCHEMA public
+    GRANT USAGE, SELECT ON SEQUENCES TO barber_app;
+```
+
+Mantenha a conta `barber_app` sem propriedade sobre o banco, sem permissão de criar objetos no esquema e sem `SUPERUSER`, `CREATEDB`, `CREATEROLE`, `REPLICATION` e
+`BYPASSRLS`, sem participação em roles de administração. Use a conta de migrações somente
+durante a implantação. Valide as permissões efetivas e o isolamento em homologação.
+
+### Ativação do segundo fator no Master
+
+A MFA por aplicativo é obrigatória no painel Master em produção. Antes da abertura pública,
+valide o cadastro dos administradores com o perfil Master, configure seus autenticadores e
+guarde os códigos de recuperação em um local seguro. Invalide as sessões administrativas que
+foram criadas antes da ativação e confira o acesso em homologação.
+
+### Redação de links sensíveis
+
+Configure proxy, servidor web e serviços de observabilidade para não armazenar query strings
+nem segmentos com tokens de convite, confirmação e recuperação de senha. No Nginx, por exemplo,
+substitua o formato de acesso do virtual host por um formato com caminho redigido:
+
+```nginx
+map $uri $barber_audit_path {
+    ~^/convite/                         /convite/[redigido];
+    ~^/confirmar-agendamento/           /confirmar-agendamento/[redigido];
+    ~^/(admin|painel)/password-reset/    /password-reset/[redigido];
+    default                             $uri;
+}
+
+log_format barber_redacted '$remote_addr $request_method $barber_audit_path $status';
+```
+
+Defina `access_log` no virtual host usando `barber_redacted` e confirme que formatos anteriores
+não gravam as mesmas requisições. Aplique a mesma redação em logs de erros, no CDN e no APM,
+sem registrar o corpo de formulários de autenticação. Confirme a redação com links fictícios em
+homologação. O exemplo depende de configuração do servidor e não é ativado pelo Laravel.

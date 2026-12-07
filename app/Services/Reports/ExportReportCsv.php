@@ -5,6 +5,7 @@ namespace App\Services\Reports;
 use App\Enums\FinancialCategoryType;
 use App\Enums\Permission;
 use App\Enums\ReportExportType;
+use App\Services\Support\CompanySupport;
 use App\Support\Tenancy\TenantContext;
 use Generator;
 use Illuminate\Support\Facades\DB;
@@ -33,9 +34,13 @@ class ExportReportCsv
         $filters = $service->validateFilters($filters);
         $report = $service->handle($filters, paginate: false);
 
+        $tenantId = app(TenantContext::class)->id();
+        $actorId = auth()->id();
+
         DB::table('report_exports')->insert([
-            'tenant_id' => app(TenantContext::class)->id(),
-            'user_id' => auth()->id(),
+            'tenant_id' => $tenantId,
+            'user_id' => $actorId,
+            'support_session_id' => app(CompanySupport::class)->auditSessionId($tenantId, $actorId),
             'type' => $type->value,
             'filters' => json_encode($filters, JSON_THROW_ON_ERROR),
             'requested_at' => now('UTC'),

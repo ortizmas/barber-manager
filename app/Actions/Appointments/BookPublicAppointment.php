@@ -2,6 +2,7 @@
 
 namespace App\Actions\Appointments;
 
+use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\Service;
@@ -11,6 +12,7 @@ use App\Support\Tenancy\TenantContext;
 use App\Support\WhatsApp\ClickToChat;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -47,9 +49,10 @@ class BookPublicAppointment
                     throw ValidationException::withMessages(['service_id' => 'Selecione um serviço disponível.']);
                 }
 
+                $contactKey = $this->reserveContactQuota($current, $phone);
                 $slot = $this->reservation->requirePublicSlot($branchId, $serviceId, $professionalId, $startsAt);
                 $confirmationDueAt = $this->confirmationDueAt($current, $slot['starts_at']);
-                $allowWhatsApp = $confirmationDueAt !== null && $whatsappConsent;
+                $allowWhatsApp = $whatsappConsent;
 
                 if ($allowWhatsApp && ClickToChat::normalizePhone($phone) === null) {
                     throw ValidationException::withMessages(['phone' => 'Informe um telefone com DDD ou um número internacional com DDI e sinal de + para contato pelo WhatsApp.']);
@@ -59,7 +62,7 @@ class BookPublicAppointment
                 $customer->whatsapp_consented_at = $allowWhatsApp ? now('UTC') : null;
                 $customer->saveOrFail();
 
-                $appointment = $this->reservation->create($branchId, $customer->id, $service, $slot, $confirmationDueAt);
+                $appointment = $this->reservation->create($branchId, $customer->id, $service, $slot, $confirmationDueAt, $contactKey);
                 $this->notifications->handle($appointment, 'Novo agendamento pelo portal');
 
                 return $appointment;
@@ -67,15 +70,32 @@ class BookPublicAppointment
         });
     }
 
-    private function confirmationDueAt(Tenant $tenant, CarbonImmutable $startsAt): ?CarbonImmutable
+    private function reserveContactQuota(Tenant $tenant, string $phone): string
     {
-        if ($tenant->public_booking_confirmation_minutes === null) {
-            return null;
+        $contact = ClickToChat::normalizePhone($phone) ?? preg_replace('/\D/', '', $phone);
+        $key = hash_hmac('sha256', $tenant->id.':'.$contact, config('app.key'));
+
+        DB::selectOne('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['public-booking-contact:'.$key]);
+
+        $pending = Appointment::query()
+            ->where('public_booking_contact_key', $key)
+            ->where('status', AppointmentStatus::Scheduled)
+            ->where('public_booking_confirmation_due_at', '>', now('UTC'))
+            ->count();
+
+        if ($pending >= config('security.max_pending_bookings_per_contact')) {
+            throw ValidationException::withMessages(['phone' => 'Este telefone já atingiu o limite de reservas pendentes. Confirme uma reserva existente ou fale com a barbearia.']);
         }
 
+        return $key;
+    }
+
+    private function confirmationDueAt(Tenant $tenant, CarbonImmutable $startsAt): CarbonImmutable
+    {
+        $minutes = $tenant->public_booking_confirmation_minutes ?? config('security.public_booking_confirmation_minutes');
         $now = CarbonImmutable::now('UTC');
         $dueAt = min(
-            $now->addMinutes($tenant->public_booking_confirmation_minutes),
+            $now->addMinutes($minutes),
             $startsAt->utc()->subMinute(),
         );
 

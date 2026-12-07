@@ -47,6 +47,16 @@ class CompanySupportTest extends TestCase
         $this->assertAuthenticatedAs($owner);
 
         $this->get('/painel/'.$tenant->slug)->assertOk()->assertSee('Encerrar suporte');
+        $this->post(route('company.reports.export', ['tenant' => $tenant, 'report' => 'gerencial']), [
+            'from' => now()->toDateString(),
+            'until' => now()->toDateString(),
+            'grouping' => 'professional',
+        ])->assertOk();
+        $this->assertDatabaseHas('report_exports', [
+            'tenant_id' => $tenant->id,
+            'user_id' => $owner->id,
+            'support_session_id' => $support->id,
+        ]);
         $this->get('/painel/'.$other->slug)->assertNotFound();
         $this->get('/admin/tenants')->assertForbidden();
         $this->updatePage($masterPage, ListTenants::class, [])->assertForbidden();
@@ -97,11 +107,30 @@ class CompanySupportTest extends TestCase
                 ->callAction(TestAction::make('support')->table($tenant), data: [
                     'user_id' => $user->id,
                     'reason' => 'Revisar configurações',
+                    'current_password' => 'password',
                 ])
                 ->assertHasErrors();
         }
 
         $this->assertDatabaseCount('support_sessions', 0);
+    }
+
+    public function test_support_requires_the_current_master_password(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $owner = User::factory()->forTenant($tenant)->create();
+        $master = $this->master();
+        $this->actingAs($master)->get('/admin/tenants')->assertOk();
+
+        Livewire::test(ListTenants::class)
+            ->callAction(TestAction::make('support')->table($tenant), data: [
+                'user_id' => $owner->id,
+                'reason' => 'Revisar configurações',
+                'current_password' => 'senha-incorreta',
+            ])->assertHasErrors();
+
+        $this->assertAuthenticatedAs($master);
+        $this->assertDatabaseEmpty('support_sessions');
     }
 
     public function test_support_inherits_the_selected_users_permissions(): void
@@ -128,6 +157,7 @@ class CompanySupportTest extends TestCase
             ->callAction(TestAction::make('support')->table($tenant), data: [
                 'user_id' => $user->id,
                 'reason' => 'Verificar o acesso à agenda',
+                'current_password' => 'password',
             ])->assertHasErrors();
 
         $this->assertAuthenticatedAs($master);
@@ -180,6 +210,7 @@ class CompanySupportTest extends TestCase
             ->callAction(TestAction::make('support')->table($tenant), data: [
                 'user_id' => $user->id,
                 'reason' => 'Verificar o acesso à agenda',
+                'current_password' => 'password',
             ])->assertHasNoErrors()->assertRedirect('/painel/'.$tenant->slug);
     }
 }

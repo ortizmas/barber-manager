@@ -64,12 +64,14 @@ class BranchPolicy
 
     private function canView(User $user): bool
     {
-        return $user->isMaster() || $user->can(Permission::BranchesView->value);
+        return $user->is_active && ($user->isMaster()
+            || ($user->tenant_id !== null && $user->can(Permission::BranchesView->value)));
     }
 
     private function canManage(User $user): bool
     {
-        return $user->isMaster() || $user->can(Permission::BranchesManage->value);
+        return $user->is_active && ($user->isMaster()
+            || ($user->tenant_id !== null && $user->can(Permission::BranchesManage->value)));
     }
 
     /**

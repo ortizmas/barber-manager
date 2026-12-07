@@ -13,12 +13,12 @@ class UserTenantLinkTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_default_user_is_a_master_user(): void
+    public function test_a_user_without_a_company_does_not_receive_master_access(): void
     {
         $user = User::factory()->create();
 
         $this->assertNull($user->tenant_id);
-        $this->assertTrue($user->isMaster());
+        $this->assertFalse($user->isMaster());
         $this->assertNull($user->tenant);
     }
 
