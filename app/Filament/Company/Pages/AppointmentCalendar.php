@@ -85,6 +85,11 @@ class AppointmentCalendar extends Page
         return Gate::allows('viewAny', Appointment::class);
     }
 
+    public static function canBook(): bool
+    {
+        return static::canAccess() && Gate::allows('create', Appointment::class) && Gate::allows('viewAny', WorkSchedule::class);
+    }
+
     public function mount(): void
     {
         $this->date = CarbonImmutable::now($this->timezone)->toDateString();
@@ -190,7 +195,7 @@ class AppointmentCalendar extends Page
             Action::make('book')
                 ->label('Novo agendamento')
                 ->icon(Heroicon::OutlinedPlus)
-                ->authorize(fn (): bool => Gate::allows('create', Appointment::class) && Gate::allows('viewAny', WorkSchedule::class))
+                ->authorize(fn (): bool => static::canBook())
                 ->fillForm(fn (): array => ['date' => $this->date])
                 ->modalHeading('Novo agendamento')
                 ->modalSubmitActionLabel('Agendar')

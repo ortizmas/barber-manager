@@ -38,6 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->viteTheme('resources/css/filament/theme.css')
             ->maxContentWidth(Width::Full)
+            ->sidebarWidth('17.5rem')
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
                 NavigationGroup::make('Plataforma')->icon(Heroicon::OutlinedBuildingOffice2)->collapsible(),

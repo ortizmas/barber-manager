@@ -82,6 +82,7 @@ class AppPanelProvider extends PanelProvider
             ])
             ->viteTheme('resources/css/filament/theme.css')
             ->maxContentWidth(Width::Full)
+            ->sidebarWidth('17.5rem')
             ->sidebarCollapsibleOnDesktop()
             ->tenant(Tenant::class, 'slug')
             ->tenantProfile(CompanySettings::class)

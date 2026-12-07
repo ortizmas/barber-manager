@@ -124,6 +124,8 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 
 ## Ajustes adicionais
 
+- [Revisão de UI/UX dos painéis](UI_DESIGN_SYSTEM.md#padrões-dos-painéis) — `COMPLETED`.
+
 - [Acesso do Master em modo suporte](tasks/ADMIN-SUPPORT.md) — `COMPLETED`.
 
 ## Confirmação de reservas pelo portal

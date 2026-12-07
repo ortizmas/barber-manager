@@ -49,6 +49,16 @@ class CustomerPanelTest extends TestCase
         $this->assertFalse(app(TenantContext::class)->has());
     }
 
+    public function test_empty_search_results_explain_how_to_return_to_the_list(): void
+    {
+        $this->signIn(Role::Manager);
+        $page = $this->get('/painel/'.$this->tenant->slug.'/clientes')->assertOk()
+            ->assertDontSee('Ajuste a busca ou remova os filtros');
+
+        $this->updatePage($page, ListCustomers::class, ['tableSearch' => 'Busca sem resultado'])
+            ->assertOk()->assertSee('Ajuste a busca ou remova os filtros');
+    }
+
     public function test_manager_can_create_and_edit_a_customer_but_cannot_change_ownership(): void
     {
         $this->signIn(Role::Manager);

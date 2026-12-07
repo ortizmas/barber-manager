@@ -69,8 +69,9 @@ class ServiceResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Nome do serviço')
             ->columns([
-                TextColumn::make('name')->label('Nome')->searchable()->sortable(),
+                TextColumn::make('name')->label('Nome')->weight('semibold')->searchable()->sortable(),
                 TextColumn::make('category.name')->label('Categoria'),
                 TextColumn::make('price')->label('Preço')->sortable()->money(
                     currency: fn (): string => app(TenantContext::class)->get()?->currency ?? 'BRL',

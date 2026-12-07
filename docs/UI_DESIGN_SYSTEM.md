@@ -51,6 +51,29 @@ dos painéis).
 
 A paleta parte do verde, do quase preto e do cinza claro usados no site da marca. [Flexcod](https://flexcod.com/)
 
+### Padrões dos painéis
+
+Os painéis usam [components.css](../resources/css/filament/components.css) para superfícies,
+bordas, raios, espaçamento, foco e contraste nos modos claro e escuro. [theme.css](../resources/css/filament/theme.css)
+compõe os tokens Flexcod, os componentes e o estilo da sidebar. Use os controles e estados do Filament
+ao criar telas novas. A referência visual foi a hierarquia de navegação, busca e indicadores da
+[TailAdmin](https://demo.tailadmin.com/).
+
+| Componente | Padrão |
+|---|---|
+| Sidebar e cabeçalho | Sidebar de 17,5 rem no desktop. Manter contexto de empresa e item ativo visíveis. Busca global no topo e busca de registros dentro da lista. |
+| Dashboard | Alinhar valores e títulos de KPIs. Usar a ação mais frequente como CTA do cabeçalho, condicionada à permissão. |
+| Formulários e detalhes | Agrupar campos por finalidade. Usar a mesma superfície de seções e uma largura confortável de leitura em cadastros e edições. |
+| Tabelas e filtros | Destacar o nome do registro, identificar a busca e manter a rolagem horizontal na lista quando necessário. Quando a busca não retornar dados, orientar como voltar aos resultados. |
+| Ações, modais e alertas | Usar ações nativas para manter validação, estados de carregamento e confirmação. Diferenciar a ação principal e preservar o foco pelo teclado. |
+| Paginação | Usar os controles nativos e destacar a página selecionada. |
+
+O diagnóstico comparou Dashboard, Agenda, listas, formulários e configurações. A busca global e a
+busca local se confundiam, os valores dos KPIs variavam de posição com a quebra dos rótulos e o
+cadastro de clientes misturava identificação com autorizações. A revisão visual usou telas do
+Filament renderizadas com dados de teste, em desktop, tablet de 768 px e celular de 360 px.
+A suíte PostgreSQL passou com 366 testes e 2695 asserções. O build e o Pint passaram.
+
 ## 4. Acessibilidade e responsividade
 
 - Garantir contraste adequado (AA) ao combinar texto e superfícies.

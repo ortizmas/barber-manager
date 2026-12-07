@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Http\Middleware\EnsureTenantContext;
 use App\Support\Tenancy\TenantContext;
 use Filament\Support\Facades\FilamentView;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Table::configureUsing(fn (Table $table) => $table
+            ->searchPlaceholder('Pesquisar nesta lista')
+            ->emptyStateIcon(Heroicon::OutlinedRectangleStack)
+            ->emptyStateDescription(fn (HasTable $livewire): ?string => $livewire->getTable()->getFilterIndicators() === []
+                ? null
+                : 'Ajuste a busca ou remova os filtros para ver mais resultados.'));
+
         FilamentView::registerRenderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.support.banner'));
 
         Livewire::setUpdateRoute(fn ($handle, $path) => Route::post($path, $handle)

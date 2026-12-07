@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Tema administrativo compartilhado com ações principais nos dashboards, indicadores alinhados e padrões de navegação, formulários e tabelas nos modos claro e escuro.
+
 - TASK-086 — Reservas provisórias vencidas liberam o horário automaticamente. A Agenda mantém a reserva com estado Expirado e histórico auditável.
 
 - TASK-085 — Agenda exibe prazos de confirmação e permite compartilhar pelo WhatsApp um link com validade limitada pelo prazo da reserva.

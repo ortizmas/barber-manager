@@ -107,7 +107,7 @@ class PanelThemeTest extends TestCase
         $base = '/painel/'.$tenant->slug;
 
         $company = $this->actingAs($barber)->get($base)->assertOk()
-            ->assertSee('Visão geral da barbearia')->assertSee('Acesso rápido');
+            ->assertSee('Visão geral da barbearia')->assertSee('Acesso rápido')->assertDontSee('Novo agendamento');
         $document = HTMLDocument::createFromString($company->getContent(), LIBXML_NOERROR);
         $shortcuts = $document->querySelector('.fi-wi-quick-access');
         $this->assertNotNull($shortcuts);
@@ -117,9 +117,14 @@ class PanelThemeTest extends TestCase
         $this->assertNull($document->querySelector('.fi-main-sidebar [data-group-label="Relatórios"]'));
         $this->assertNotNull($document->querySelector('.fi-main-sidebar a[href$="/agendar/'.$tenant->slug.'"][target="_blank"]'));
 
+        $owner = User::factory()->forTenant($tenant)->create()->assignRole(Role::Owner->value);
+        $this->actingAs($owner)->get($base)->assertOk()
+            ->assertSee('Novo agendamento')
+            ->assertSee($base.'/agenda?action=book');
+
         $master = User::factory()->create()->assignRole(Role::Master->value);
         $platform = $this->actingAs($master)->get('/admin')->assertOk()
-            ->assertSee('Visão geral da plataforma')->assertSee('Acesso rápido');
+            ->assertSee('Visão geral da plataforma')->assertSee('Acesso rápido')->assertSee('Criar empresa');
         $document = HTMLDocument::createFromString($platform->getContent(), LIBXML_NOERROR);
         $shortcuts = $document->querySelector('.fi-wi-quick-access');
         $this->assertNotNull($shortcuts?->querySelector('a[href$="/admin/assinaturas"]'));

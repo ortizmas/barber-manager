@@ -44,7 +44,7 @@ class CustomerResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Cadastro')
+            Section::make('Dados do cliente')
                 ->columnSpanFull()
                 ->columns(2)
                 ->schema([
@@ -52,6 +52,11 @@ class CustomerResource extends Resource
                     TextInput::make('phone')->label('Telefone')->tel()->maxLength(ContactDetails::PHONE_MAX_LENGTH),
                     TextInput::make('email')->label('E-mail')->email()->maxLength(ContactDetails::EMAIL_MAX_LENGTH),
                     Toggle::make('is_active')->label('Ativo')->default(true),
+                ]),
+            Section::make('Autorizações de contato')
+                ->columnSpanFull()
+                ->columns(2)
+                ->schema([
                     Toggle::make('whatsapp_consent')->label('Cliente autorizou contato pelo WhatsApp')
                         ->default(false)
                         ->formatStateUsing(fn (?Customer $record): bool => $record?->whatsapp_consented_at !== null)
@@ -67,8 +72,9 @@ class CustomerResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Buscar clientes')
             ->columns([
-                TextColumn::make('name')->label('Nome')->searchable()->sortable(),
+                TextColumn::make('name')->label('Nome')->weight('semibold')->searchable()->sortable(),
                 TextColumn::make('phone')->label('Telefone')->searchable(),
                 TextColumn::make('email')->label('E-mail')->searchable()->toggleable(),
                 IconColumn::make('is_active')->label('Ativo')->boolean(),

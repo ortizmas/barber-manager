@@ -31,9 +31,11 @@ class TenantsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Buscar empresas')
             ->columns([
                 TextColumn::make('name')
                     ->label('Empresa')
+                    ->weight('semibold')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('slug')

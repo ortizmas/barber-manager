@@ -1,0 +1,240 @@
+/* Shared panel components. Keep Filament's layout, semantics and states. */
+.fi-body {
+    --bm-panel-canvas: var(--color-canvas);
+    --bm-panel-surface: var(--color-surface);
+    --bm-panel-subtle: #f6f8f6;
+    --bm-panel-border: #dce5de;
+    --bm-panel-muted: var(--color-muted);
+    --bm-panel-accent: var(--color-brand-700);
+    --bm-panel-accent-soft: var(--color-brand-50);
+    --bm-panel-radius: 0.875rem;
+    --bm-control-radius: 0.625rem;
+    --bm-control-height: 2.5rem;
+    --bm-panel-gutter: clamp(1rem, 2.5vw, 2rem);
+
+    background-color: var(--bm-panel-canvas);
+}
+
+.dark .fi-body {
+    --bm-panel-canvas: #101411;
+    --bm-panel-surface: #191e1a;
+    --bm-panel-subtle: #212823;
+    --bm-panel-border: #344139;
+    --bm-panel-muted: #aebbb0;
+    --bm-panel-accent: var(--color-brand-300);
+    --bm-panel-accent-soft: #233b2a;
+}
+
+.fi-body .fi-topbar {
+    padding-inline: var(--bm-panel-gutter);
+    border-block-end: 1px solid var(--bm-panel-border);
+    background: var(--bm-panel-surface);
+    box-shadow: none;
+}
+
+.fi-body .fi-topbar-end {
+    min-inline-size: 0;
+    gap: clamp(0.5rem, 2vw, 1rem);
+}
+
+.fi-body .fi-topbar .fi-global-search-field {
+    inline-size: clamp(8rem, 24vw, 20rem);
+    max-inline-size: 100%;
+}
+
+.fi-body .fi-topbar .fi-global-search-field .fi-input-wrp {
+    background-color: var(--bm-panel-subtle);
+}
+
+.fi-body .fi-main {
+    padding-inline: var(--bm-panel-gutter);
+}
+
+.fi-body .fi-header {
+    align-items: flex-end;
+    gap: 0.875rem;
+}
+
+.fi-body .fi-header-heading {
+    font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+}
+
+.fi-body .fi-header-subheading {
+    margin-block-start: 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--bm-panel-muted);
+}
+
+.fi-body .fi-header .fi-breadcrumbs,
+.fi-body .fi-header .fi-breadcrumbs ol {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}
+
+.fi-body .fi-header .fi-breadcrumbs ol {
+    flex-wrap: wrap;
+}
+
+.fi-body :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-page-content > .fi-sc {
+    max-inline-size: 72rem;
+}
+
+.fi-body :is(.fi-section:not(.fi-section-not-contained), .fi-ta-ctn, .fi-wi-stats-overview-stat, .fi-no-notification) {
+    --tw-ring-color: var(--bm-panel-border);
+
+    border-radius: var(--bm-panel-radius);
+    background-color: var(--bm-panel-surface);
+    box-shadow: 0 0 0 1px var(--bm-panel-border);
+}
+
+.fi-body :is(.fi-section-header-heading, .fi-modal-heading, .fi-ta-empty-state-heading) {
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.fi-body :is(.fi-section-header-description, .fi-modal-description, .fi-ta-empty-state-description, .fi-in-entry-label) {
+    color: var(--bm-panel-muted);
+}
+
+.fi-body .fi-wi-stats-overview-stat {
+    padding: clamp(0.875rem, 2vw, 1.375rem);
+}
+
+.fi-body .fi-wi-stats-overview-stat-label-ctn {
+    display: grid;
+    justify-items: start;
+    gap: 0.625rem;
+    align-content: start;
+    grid-template-rows: auto minmax(2.375rem, auto);
+}
+
+.fi-body .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
+    box-sizing: content-box;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    padding: 0.4375rem;
+    border-radius: var(--bm-control-radius);
+    color: var(--bm-panel-accent);
+    background-color: var(--bm-panel-accent-soft);
+}
+
+.fi-body .fi-wi-stats-overview-stat-label {
+    color: var(--bm-panel-muted);
+    line-height: 1.3;
+}
+
+.fi-body .fi-wi-stats-overview-stat-value {
+    font-size: clamp(1.625rem, 1.15rem + 1vw, 2.25rem);
+    line-height: 1.15;
+}
+
+.fi-body a.fi-wi-stats-overview-stat:hover {
+    box-shadow: 0 0 0 1px var(--bm-panel-accent);
+}
+
+.fi-body .fi-input-wrp {
+    border-radius: var(--bm-control-radius);
+}
+
+.fi-body .fi-input-wrp:not(.fi-invalid, .fi-disabled) {
+    --tw-ring-color: var(--bm-panel-border);
+}
+
+.fi-body .fi-input-wrp:not(.fi-invalid, .fi-disabled):focus-within {
+    --tw-ring-color: var(--bm-panel-accent);
+}
+
+.fi-body .fi-fo-field-label-content {
+    font-weight: 600;
+}
+
+.fi-body .fi-btn:not(.fi-size-xs, .fi-size-sm) {
+    min-block-size: var(--bm-control-height);
+    border-radius: var(--bm-control-radius);
+}
+
+.fi-body :is(.fi-btn, .fi-icon-btn, .fi-link, .fi-pagination-item-btn, a.fi-wi-stats-overview-stat):focus-visible {
+    outline: 2px solid var(--bm-panel-accent);
+    outline-offset: 2px;
+}
+
+.fi-body .fi-ta-header-toolbar {
+    gap: 0.625rem 1rem;
+    border-color: var(--bm-panel-border);
+    padding-block: 0.875rem;
+}
+
+.fi-body .fi-ta-header-cell {
+    background-color: var(--bm-panel-subtle);
+}
+
+.fi-body .fi-ta-empty-state {
+    padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.fi-body .fi-ta-empty-state-icon-bg {
+    background-color: var(--bm-panel-accent-soft);
+}
+
+.fi-body .fi-ta-empty-state-icon-bg .fi-icon {
+    color: var(--bm-panel-accent);
+}
+
+.fi-body .fi-pagination {
+    row-gap: 0.625rem;
+}
+
+.fi-body .fi-pagination-item.fi-active .fi-pagination-item-btn {
+    background-color: var(--bm-panel-accent-soft);
+}
+
+.fi-body .fi-modal-window {
+    --tw-ring-color: var(--bm-panel-border);
+
+    background-color: var(--bm-panel-surface);
+}
+
+.fi-body .fi-modal:not(.fi-modal-slide-over, .fi-width-screen) .fi-modal-window {
+    border-radius: var(--bm-panel-radius);
+}
+
+.fi-body .fi-modal-footer {
+    padding-block-start: 1rem;
+}
+
+.fi-body .fi-no-notification-title {
+    font-weight: 650;
+}
+
+@media (max-width: 40rem) {
+    .fi-body .fi-header {
+        align-items: stretch;
+    }
+
+    .fi-body .fi-ta-header-toolbar > * {
+        min-inline-size: 0;
+        gap: 0.625rem;
+    }
+
+    .fi-body .fi-ta-header-toolbar > :nth-child(2) {
+        flex: 1 1 12rem;
+    }
+
+    .fi-body .fi-ta-header-toolbar .fi-ta-search-field {
+        min-inline-size: 0;
+        flex: 1 1 10rem;
+    }
+
+    .fi-body .fi-topbar .fi-icon-btn,
+    .fi-body .fi-header-actions-ctn .fi-btn {
+        min-block-size: 2.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-body :is(.fi-input-wrp, .fi-ta-row, .fi-btn) {
+        transition: none;
+    }
+}

@@ -10,6 +10,7 @@
  */
 @import '../../../vendor/filament/filament/resources/css/theme.css';
 @import '../tokens.css';
+@import './components.css';
 
 @source '../../../app/Filament/**/*';
 @source '../../../resources/views/filament/**/*';
@@ -27,12 +28,6 @@
     --bm-sidebar-ring: rgb(255 255 255 / 0.1);
     --bm-sidebar-active-bg: color-mix(in srgb, var(--color-brand-400) 16%, transparent);
     --bm-sidebar-active-fg: var(--color-brand-400);
-
-    background-color: var(--color-canvas);
-}
-
-.dark .fi-body {
-    background-color: #101411;
 }
 
 /* ---------------------------------------------------------------------------
@@ -205,10 +200,6 @@
     border-radius: 999px;
     background-color: var(--bm-sidebar-active-fg);
     content: "";
-}
-
-.fi-body .fi-topbar {
-    border-block-end: 1px solid color-mix(in srgb, var(--color-brand-500) 12%, transparent);
 }
 
 .fi-body .fi-main-sidebar .fi-sidebar-group-btn,
