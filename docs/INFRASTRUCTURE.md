@@ -108,7 +108,10 @@ durante a implantação. Valide as permissões efetivas e o isolamento em homolo
 
 ### Ativação do segundo fator no Master
 
-A MFA por aplicativo é obrigatória no painel Master em produção. Antes da abertura pública,
+A MFA por aplicativo é obrigatória no painel Master em produção (`APP_ENV=production`). Nos
+demais ambientes ela é opcional: cada conta Master pode ativá-la ou desativá-la em **Perfil**,
+e o código só é pedido a quem ativou. Para exigi-la em homologação, defina
+`MASTER_MFA_REQUIRED=true`. Antes da abertura pública,
 valide o cadastro dos administradores com o perfil Master, configure seus autenticadores e
 guarde os códigos de recuperação em um local seguro. Invalide as sessões administrativas que
 foram criadas antes da ativação e confira o acesso em homologação.

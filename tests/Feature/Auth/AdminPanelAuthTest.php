@@ -65,6 +65,40 @@ class AdminPanelAuthTest extends TestCase
         $this->assertArrayNotHasKey('app_authentication_secret', $user->fresh()->toArray());
     }
 
+    public function test_master_mfa_is_optional_outside_production(): void
+    {
+        $this->assertFalse(app()->isProduction());
+        $this->assertFalse(Filament::getPanel('admin')->isMultiFactorAuthenticationRequired());
+
+        $user = User::factory()->create()->assignRole(Role::Master->value);
+
+        $this->actingAs($user)->get('/admin')->assertOk();
+    }
+
+    public function test_master_mfa_is_always_required_in_production(): void
+    {
+        config(['security.master_mfa_required' => false]);
+        $this->app->detectEnvironment(fn (): string => 'production');
+
+        try {
+            $this->assertTrue(Filament::getPanel('admin')->isMultiFactorAuthenticationRequired());
+        } finally {
+            $this->app->detectEnvironment(fn (): string => 'testing');
+        }
+    }
+
+    public function test_master_can_enable_mfa_from_the_profile_page(): void
+    {
+        app()->setLocale('pt_BR');
+        $user = User::factory()->create()->assignRole(Role::Master->value);
+
+        $this->actingAs($user)->get('/admin/profile')->assertOk()
+            ->assertSee('App autenticador')
+            ->assertSee('Desativado');
+
+        $this->assertNull($user->fresh()->getAppAuthenticationSecret());
+    }
+
     public function test_enrolled_master_stays_signed_out_until_the_second_factor(): void
     {
         $user = User::factory()->create()->assignRole(Role::Master->value);

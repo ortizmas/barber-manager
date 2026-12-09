@@ -32,6 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->passwordReset()
+            ->profile(isSimple: false)
             ->multiFactorAuthentication(
                 AppAuthentication::make()->recoverable(),
                 isRequired: fn (): bool => app()->isProduction() || (bool) config('security.master_mfa_required'),

@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- Segurança — MFA do Master obrigatória apenas em produção. Nos demais ambientes cada conta ativa ou desativa o segundo fator na página de perfil.
+
 - Segurança — perfil Master explícito, MFA no painel global, reautenticação no suporte, auditoria de ações assistidas e limites de reservas provisórias.
 
 - Seletores pesquisáveis e filtros exibem opções ao abrir. No portal, até dez serviços aparecem após selecionar o profissional.

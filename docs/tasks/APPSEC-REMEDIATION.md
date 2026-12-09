@@ -12,7 +12,7 @@ Corrigir os achados SEC-01 a SEC-06 do código e preparar a validação dos cont
 
 - SEC-01 exige perfil Master explícito em contas globais. A restrição do PostgreSQL impede exclusão definitiva de empresa com contas vinculadas.
 - SEC-02 fornece pré-verificação de ambiente e privilégios, com orientação para roles de execução e migração separadas.
-- SEC-03 exige MFA por aplicativo no painel Master, armazena os segredos criptografados e exige senha atual com limitação de tentativas no início do suporte.
+- SEC-03 exige MFA por aplicativo no painel Master em produção (opcional por conta nos demais ambientes, ativada na página de perfil, ou obrigatória com `MASTER_MFA_REQUIRED=true`), armazena os segredos criptografados e exige senha atual com limitação de tentativas no início do suporte.
 - SEC-04 liga o histórico de alteração de situação de agendamento e as exportações à sessão de suporte, preservando a conta assistida e permitindo atribuir o Master.
 - SEC-05 aplica prazo padrão de 120 minutos a novas reservas do portal e limita a três pendências por telefone normalizado e empresa. A empresa pode ajustar o prazo. A cota usa o PostgreSQL para serializar reservas do mesmo contato.
 - SEC-06 acrescenta cabeçalhos e controles de host e sessão no Laravel. A redação dos logs de infraestrutura segue o modelo em `docs/INFRASTRUCTURE.md`.
