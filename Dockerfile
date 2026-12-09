@@ -25,17 +25,17 @@ FROM php:8.5-fpm AS php-base
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-        libpq5 libpq-dev \
-        libicu76 libicu-dev \
-        libzip5 libzip-dev \
-        libpng16-16t64 libpng-dev \
-        libjpeg62-turbo libjpeg62-turbo-dev \
-        libfreetype6 libfreetype-dev \
-        libwebp7 libwebp-dev; \
+    libpq5 libpq-dev \
+    libicu76 libicu-dev \
+    libzip5 libzip-dev \
+    libpng16-16t64 libpng-dev \
+    libjpeg62-turbo libjpeg62-turbo-dev \
+    libfreetype6 libfreetype-dev \
+    libwebp7 libwebp-dev; \
     docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
     docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql intl bcmath gd zip exif pcntl; \
     apt-get purge -y --auto-remove \
-        libpq-dev libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype-dev libwebp-dev; \
+    libpq-dev libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype-dev libwebp-dev; \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
@@ -54,7 +54,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 # esta camada (cache) e o build seguinte fica bem mais rápido.
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist \
-        --no-scripts --no-autoloader
+    --no-scripts --no-autoloader
 
 # Depois o código, o autoload otimizado e os scripts do Composer
 # (package:discover e filament:upgrade, que publica os assets do Filament).
@@ -100,8 +100,8 @@ COPY --from=vendor /var/www/html /var/www/html
 COPY --from=assets /var/www/html/public/build /var/www/html/public/build
 RUN rm -rf tests node_modules \
     && mkdir -p storage/app/public storage/app/private storage/logs \
-        storage/framework/cache/data storage/framework/sessions storage/framework/views \
-        bootstrap/cache \
+    storage/framework/cache/data storage/framework/sessions storage/framework/views \
+    bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && ln -sfn ../storage/app/public public/storage
 
@@ -113,7 +113,7 @@ ENV HOME=/tmp
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD php -r 'exit(@file_get_contents("http://127.0.0.1:8080/up") === false ? 1 : 0);'
+    CMD php -r '$h = parse_url(getenv("APP_URL") ?: "http://localhost", PHP_URL_HOST); $c = stream_context_create(["http" => ["header" => "Host: $h\r\n", "timeout" => 4]]); exit(@file_get_contents("http://127.0.0.1:8080/up", false, $c) === false ? 1 : 0);'
 
 ENTRYPOINT ["entrypoint"]
 CMD ["supervisord", "-c", "/etc/supervisor/supervisord.conf"]
