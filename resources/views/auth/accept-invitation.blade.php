@@ -69,7 +69,7 @@
     <main class="card">
         <h1>Definir senha de acesso</h1>
         <p class="lead">
-            Olá, {{ $user->name }}. Defina a senha para administrar
+            Olá, {{ $user->name }}. Defina a senha para acessar
             @if ($tenant !== null)
                 a empresa <strong>{{ $tenant->name }}</strong>.
             @else

@@ -27,6 +27,7 @@ use App\Filament\Company\Resources\ServiceCategories\ServiceCategoryResource;
 use App\Filament\Company\Resources\Services\ServiceResource;
 use App\Filament\Company\Resources\StockMovements\StockMovementResource;
 use App\Filament\Company\Resources\Suppliers\SupplierResource;
+use App\Filament\Company\Resources\Users\UserResource;
 use App\Filament\Company\Resources\WorkSchedules\WorkScheduleResource;
 use App\Filament\Company\Widgets\OperationalStats;
 use App\Filament\Company\Widgets\TrialNotice;
@@ -115,7 +116,7 @@ class AppPanelProvider extends PanelProvider
                 LoyaltySettings::class,
                 LoyaltyLedger::class,
             ])
-            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class, InventoryOrderResource::class, CouponResource::class, ClubPlanResource::class, ClubCycleResource::class])
+            ->resources([CustomerResource::class, ProfessionalResource::class, ServiceCategoryResource::class, ServiceResource::class, WorkScheduleResource::class, ScheduleBlockResource::class, FinancialCategoryResource::class, PaymentMethodResource::class, FinancialEntryResource::class, FinancialObligationResource::class, CashSessionResource::class, CommissionResource::class, ProductResource::class, SupplierResource::class, StockMovementResource::class, InventoryOrderResource::class, CouponResource::class, ClubPlanResource::class, ClubCycleResource::class, UserResource::class])
             ->widgets([
                 TrialNotice::class,
                 OperationalStats::class,

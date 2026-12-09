@@ -2,13 +2,12 @@
 
 namespace App\Actions\Tenants;
 
+use App\Actions\Users\SendUserInvitation;
 use App\Enums\Role;
 use App\Models\Branch;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Notifications\TenantOwnerInvitation;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -87,8 +86,6 @@ class OnboardTenant
 
     protected function sendInvitation(User $owner): void
     {
-        $token = Password::broker()->createToken($owner);
-
-        $owner->notify(new TenantOwnerInvitation($token));
+        app(SendUserInvitation::class)->handle($owner);
     }
 }

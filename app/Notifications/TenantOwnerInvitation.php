@@ -10,7 +10,8 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
 
 /**
- * Invites a company owner to set their access password.
+ * Invites a company user (the owner at onboarding, or anyone the company adds
+ * later) to set their access password.
  *
  * The e-mail carries a signed, temporary link pointing to the invitation
  * acceptance page.
@@ -45,8 +46,8 @@ class TenantOwnerInvitation extends Notification implements ShouldBeEncrypted, S
             ->subject('Convite para acessar '.config('app.name'))
             ->greeting('Olá, '.$notifiable->name.'!')
             ->line($tenantName === null
-                ? 'Você foi convidado para administrar uma empresa na plataforma.'
-                : 'Você foi convidado para administrar a empresa '.$tenantName.'.')
+                ? 'Você foi convidado para acessar uma empresa na plataforma.'
+                : 'Você foi convidado para acessar a empresa '.$tenantName.'.')
             ->action('Definir minha senha', $url)
             ->line('Este convite expira em '.$days.' dia(s).')
             ->line('Se você não esperava este convite, nenhuma ação é necessária.');

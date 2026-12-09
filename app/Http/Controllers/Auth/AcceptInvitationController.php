@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
@@ -15,7 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
 /**
- * Handles the invitation acceptance: the company owner defines their password
+ * Handles the invitation acceptance: a company user defines their password
  * through a signed, single-use link sent by e-mail.
  */
 class AcceptInvitationController extends Controller
@@ -68,15 +67,16 @@ class AcceptInvitationController extends Controller
     }
 
     /**
-     * Ensures the user is a company owner and the token is still valid for the
-     * signed link. Aborts with 403 otherwise.
+     * Ensures the user is an active user of an active company (never a platform
+     * user) and the token is still valid for the signed link. Aborts with 403
+     * otherwise.
      */
     private function ensureValidInvitation(Request $request, User $user): void
     {
         $token = $request->query('token');
 
         abort_unless($user->is_active && $user->tenant?->isActive(), 403, 'Convite inválido.');
-        abort_unless($user->hasRole(Role::Owner->value), 403, 'Convite inválido.');
+        abort_if($user->tenant_id === null || $user->isMaster(), 403, 'Convite inválido.');
         abort_unless(
             is_string($token) && $token !== '' && Password::broker()->tokenExists($user, $token),
             403,

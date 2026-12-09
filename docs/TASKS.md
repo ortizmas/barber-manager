@@ -130,6 +130,8 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 
 - [Acesso do Master em modo suporte](tasks/ADMIN-SUPPORT.md) — `COMPLETED`.
 
+- [Usuários no painel da empresa](tasks/COMPANY-USERS.md) — `COMPLETED`.
+
 ## Confirmação de reservas pelo portal
 
 - [TASK-084 — Reserva provisória e prazo por empresa](tasks/TASK-084.md) — `COMPLETED`.

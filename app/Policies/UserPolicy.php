@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\Permission;
+use App\Enums\Role;
 use App\Models\User;
 
 /**
@@ -15,6 +16,11 @@ use App\Models\User;
  * A tenant user may only ever act on users of their own tenant; a master user
  * may act on any user. This is enforced here, in the backend, independently of
  * the panel that renders the action.
+ *
+ * A tenant user may also only change users whose access does not exceed their
+ * own (see {@see Role::assignableBy()}), and never their own account: this
+ * keeps a manager from editing an owner and keeps anyone from deactivating or
+ * demoting themselves.
  *
  * Users are never deleted — they are deactivated (`is_active`), preserving the
  * audit trail. Therefore no `delete` ability is granted.
@@ -38,7 +44,7 @@ class UserPolicy
 
     public function update(User $user, User $model): bool
     {
-        return $this->canManage($user) && $this->sameScope($user, $model);
+        return $this->canManage($user) && $this->sameScope($user, $model) && $this->outranks($user, $model);
     }
 
     private function canManage(User $user): bool
@@ -58,5 +64,24 @@ class UserPolicy
         }
 
         return $model->tenant_id !== null && $model->tenant_id === $user->tenant_id;
+    }
+
+    /**
+     * A tenant user may only change another user whose permissions are all
+     * held by the actor as well. Master users are not restricted.
+     */
+    private function outranks(User $user, User $model): bool
+    {
+        if ($user->isMaster()) {
+            return true;
+        }
+
+        if ($user->is($model)) {
+            return false;
+        }
+
+        return $model->getAllPermissions()->pluck('name')
+            ->diff($user->getAllPermissions()->pluck('name'))
+            ->isEmpty();
     }
 }
