@@ -38,7 +38,7 @@ até dez serviços do profissional antes de oferecer busca e expansão.
 
 ## Próximo passo
 
-TASK-080 — Configuração da Hostinger.
+[TASK-087 — Hospedagem de produção compatível com PostgreSQL](tasks/TASK-087.md), que destrava a TASK-080. A revisão de escopo de 2026-12-08 gerou as TASK-087 a TASK-106, listadas em ordem de execução em [TASKS.md](TASKS.md#melhorias-da-revisão-de-escopo-2026-12-08).
 
 ## Tarefas concluídas
 

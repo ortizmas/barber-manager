@@ -121,5 +121,28 @@ Fases e tarefas. Marcadores: `[x]` concluída · `[~]` em andamento · `[ ]` pen
 - [x] TASK-085 — Confirmação manual pelo WhatsApp
 - [x] TASK-086 — Expiração e liberação de horários
 
+## FASE 11 — Melhorias da revisão de escopo
+
+- [ ] TASK-087 — Hospedagem de produção compatível com PostgreSQL
+- [ ] TASK-088 — Suíte de testes completa sem estouro de memória
+- [ ] TASK-089 — Integração contínua no GitHub
+- [ ] TASK-090 — Monitoramento do Cron e da fila
+- [ ] TASK-091 — Rastreamento de erros em produção
+- [ ] TASK-092 — Página inicial do produto
+- [ ] TASK-093 — Cadastro self-service de empresa com período de teste
+- [ ] TASK-094 — Cancelamento e reagendamento pelo cliente
+- [ ] TASK-095 — Trilha de auditoria de operações críticas
+- [ ] TASK-096 — Anonimização de clientes e exportação de dados do titular (LGPD)
+- [ ] TASK-097 — Vários serviços no mesmo agendamento
+- [ ] TASK-098 — Lembretes automáticos por WhatsApp
+- [ ] TASK-099 — Área do cliente
+- [ ] TASK-100 — Modo estrito do Eloquent fora de produção
+- [ ] TASK-101 — Testes diretos das Actions financeiras e de estoque
+- [ ] TASK-102 — Limpeza periódica de dados técnicos
+- [ ] TASK-103 — Agenda visual em grade
+- [ ] TASK-104 — Fixar a versão do Node
+- [ ] TASK-105 — Remover sobras do esqueleto Laravel
+- [ ] TASK-106 — Alinhar a documentação do projeto
+
 > As tarefas podem ser reorganizadas conforme dependências técnicas, com registro neste arquivo e em
 > `PROJECT_STATUS.md`.

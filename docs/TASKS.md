@@ -143,6 +143,39 @@ Detalhamento do estado das tarefas. A visão resumida por fase está em [ROADMAP
 
 Envio automático, código por WhatsApp, sinal e novos lembretes ficam fora desta primeira versão.
 
+## Melhorias da revisão de escopo (2026-12-08)
+
+Executar uma por vez, na ordem abaixo. A TASK-087 vem antes da TASK-080. As TASK-064 e TASK-065 (validação no sandbox da Stripe) e a validação operacional do [APPSEC](tasks/APPSEC-REMEDIATION.md) continuam nas suas tarefas e entram na prioridade 1, logo após a TASK-087.
+
+### Prioridade 1 — bloqueios para produção
+
+- [TASK-087 — Hospedagem de produção compatível com PostgreSQL](tasks/TASK-087.md) — `PENDING`.
+- [TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `PENDING`.
+- [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `PENDING`.
+- [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `PENDING`.
+- [TASK-091 — Rastreamento de erros em produção](tasks/TASK-091.md) — `PENDING`.
+
+### Prioridade 2 — produto e UX
+
+- [TASK-092 — Página inicial do produto](tasks/TASK-092.md) — `PENDING`.
+- [TASK-093 — Cadastro self-service de empresa com período de teste](tasks/TASK-093.md) — `PENDING`.
+- [TASK-094 — Cancelamento e reagendamento pelo cliente](tasks/TASK-094.md) — `PENDING`.
+- [TASK-095 — Trilha de auditoria de operações críticas](tasks/TASK-095.md) — `PENDING`.
+- [TASK-096 — Anonimização de clientes e exportação de dados do titular (LGPD)](tasks/TASK-096.md) — `PENDING`.
+- [TASK-097 — Vários serviços no mesmo agendamento](tasks/TASK-097.md) — `PENDING`.
+- [TASK-098 — Lembretes automáticos por WhatsApp](tasks/TASK-098.md) — `PENDING`.
+- [TASK-099 — Área do cliente](tasks/TASK-099.md) — `PENDING`.
+
+### Prioridade 3 — qualidade, desempenho e testes
+
+- [TASK-100 — Modo estrito do Eloquent fora de produção](tasks/TASK-100.md) — `PENDING`.
+- [TASK-101 — Testes diretos das Actions financeiras e de estoque](tasks/TASK-101.md) — `PENDING`.
+- [TASK-102 — Limpeza periódica de dados técnicos](tasks/TASK-102.md) — `PENDING`.
+- [TASK-103 — Agenda visual em grade](tasks/TASK-103.md) — `PENDING`.
+- [TASK-104 — Fixar a versão do Node](tasks/TASK-104.md) — `PENDING`.
+- [TASK-105 — Remover sobras do esqueleto Laravel](tasks/TASK-105.md) — `PENDING`.
+- [TASK-106 — Alinhar a documentação do projeto](tasks/TASK-106.md) — `PENDING`.
+
 ## Concluídas recentemente
 
 - FASE 03 (parcial): TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024.
