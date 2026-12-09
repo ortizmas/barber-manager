@@ -27,8 +27,8 @@ Usar **PostgreSQL** como banco principal (dev e produção).
   locking robusto, tipos ricos); comportamento de produção fiel aos testes.
 - **Negativas / atenção:**
   - A hospedagem compartilhada **Hostinger Premium não oferece PostgreSQL** — o provedor de produção
-    precisa ser redefinido (ex.: VPS ou provedor com PostgreSQL gerenciado). Ver
-    [INFRASTRUCTURE.md](../INFRASTRUCTURE.md).
+    precisa ser redefinido (ex.: VPS ou provedor com PostgreSQL gerenciado). Redefinido no
+    [ADR-006](ADR-006-hosting.md): VPS no Brasil com Coolify e PostgreSQL 17 em contêiner.
   - Evitar SQL específico de MySQL (ex.: `after()`, `enum`, `whereRaw` com sintaxe própria) para
     manter portabilidade e clareza.
   - Ambiente de testes exige uma instância PostgreSQL (evitar depender só de SQLite).

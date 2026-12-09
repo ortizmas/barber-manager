@@ -31,7 +31,7 @@ Priorize:
 - Isolamento Multi-Tenant.
 - Performance.
 - Experiência do usuário.
-- Compatibilidade com Hostinger Premium.
+- Compatibilidade com a hospedagem de produção definida no ADR-006.
 - Facilidade de manutenção.
 - Escalabilidade.
 - Preparação para produção.

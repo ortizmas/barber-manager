@@ -8,6 +8,10 @@
 A plataforma atenderá diversas barbearias (tenants) com o mesmo produto, hospedada inicialmente em
 **hospedagem compartilhada (Hostinger Premium)**, sem Docker/Redis/workers permanentes.
 
+> O provedor de produção passou a ser uma VPS no Brasil com Coolify, e a aplicação é entregue em
+> contêiner Docker ([ADR-006](ADR-006-hosting.md)). A restrição de não depender de Redis ou workers
+> permanentes continua valendo.
+
 ## Decisão
 
 Adotar **monólito modular multi-tenant**: uma única aplicação Laravel, um único banco de dados,

@@ -1,6 +1,6 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-12-08_
+_Última atualização: 2026-12-09_
 
 ## Fase atual
 
@@ -36,9 +36,11 @@ até dez serviços do profissional antes de oferecer busca e expansão.
 
 [Correções da auditoria de segurança](tasks/APPSEC-REMEDIATION.md) implementadas e validadas localmente, com validação operacional pendente. A preparação do ambiente publicado inclui a pré-verificação de segurança e a redação de logs descritas em [Infraestrutura](INFRASTRUCTURE.md).
 
+Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`compose.yaml`) criados e validados no Mac. Ver [Docker local](DOCKER_LOCAL.md). A configuração do servidor continua pendente.
+
 ## Próximo passo
 
-[TASK-087 — Hospedagem de produção compatível com PostgreSQL](tasks/TASK-087.md), que destrava a TASK-080. A revisão de escopo de 2026-12-08 gerou as TASK-087 a TASK-106, listadas em ordem de execução em [TASKS.md](TASKS.md#melhorias-da-revisão-de-escopo-2026-12-08).
+[TASK-087 — Hospedagem de produção compatível com PostgreSQL](tasks/TASK-087.md) — `COMPLETED`. O [ADR-006](decisions/ADR-006-hosting.md) foi aceito: VPS da Hostinger no Brasil com Coolify e Docker. A configuração do servidor segue na [TASK-080](tasks/TASK-080.md). A revisão de escopo de 2026-12-08 gerou as TASK-087 a TASK-106, listadas em ordem de execução em [TASKS.md](TASKS.md#melhorias-da-revisão-de-escopo-2026-12-08).
 
 ## Tarefas concluídas
 
@@ -292,8 +294,9 @@ até dez serviços do profissional antes de oferecer busca e expansão.
 - ADR-001 — Arquitetura: monólito modular multi-tenant.
 - ADR-002 — Multi-tenancy por `tenant_id` (single database), sem Stancl Tenancy.
 - ADR-003 — Banco MySQL 8 (substituída por ADR-005).
-- ADR-004 — Deploy em hospedagem compartilhada (em revisão: provedor precisa suportar PostgreSQL).
+- ADR-004 — Princípios de deploy sem serviços permanentes (provedor substituído pelo ADR-006).
 - ADR-005 — Banco PostgreSQL 17 (dev e produção); testes críticos em PostgreSQL (não apenas SQLite).
+- ADR-006 — Produção em VPS no Brasil com Coolify e Docker (aceito em 2026-12-09).
 - Framework de testes: **PHPUnit 12** (já incluso no esqueleto; sem custo/dependência extra).
 
 ## Dependências
@@ -303,11 +306,9 @@ até dez serviços do profissional antes de oferecer busca e expansão.
 
 ## Pendências de infraestrutura
 
-1. Definir o **provedor de produção** compatível com **PostgreSQL** — a Hostinger Premium
-   (hospedagem compartilhada) **não oferece PostgreSQL**. Ver [ADR-005](decisions/ADR-005-postgresql.md).
-2. Confirmar no provedor escolhido: versão do PHP e extensões (`pdo_pgsql`), versão do PostgreSQL,
-   disponibilidade de SSH, frequência de Cron Jobs, configuração de document root e permissões.
-3. Definir e-mail (SMTP) e credenciais de integrações (WhatsApp, gateway) quando aplicável.
+1. Configurar o servidor na [TASK-080](tasks/TASK-080.md), conferindo PHP, extensões,
+   PostgreSQL, SSH, Cron, volume de `storage/`, TLS e backups.
+2. Definir e-mail (SMTP) e credenciais de integrações (WhatsApp, gateway) quando aplicável.
 
 Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
 

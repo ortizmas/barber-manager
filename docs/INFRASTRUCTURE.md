@@ -54,26 +54,28 @@ php artisan db:seed        # cria perfis e permissões
 - Solução adotada: `.nvmrc` fixando **Node 22** (`nvm use`) e execução do build com Node 22.23.2.
 - Não é necessário Node em produção (assets são compilados antes do deploy).
 
-## 5. Pendências de infraestrutura (produção)
+## 5. Produção
 
-> **Provedor de produção em revisão ([ADR-005](decisions/ADR-005-postgresql.md)).** A hospedagem
-> compartilhada **Hostinger Premium não oferece PostgreSQL**. Antes do go-live é necessário
-> **definir um provedor que suporte PostgreSQL** (ex.: VPS ou PostgreSQL gerenciado).
+Provedor definido no [ADR-006](decisions/ADR-006-hosting.md) (aceito): **VPS KVM 2 da Hostinger
+no data center do Brasil**, Ubuntu 24.04, com **Coolify** instalado pelo script oficial. A aplicação
+roda em contêiner Docker, e a mesma VPS hospeda outros projetos. A hospedagem compartilhada Hostinger
+Premium foi descartada porque não oferece PostgreSQL.
 
-Não inventar capacidades da hospedagem. Itens a **confirmar** junto ao provedor escolhido:
+| Item | Definição | Situação |
+|---|---|---|
+| PostgreSQL | 17 (`postgres:17-alpine`) no Coolify, sem porta pública | Conferir no servidor (TASK-080) |
+| PHP | 8.5 na imagem própria (`php:8.5-fpm`) com `pdo_pgsql`, `intl`, `mbstring`, `bcmath`, `gd`, `zip` | Criar `Dockerfile` (TASK-080) |
+| SSH | Sim, por chave | Conferir no servidor (TASK-080) |
+| Cron | Scheduled Task do Coolify, `schedule:run` a cada minuto | Conferir no servidor (TASK-080) |
+| Arquivos | Volume persistente para `storage/` | Configurar (TASK-080) |
+| TLS | Proxy do Coolify (Traefik ou Caddy) | Conferir no servidor (TASK-080) |
+| Painel do Coolify | Domínio com HTTPS, porta 8000 fechada depois da configuração | Configurar (TASK-080) |
+| Backups | `pg_dump` diário pelo Coolify com cópia S3 no Brasil + backup semanal da Hostinger | Definir retenção (TASK-080) |
+| E-mail (SMTP) | A definir | Pendente |
+| Limites de recursos | 2 vCPU, 8 GB RAM, 100 GB NVMe (plano KVM 2), divididos com outros projetos | Conferir após contratação |
 
-- [ ] Versão do **PostgreSQL** disponível.
-- [ ] Versão do PHP disponível e selecionável.
-- [ ] Extensões PHP necessárias habilitadas (incluindo `pdo_pgsql`).
-- [ ] Disponibilidade de SSH.
-- [ ] Disponibilidade e frequência dos **Cron Jobs**.
-- [ ] Configuração do **document root** (apontar para `public/`).
-- [ ] Permissões de arquivos/diretórios e suporte a `storage:link`.
-- [ ] Limites de recursos (memória, tempo de execução, processos).
-- [ ] Envio de e-mail (SMTP) e limites.
-
-Enquanto não confirmado, **não** afirmar limites de capacidade da hospedagem. Ver
-[DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md).
+Não afirmar capacidades além das registradas no ADR-006 com fonte oficial. Guia de implantação:
+[DEPLOY_VPS_COOLIFY.md](DEPLOY_VPS_COOLIFY.md).
 
 ## Backup e recuperação
 

@@ -53,15 +53,22 @@ Em caso de conflito, a segurança e a integridade dos dados prevalecem.
 
 ## 3. Restrições de infraestrutura
 
-Alvo inicial de produção: infraestrutura econômica, preferencialmente sem necessidade de acesso root ou serviços permanentemente ativos.
+Alvo inicial de produção: infraestrutura econômica, uma VPS compartilhada com outros projetos e sem serviços permanentes além dos contêineres da aplicação e do banco.
 
-> **Em revisão:** o banco de produção definido é PostgreSQL (ADR-005). A hospedagem compartilhada anteriormente escolhida, Hostinger Premium, foi identificada como incompatível com essa necessidade. Portanto, o provedor de produção deverá ser revalidado ou redefinido. Consultar `docs/INFRASTRUCTURE.md`.
+> **Provedor de produção:** VPS da Hostinger no Brasil com Coolify. A aplicação roda em contêiner Docker e usa PostgreSQL 17 ([ADR-006](docs/decisions/ADR-006-hosting.md)). Consultar `docs/INFRASTRUCTURE.md` e `docs/DEPLOY_VPS_COOLIFY.md`.
+
+### Docker e root (ADR-006)
+
+- Em produção, a aplicação é entregue como imagem Docker, definida pelo `Dockerfile` do repositório e publicada pelo Coolify.
+- O desenvolvimento local e os testes continuam sem exigir Docker.
+- O acesso root é usado só pela instalação e administração do servidor. A aplicação roda no contêiner sem privilégios no host.
+- Não colocar `.env`, credenciais ou dados de produção na imagem.
 
 ### Restrições obrigatórias
 
 Não tornar obrigatórios:
 
-- Docker.
+- Docker no desenvolvimento local ou nos testes.
 - Kubernetes.
 - Redis.
 - Laravel Horizon.
@@ -70,14 +77,14 @@ Não tornar obrigatórios:
 - WebSockets com servidor próprio.
 - Microsserviços.
 - Node.js em execução permanente.
-- Acesso root.
+- Acesso root para a aplicação.
 
 ### Configurações iniciais
 
 - Filas: driver `database`, processado por Cron.
 - Cache: `database`.
 - Sessões: `database`.
-- Assets: compilados localmente ou em ambiente de build.
+- Assets: compilados no build da imagem ou em ambiente de build.
 - Armazenamento inicial: filesystem local.
 - Banco de dados: PostgreSQL 17.
 

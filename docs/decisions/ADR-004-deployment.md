@@ -1,12 +1,14 @@
 # ADR-004 — Deploy em hospedagem compartilhada (Hostinger Premium)
 
-- **Status:** Em revisão (parcialmente substituído por [ADR-005](ADR-005-postgresql.md))
+- **Status:** Substituído quanto ao provedor pelo [ADR-006](ADR-006-hosting.md)
 - **Data:** 2026-11-29
 
-> **Em revisão:** com a adoção de **PostgreSQL** (ADR-005), o provedor **Hostinger Premium**
-> (hospedagem compartilhada, que oferece apenas MySQL/MariaDB) **não atende** ao banco de produção.
-> Os princípios de deploy abaixo seguem válidos, mas o **provedor de produção precisa ser
-> redefinido** (ex.: VPS ou provedor com PostgreSQL gerenciado). Ver `docs/INFRASTRUCTURE.md`.
+> **Provedor substituído:** a Hostinger Premium (hospedagem compartilhada) oferece apenas
+> MySQL/MariaDB e não atende ao PostgreSQL ([ADR-005](ADR-005-postgresql.md)). O provedor de produção
+> passou a ser uma VPS no Brasil com Coolify ([ADR-006](ADR-006-hosting.md)). Os
+> princípios de deploy abaixo continuam valendo: filas, cache e sessões em `database`, Cron
+> periódico, assets compilados e nenhuma dependência obrigatória de Redis ou workers permanentes.
+> O ADR-006 passou a usar Docker como formato de entrega em produção. A estrutura `laravel/` + `public_html/` deixa de se aplicar.
 
 ## Contexto
 

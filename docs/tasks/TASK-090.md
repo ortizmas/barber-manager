@@ -35,7 +35,7 @@ A contagem de jobs falhos não expõe o payload dos jobs, que pode conter dados 
 
 - `routes/console.php`
 - `app/Filament/Widgets/`
-- `docs/DEPLOY_HOSTINGER.md`
+- `docs/DEPLOY_VPS_COOLIFY.md`
 
 ## Critérios de aceitação
 

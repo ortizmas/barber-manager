@@ -125,6 +125,12 @@ O link vence no primeiro limite aplicável entre 48 horas da emissão, o início
 | **Ainda não há atendimentos disponíveis para reserva online** | Confira se há uma unidade e um serviço ativos e se pelo menos um profissional ativo está vinculado a um serviço ativo em **Serviços oferecidos**. |
 | **Nenhum horário disponível** após a busca | Confira se o profissional oferece o serviço escolhido e tem um turno ativo naquela unidade e dia da semana. Verifique também bloqueios, reservas existentes e se há tempo livre para a duração do serviço. |
 
+## Docker local (opcional)
+
+Para rodar no Mac a mesma imagem que vai para produção (app, PostgreSQL 17, agendador e fila), veja
+[docs/DOCKER_LOCAL.md](docs/DOCKER_LOCAL.md). O desenvolvimento e os testes acima não dependem de
+Docker.
+
 ## Qualidade
 
 ```bash
@@ -140,4 +146,4 @@ vendor/bin/pint            # padronização de código
 - [docs/ROADMAP.md](docs/ROADMAP.md) — fases e tarefas
 - [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) — status atual
 - [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) — diagnóstico do ambiente e pendências
-- [docs/DEPLOY_HOSTINGER.md](docs/DEPLOY_HOSTINGER.md) — implantação
+- [docs/DEPLOY_VPS_COOLIFY.md](docs/DEPLOY_VPS_COOLIFY.md) — implantação

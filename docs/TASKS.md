@@ -149,7 +149,8 @@ Executar uma por vez, na ordem abaixo. A TASK-087 vem antes da TASK-080. As TASK
 
 ### Prioridade 1 — bloqueios para produção
 
-- [TASK-087 — Hospedagem de produção compatível com PostgreSQL](tasks/TASK-087.md) — `PENDING`.
+- [TASK-087 — Hospedagem de produção compatível com PostgreSQL](tasks/TASK-087.md) — `COMPLETED`.
+  ADR-006 aceito: VPS da Hostinger no Brasil com Coolify e Docker.
 - [TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `PENDING`.
 - [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `PENDING`.
 - [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `PENDING`.

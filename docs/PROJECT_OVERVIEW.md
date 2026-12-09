@@ -33,8 +33,8 @@ Permissões granulares (ex.: `customers.view`, `appointments.create`, `financial
 
 ## 5. Restrições e premissas
 
-- Produção inicial: **Hostinger Premium** (hospedagem compartilhada). Sem Docker/Redis/workers
-  permanentes em produção.
+- Produção inicial: **VPS da Hostinger no Brasil com Coolify**, aplicação em contêiner Docker e
+  PostgreSQL 17 ([ADR-006](decisions/ADR-006-hosting.md)). Sem Redis/workers permanentes em produção.
 - Monólito modular, um banco de dados, isolamento por `tenant_id`.
 - Persistir em UTC; exibir no fuso da barbearia.
 - pt-BR na interface; inglês no código.
@@ -44,5 +44,5 @@ Permissões granulares (ex.: `customers.view`, `appointments.create`, `financial
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [TASKS.md](TASKS.md)
 - [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · [PROJECT_STATUS.md](PROJECT_STATUS.md)
-- [INFRASTRUCTURE.md](INFRASTRUCTURE.md) · [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md)
+- [INFRASTRUCTURE.md](INFRASTRUCTURE.md) · [DEPLOY_VPS_COOLIFY.md](DEPLOY_VPS_COOLIFY.md)
 - [decisions/](decisions/) — ADRs

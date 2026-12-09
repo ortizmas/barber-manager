@@ -2,7 +2,7 @@
 
 ## Status
 
-PENDING
+COMPLETED — ADR-006 (VPS da Hostinger no Brasil com Coolify e Docker) aceito pelo usuário em 2026-12-09.
 
 ## Objetivo
 
@@ -25,7 +25,7 @@ Contratação do serviço, deploy e migração de dados (TASK-080 e TASK-081).
 
 ## Regras de negócio
 
-A decisão respeita o AGENTS.md: sem Docker, Redis, workers permanentes ou acesso root obrigatórios. Não inventar recursos de provedores; cada capacidade citada precisa de fonte oficial no ADR.
+A decisão respeita o AGENTS.md: sem Redis ou workers permanentes obrigatórios. Em 2026-12-09 o usuário pediu Docker em produção para rodar outros projetos na mesma VPS, e o ADR-006 registra essa mudança nas restrições. Não inventar recursos de provedores; cada capacidade citada precisa de fonte oficial no ADR.
 
 ## Segurança e autorização
 
@@ -36,7 +36,7 @@ O ADR registra onde ficam backups, a região dos dados (LGPD) e como credenciais
 - `docs/decisions/ADR-004-deployment.md`
 - `docs/decisions/ADR-005-postgresql.md`
 - `docs/INFRASTRUCTURE.md`
-- `docs/DEPLOY_HOSTINGER.md`
+- `docs/DEPLOY_VPS_COOLIFY.md` (antes `DEPLOY_HOSTINGER.md`)
 - `docs/PROJECT_OVERVIEW.md`
 
 ## Critérios de aceitação

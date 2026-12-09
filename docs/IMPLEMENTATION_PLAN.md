@@ -5,7 +5,7 @@
 - **Monólito modular multi-tenant**, isolamento por `tenant_id`, administração Master + painel por empresa.
 - Simplicidade sustentável: evitar complexidade e abstrações sem benefício concreto.
 - Segurança e integridade de dados como prioridade.
-- Compatibilidade com **Hostinger Premium** em todas as decisões.
+- Compatibilidade com a produção definida no ADR-006 (VPS com Coolify e Docker) e com as restrições de infraestrutura do AGENTS.md.
 - Trabalho **incremental**: não iniciar módulos antes de suas fundações.
 
 ## 2. Ordem de dependências (resumo)
