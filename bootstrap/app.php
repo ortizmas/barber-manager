@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->trustProxies(at: '*');
         $middleware->trustHosts(at: function (): array {
             $host = parse_url((string) config('app.url'), PHP_URL_HOST);
 
