@@ -46,7 +46,7 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 
 [TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `COMPLETED`. `php artisan test` roda inteiro sem `-d memory_limit`; o vazamento do Livewire entre testes foi corrigido. Próxima: [TASK-089](tasks/TASK-089.md).
 
-[TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `PENDING_VALIDATION`. O workflow `.github/workflows/ci.yml` roda Pint, build e a suíte de testes no PostgreSQL 17 a cada push na `main` e em pull requests. Falta conferir a primeira execução no GitHub.
+[TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `PENDING_VALIDATION`. O workflow `.github/workflows/ci.yml` roda Pint, build e a suíte de testes no PostgreSQL 17 a cada push e pull request. Falta conferir a primeira execução no GitHub.
 
 ## Tarefas concluídas
 

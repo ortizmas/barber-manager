@@ -6,7 +6,7 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
-- TASK-089 — Integração contínua no GitHub Actions: Pint, build dos assets e suíte de testes no PostgreSQL 17 a cada push na `main` e em pull requests.
+- TASK-089 — Integração contínua no GitHub Actions: Pint, build dos assets e suíte de testes no PostgreSQL 17 a cada push e pull request.
 
 - Infraestrutura — `Dockerfile` de produção (PHP 8.5 FPM, Nginx, build em estágios, sem root) e `compose.yaml` para rodar no Mac a mesma imagem com PostgreSQL 17, agendador e fila. Passo a passo em `docs/DOCKER_LOCAL.md`. Desenvolvimento e testes continuam sem Docker.
 

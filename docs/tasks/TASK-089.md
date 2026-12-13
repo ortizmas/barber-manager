@@ -53,7 +53,7 @@ Revisão de escopo de 2026-12-08.
 
 ### O que foi feito
 
-- `.github/workflows/ci.yml`: um job (`Pint, testes e build`) em `ubuntu-24.04`, disparado em push na `main`, em pull requests e manualmente (`workflow_dispatch`).
+- `.github/workflows/ci.yml`: um job (`Pint, testes e build`) em `ubuntu-24.04`, disparado em push em qualquer branch, em pull requests e manualmente (`workflow_dispatch`).
 - Serviço `postgres:17` com usuário, senha e banco apenas de teste (`barber_manager_test`, o mesmo nome do `phpunit.xml`).
 - Ordem dos passos: `composer install`, `./vendor/bin/pint --test`, `npm ci && npm run build`, cópia do `.env.example` com `php artisan key:generate`, `php artisan test`. Qualquer passo que falhe marca o commit como falho.
 - PHP 8.5 com as extensões do `Dockerfile` (`pdo_pgsql`, `pgsql`, `intl`, `bcmath`, `gd`, `zip`, `exif`). Node pela versão do `.nvmrc` (22).
