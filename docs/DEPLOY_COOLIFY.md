@@ -337,6 +337,8 @@ Comandos úteis no Terminal da aplicação:
 
 ## 8. Pendências
 
+- Volume persistente de `storage/` (**Persistent Storage** da aplicação). Sem ele, arquivos
+  gravados em `storage/` (uploads, exportações, logs) se perdem a cada deploy.
 - Destino S3 externo para os backups do banco.
 - Envio real de e-mail (`MAIL_MAILER` e credenciais do provedor).
 - Investigar por que a migration de permissões foi registrada sem criar as tabelas no primeiro

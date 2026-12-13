@@ -36,7 +36,9 @@ até dez serviços do profissional antes de oferecer busca e expansão.
 
 [Correções da auditoria de segurança](tasks/APPSEC-REMEDIATION.md) implementadas e validadas localmente, com validação operacional pendente. A preparação do ambiente publicado inclui a pré-verificação de segurança e a redação de logs descritas em [Infraestrutura](INFRASTRUCTURE.md).
 
-Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`compose.yaml`) criados e validados no Mac. Ver [Docker local](DOCKER_LOCAL.md). A configuração do servidor continua pendente.
+Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`compose.yaml`) criados e validados no Mac. Ver [Docker local](DOCKER_LOCAL.md). Servidor publicado em 2026-12-13 em
+`https://agenda.flexcodlabs.cloud`, com `security:check-production` sem falhas. Ver
+[Deploy com Coolify](DEPLOY_COOLIFY.md). As pendências restantes estão na [TASK-080](tasks/TASK-080.md).
 
 ## Próximo passo
 
@@ -306,8 +308,8 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 
 ## Pendências de infraestrutura
 
-1. Configurar o servidor na [TASK-080](tasks/TASK-080.md), conferindo PHP, extensões,
-   PostgreSQL, SSH, Cron, volume de `storage/`, TLS e backups.
+1. Concluir a [TASK-080](tasks/TASK-080.md): servidor no ar desde 2026-12-13; faltam volume de
+   `storage/`, cópia externa e restauração do backup, SMTP e endurecimento do acesso.
 2. Definir e-mail (SMTP) e credenciais de integrações (WhatsApp, gateway) quando aplicável.
 
 Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).

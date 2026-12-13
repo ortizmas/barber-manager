@@ -151,6 +151,9 @@ Executar uma por vez, na ordem abaixo. A TASK-087 vem antes da TASK-080. As TASK
 
 - [TASK-087 — Hospedagem de produção compatível com PostgreSQL](tasks/TASK-087.md) — `COMPLETED`.
   ADR-006 aceito: VPS da Hostinger no Brasil com Coolify e Docker.
+- [TASK-080 — Configuração da VPS de produção com Coolify](tasks/TASK-080.md) — `IN_PROGRESS`.
+  Servidor publicado em 2026-12-13 com HTTPS, banco, agendador, fila e backup diário local. Faltam
+  volume de `storage/`, cópia externa e restauração do backup, SMTP e endurecimento do acesso.
 - [TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `PENDING`.
 - [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `PENDING`.
 - [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `PENDING`.

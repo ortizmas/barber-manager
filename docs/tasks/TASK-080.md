@@ -2,7 +2,7 @@
 
 ## Status
 
-PENDING
+IN_PROGRESS
 
 ## Objetivo
 
@@ -73,6 +73,26 @@ PHPUnit continua passando fora do Docker.
 - 2026-12-09 — `Dockerfile`, `.dockerignore` e a pasta `docker/` criados e validados localmente com
   `compose.yaml` (app, PostgreSQL 17, agendador e fila). Resultados em
   [DOCKER_LOCAL.md](../DOCKER_LOCAL.md#10-registro-da-validação). Falta a parte do servidor.
+- 2026-12-09 a 2026-12-13 — Servidor publicado: Coolify em `https://coolify.flexcodlabs.cloud`
+  (porta 8000 fechada no firewall da Hostinger, só 22, 80 e 443 abertas), aplicação em
+  `https://agenda.flexcodlabs.cloud` com TLS, PostgreSQL 17 sem porta pública, roles
+  `barber_migrator`/`barber_app` separadas, pós-deploy com `--database=pgsql_migrator`, Scheduled
+  Tasks de agendador e fila e backup diário local do `barber-db`. `security:check-production` com
+  as cinco verificações OK em 2026-12-13. Passo a passo e problemas resolvidos em
+  [DEPLOY_COOLIFY.md](../DEPLOY_COOLIFY.md).
+
+### Pendências para concluir
+
+- Volume persistente de `storage/` na aplicação (hoje os arquivos de `storage/` se perdem a cada
+  deploy).
+- Cópia externa dos backups (S3 no Brasil), retenção definida e teste de restauração em banco
+  isolado.
+- SMTP (`MAIL_MAILER` ainda é `log`).
+- Endurecimento: SSH só por chave, 2FA na Hostinger e no Coolify, cópia de
+  `/data/coolify/source/.env` fora do servidor.
+- Redação de links sensíveis nos logs do proxy.
+- `composer check-platform-reqs` registrado no contêiner do servidor.
+- Confirmar as URLs do GitHub App no domínio do painel (deploy automático no push).
 
 ## Origem
 
