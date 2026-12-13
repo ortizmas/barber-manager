@@ -155,7 +155,7 @@ Executar uma por vez, na ordem abaixo. A TASK-087 vem antes da TASK-080. As TASK
   Servidor publicado em 2026-12-13 com HTTPS, banco, agendador, fila, backup diário local e volume de `storage/`. Faltam
   cópia externa e restauração do backup, SMTP e endurecimento do acesso.
 - [TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `COMPLETED`.
-- [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `PENDING`.
+- [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `PENDING_VALIDATION`.
 - [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `PENDING`.
 - [TASK-091 — Rastreamento de erros em produção](tasks/TASK-091.md) — `PENDING`.
 

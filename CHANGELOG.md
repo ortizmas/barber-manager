@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-089 — Integração contínua no GitHub Actions: Pint, build dos assets e suíte de testes no PostgreSQL 17 a cada push na `main` e em pull requests.
+
 - Infraestrutura — `Dockerfile` de produção (PHP 8.5 FPM, Nginx, build em estágios, sem root) e `compose.yaml` para rodar no Mac a mesma imagem com PostgreSQL 17, agendador e fila. Passo a passo em `docs/DOCKER_LOCAL.md`. Desenvolvimento e testes continuam sem Docker.
 
 - Documentação — ADR-006 define produção em VPS da Hostinger no Brasil com Coolify, aplicação em contêiner Docker e PostgreSQL 17. O guia de deploy passa a ser `docs/DEPLOY_VPS_COOLIFY.md`, o AGENTS.md admite Docker em produção e a TASK-080 descreve a configuração desse servidor.
