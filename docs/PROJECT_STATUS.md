@@ -44,6 +44,8 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 
 [TASK-087 — Hospedagem de produção compatível com PostgreSQL](tasks/TASK-087.md) — `COMPLETED`. O [ADR-006](decisions/ADR-006-hosting.md) foi aceito: VPS da Hostinger no Brasil com Coolify e Docker. A configuração do servidor segue na [TASK-080](tasks/TASK-080.md). A revisão de escopo de 2026-12-08 gerou as TASK-087 a TASK-106, listadas em ordem de execução em [TASKS.md](TASKS.md#melhorias-da-revisão-de-escopo-2026-12-08).
 
+[TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `COMPLETED`. `php artisan test` roda inteiro sem `-d memory_limit`; o vazamento do Livewire entre testes foi corrigido. Próxima: [TASK-089](tasks/TASK-089.md).
+
 ## Tarefas concluídas
 
 - TASK-001 — Diagnóstico do ambiente.

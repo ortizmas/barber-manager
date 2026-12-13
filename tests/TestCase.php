@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
@@ -19,5 +20,16 @@ abstract class TestCase extends BaseTestCase
         }
 
         return parent::setUpTraits();
+    }
+
+    protected function tearDown(): void
+    {
+        // Livewire only clears its static caches inside Livewire::test(). The panel tests
+        // render real HTTP requests, so without this the caches keep each test's container alive.
+        if ($this->app !== null) {
+            Livewire::flushState();
+        }
+
+        parent::tearDown();
     }
 }
