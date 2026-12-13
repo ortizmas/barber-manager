@@ -308,8 +308,8 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 
 ## Pendências de infraestrutura
 
-1. Concluir a [TASK-080](tasks/TASK-080.md): servidor no ar desde 2026-12-13; faltam volume de
-   `storage/`, cópia externa e restauração do backup, SMTP e endurecimento do acesso.
+1. Concluir a [TASK-080](tasks/TASK-080.md): servidor no ar desde 2026-12-13; faltam cópia
+   externa e restauração do backup, SMTP e endurecimento do acesso.
 2. Definir e-mail (SMTP) e credenciais de integrações (WhatsApp, gateway) quando aplicável.
 
 Detalhes em [INFRASTRUCTURE.md](INFRASTRUCTURE.md).

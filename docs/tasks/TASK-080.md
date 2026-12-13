@@ -80,11 +80,11 @@ PHPUnit continua passando fora do Docker.
   Tasks de agendador e fila e backup diário local do `barber-db`. `security:check-production` com
   as cinco verificações OK em 2026-12-13. Passo a passo e problemas resolvidos em
   [DEPLOY_COOLIFY.md](../DEPLOY_COOLIFY.md).
+- 2026-12-13 — Volume persistente `barber-storage` montado em `/var/www/html/storage`, com dono
+  `www-data`. Arquivo de teste preservado após Redeploy.
 
 ### Pendências para concluir
 
-- Volume persistente de `storage/` na aplicação (hoje os arquivos de `storage/` se perdem a cada
-  deploy).
 - Cópia externa dos backups (S3 no Brasil), retenção definida e teste de restauração em banco
   isolado.
 - SMTP (`MAIL_MAILER` ainda é `log`).

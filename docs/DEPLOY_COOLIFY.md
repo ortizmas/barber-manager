@@ -246,7 +246,30 @@ Sem isso, o Laravel acha que a página é `http://`, gera os links de CSS e JS e
 navegador os bloqueia ("Mixed Content"): o painel abre **sem estilo**. O `*` é seguro aqui porque
 o contêiner não publica porta para a internet, só o Traefik chega nele.
 
-### 3.6 Agendador e fila
+### 3.6 Volume de `storage/`
+
+Em **Persistent Storage → Add Mount → Volume**:
+
+| Campo | Valor |
+|---|---|
+| Name | `barber-storage` |
+| Source Path | vazio |
+| Destination Path | `/var/www/html/storage` |
+
+O contêiner é recriado a cada deploy. Sem o volume, uploads, exportações e logs gravados em
+`storage/` se perdem. Num volume novo, o Docker copia as pastas e o dono (`www-data`) da imagem, e
+o `docker/entrypoint.sh` recria as subpastas que faltarem. O volume só entra em uso no Redeploy
+seguinte ("Changes pending"). Conferência:
+
+```bash
+df -h /var/www/html/storage | tail -1     # deve mostrar um disco montado nesse caminho
+ls -la /var/www/html/storage               # app, framework e logs com dono www-data
+```
+
+Para provar a persistência, grave um arquivo em `storage/app/`, faça Redeploy e confira se ele
+continua lá.
+
+### 3.7 Agendador e fila
 
 Não há contêineres `scheduler`/`queue` permanentes como no Mac. Em **Scheduled Tasks**:
 
@@ -337,8 +360,6 @@ Comandos úteis no Terminal da aplicação:
 
 ## 8. Pendências
 
-- Volume persistente de `storage/` (**Persistent Storage** da aplicação). Sem ele, arquivos
-  gravados em `storage/` (uploads, exportações, logs) se perdem a cada deploy.
 - Destino S3 externo para os backups do banco.
 - Envio real de e-mail (`MAIL_MAILER` e credenciais do provedor).
 - Investigar por que a migration de permissões foi registrada sem criar as tabelas no primeiro
