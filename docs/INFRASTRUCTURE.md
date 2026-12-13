@@ -104,6 +104,9 @@ ALTER DEFAULT PRIVILEGES FOR ROLE barber_migrator IN SCHEMA public
     GRANT USAGE, SELECT ON SEQUENCES TO barber_app;
 ```
 
+O passo a passo aplicado em produção, com a conexão `pgsql_migrator`, está em
+[DEPLOY_COOLIFY.md](DEPLOY_COOLIFY.md).
+
 Mantenha a conta `barber_app` sem propriedade sobre o banco, sem permissão de criar objetos no esquema e sem `SUPERUSER`, `CREATEDB`, `CREATEROLE`, `REPLICATION` e
 `BYPASSRLS`, sem participação em roles de administração. Use a conta de migrações somente
 durante a implantação. Valide as permissões efetivas e o isolamento em homologação.
