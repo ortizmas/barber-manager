@@ -1,6 +1,6 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-12-09_
+_Última atualização: 2026-12-13_
 
 ## Fase atual
 
@@ -47,6 +47,8 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 [TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `COMPLETED`. `php artisan test` roda inteiro sem `-d memory_limit`; o vazamento do Livewire entre testes foi corrigido. Próxima: [TASK-089](tasks/TASK-089.md).
 
 [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `COMPLETED`. O workflow `.github/workflows/ci.yml` roda Pint, build e a suíte de testes no PostgreSQL 17 a cada push e pull request. O workflow passou na `main` em 2026-12-13. Próxima: [TASK-090](tasks/TASK-090.md).
+
+[TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `IN_PROGRESS`. O Painel Master mostra o bloco Saúde da plataforma, com alerta quando o agendador fica mais de 5 minutos sem rodar e a contagem de jobs com falha. `queue:prune-failed` entrou na agenda. Implementado e testado localmente; falta conferir em produção.
 
 ## Tarefas concluídas
 

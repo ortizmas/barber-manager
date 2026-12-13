@@ -2,6 +2,7 @@
 
 use App\Actions\Appointments\ExpireAppointmentReservations;
 use App\Actions\Appointments\QueueAppointmentReminders;
+use App\Support\Monitoring\SchedulerHeartbeat;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -22,3 +23,12 @@ Artisan::command('appointments:expire-reservations', function (ExpireAppointment
 Schedule::command('appointments:expire-reservations')->everyMinute()->withoutOverlapping(10);
 
 Schedule::command('appointments:queue-reminders')->everyFiveMinutes()->withoutOverlapping(10);
+
+// Platform heartbeat: the master panel warns when it is older than five minutes.
+Schedule::call(fn (SchedulerHeartbeat $heartbeat) => $heartbeat->beat())
+    ->name('scheduler:heartbeat')
+    ->everyMinute();
+
+Schedule::command('queue:prune-failed', ['--hours' => config('queue.failed.retention_hours')])
+    ->daily()
+    ->withoutOverlapping(10);

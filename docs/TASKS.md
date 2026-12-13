@@ -156,7 +156,7 @@ Executar uma por vez, na ordem abaixo. A TASK-087 vem antes da TASK-080. As TASK
   cópia externa e restauração do backup, SMTP e endurecimento do acesso.
 - [TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `COMPLETED`.
 - [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `COMPLETED`.
-- [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `PENDING`.
+- [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `IN_PROGRESS`.
 - [TASK-091 — Rastreamento de erros em produção](tasks/TASK-091.md) — `PENDING`.
 
 ### Prioridade 2 — produto e UX

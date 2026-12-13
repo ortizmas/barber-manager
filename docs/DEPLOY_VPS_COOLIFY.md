@@ -139,6 +139,19 @@ php artisan queue:work database --stop-when-empty --max-time=50 --timeout=40 --t
 - Usar `withoutOverlapping`/locks para evitar execuções simultâneas indevidas.
 - O horário das tarefas segue o fuso do servidor. A aplicação continua gravando em UTC.
 
+Tarefas da agenda do Laravel (`routes/console.php`, conferir com `php artisan schedule:list`):
+
+| Tarefa | Frequência |
+|---|---|
+| `appointments:expire-reservations` | todo minuto |
+| `appointments:queue-reminders` | a cada 5 minutos |
+| `scheduler:heartbeat` | todo minuto |
+| `queue:prune-failed --hours=$QUEUE_FAILED_RETENTION_HOURS` (padrão 168) | diário, 00:00 |
+
+O `scheduler:heartbeat` alimenta o bloco **Saúde da plataforma** do Painel Master, que avisa
+quando o Cron fica mais de 5 minutos sem rodar e mostra a contagem de jobs com falha
+([TASK-090](tasks/TASK-090.md)). Detalhes em [DEPLOY_COOLIFY.md](DEPLOY_COOLIFY.md#38-monitoramento-do-agendador-e-da-fila).
+
 ## 8. TLS e domínio
 
 Informar o domínio com `https://` na aplicação. O proxy do Coolify (Traefik ou Caddy) emite e renova

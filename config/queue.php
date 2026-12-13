@@ -124,6 +124,9 @@ return [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
         'database' => env('DB_CONNECTION', 'sqlite'),
         'table' => 'failed_jobs',
+        // Hours a failed job is kept before queue:prune-failed removes it.
+        // Failed payloads may contain personal data, so keep this short.
+        'retention_hours' => (int) env('QUEUE_FAILED_RETENTION_HOURS', 168),
     ],
 
 ];

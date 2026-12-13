@@ -281,6 +281,42 @@ Não há contêineres `scheduler`/`queue` permanentes como no Mac. Em **Schedule
 O campo **Container name** fica vazio. Confira de vez em quando se as execuções aparecem como
 **success**.
 
+O `schedule:run` dispara, pela agenda do Laravel (`routes/console.php`):
+
+| Tarefa | Frequência | Para quê |
+|---|---|---|
+| `appointments:expire-reservations` | todo minuto | Libera reservas provisórias vencidas |
+| `appointments:queue-reminders` | a cada 5 minutos | Enfileira lembretes das próximas 24 horas |
+| `scheduler:heartbeat` | todo minuto | Registra que o agendador está vivo |
+| `queue:prune-failed --hours=168` | diário, 00:00 | Apaga jobs com falha mais antigos que a retenção |
+
+Para conferir no Terminal da aplicação: `php artisan schedule:list`.
+
+### 3.8 Monitoramento do agendador e da fila
+
+A visão geral do Painel Master (`/admin`) tem o bloco **Saúde da plataforma**
+([TASK-090](tasks/TASK-090.md)), visível só para o Master:
+
+- **Agendador (Cron)**: mostra **Funcionando** quando o último `schedule:run` foi há menos de
+  5 minutos e **Parado** (em vermelho) quando passou disso ou quando nunca rodou. O registro fica
+  no cache (`platform:scheduler-heartbeat`, tabela `cache`). Logo depois de um deploy, ou de um
+  `php artisan cache:clear`, ele pode aparecer como Parado por até um minuto.
+- **Jobs com falha**: só a contagem da tabela `failed_jobs`. O conteúdo dos jobs não aparece no
+  painel, porque pode ter dados pessoais. Para investigar, no Terminal da aplicação:
+
+```bash
+php artisan queue:failed            # lista id, fila, classe e data
+php artisan queue:retry <id>        # tenta de novo um job (ou: queue:retry all)
+php artisan queue:forget <id>       # descarta um job que não deve ser refeito
+```
+
+A retenção dos jobs com falha é definida por `QUEUE_FAILED_RETENTION_HOURS` (padrão `168`, ou
+7 dias). Alterou? Faça **Redeploy**.
+
+Se o agendador aparecer como **Parado**: abra **Scheduled Tasks → scheduler** no Coolify, veja
+se a tarefa está ativa e o log da última execução, e rode `php artisan schedule:run` no Terminal
+da aplicação para ver o erro.
+
 ## 4. Domínios, painel e firewall
 
 1. **DNS** (registros A apontando para o IP da VPS): `agenda` (sistema) e `coolify` (painel).
