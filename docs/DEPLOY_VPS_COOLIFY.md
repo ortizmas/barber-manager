@@ -5,6 +5,10 @@ center do Brasil, com Ubuntu 24.04 e o Coolify instalado pelo script oficial. O 
 gerenciados pelo Coolify, ao lado de outros projetos. A configuração inicial é feita na
 [TASK-080](tasks/TASK-080.md). Contratar serviços exige autorização do responsável pelo produto.
 
+> O passo a passo aplicado em produção, com os problemas encontrados e as soluções (healthcheck,
+> proxy HTTPS, usuários `barber_migrator`/`barber_app`, backup e Scheduled Tasks), está em
+> [DEPLOY_COOLIFY.md](DEPLOY_COOLIFY.md).
+
 ## 1. Servidor e instalação do Coolify
 
 Referência: [instalação do Coolify](https://coolify.io/docs/start-with-self-hosted).
