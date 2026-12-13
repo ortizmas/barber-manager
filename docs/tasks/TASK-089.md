@@ -2,7 +2,7 @@
 
 ## Status
 
-PENDING_VALIDATION — workflow criado e simulado localmente em 2026-12-13. Falta a primeira execução no GitHub.
+COMPLETED — workflow aprovado no GitHub em 2026-12-13, na branch `ci/task-089` e na `main`.
 
 ## Objetivo
 
@@ -68,6 +68,7 @@ Revisão de escopo de 2026-12-08.
 - `npm run build`: aprovado.
 - Simulação do CI: PostgreSQL 17 limpo em Docker e as mesmas variáveis `DB_*` do workflow. `php artisan test`: 388 testes, 2860 asserções, todos aprovados, em cerca de 102 s.
 
-### Pendente
+### Validação no GitHub
 
-Rodar o workflow em uma branch no GitHub, conferir o resultado e então marcar como `COMPLETED`.
+- Branch `ci/task-089`: [execução 49147439848](https://github.com/ortizmas/barber-manager/actions/runs/49147439848), aprovada em cerca de 2 min.
+- `main` (commit `2e9817a`): [execução 49147814464](https://github.com/ortizmas/barber-manager/actions/runs/49147814464), aprovada.
