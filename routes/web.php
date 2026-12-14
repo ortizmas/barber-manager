@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppointmentConfirmationController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PublicBookingController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\StripeWebhookController;
@@ -12,9 +13,7 @@ Route::post('/webhooks/stripe', StripeWebhookController::class)->name('webhooks.
 
 Route::view('/pagamento-assinatura/retorno', 'billing.checkout-return')->name('saas.checkout.return');
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 /*
  * Invitation acceptance for company owners. The routes are protected by the

@@ -1,6 +1,6 @@
 # PROJECT STATUS — Barber Manager
 
-_Última atualização: 2026-12-13_
+_Última atualização: 2026-12-14_
 
 ## Fase atual
 
@@ -51,6 +51,8 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `COMPLETED`. O Painel Master mostra o bloco Saúde da plataforma, com alerta quando o agendador fica mais de 5 minutos sem rodar e a contagem de jobs com falha. `queue:prune-failed` entrou na agenda. Conferido em produção em 2026-12-13. Próxima: [TASK-091](tasks/TASK-091.md).
 
 [TASK-091 — Rastreamento de erros em produção](tasks/TASK-091.md) — `COMPLETED`. Exceções de produção vão para o Sentry (plano gratuito, região UE) apenas com usuário e empresa por ID, conforme o [ADR-007](decisions/ADR-007-error-tracking.md). Validado em produção em 2026-12-14.
+
+[TASK-092 — Página inicial do produto](tasks/TASK-092.md) — `COMPLETED`. A rota `/` mostra o nome comercial configurado, a proposta, os planos ativos e o acesso ao login do painel. A página padrão do Laravel foi removida. Próxima: [TASK-093](tasks/TASK-093.md).
 
 ## Tarefas concluídas
 

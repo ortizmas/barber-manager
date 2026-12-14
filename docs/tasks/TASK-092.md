@@ -2,7 +2,7 @@
 
 ## Status
 
-PENDING
+COMPLETED
 
 ## Objetivo
 
@@ -47,3 +47,22 @@ Teste de rota com planos ativos e inativos.
 ## Origem
 
 Revisão de escopo de 2026-12-08.
+
+## Decisões técnicas
+
+- O nome comercial vem de `config('app.name')` (`APP_NAME`), a mesma fonte dos painéis. O valor
+  padrão em `config/app.php` deixou de ser `Laravel` e passou a ser `Barber Manager`.
+- `App\Http\Controllers\HomeController` lista só planos com `is_active`, ordenados por preço, e lê
+  apenas as colunas exibidas. A página não consulta empresas.
+- Cada plano mostra preço em BRL, periodicidade, descrição, limites (vazio = "Sem limite") e os
+  módulos de `PlanFeature`, marcando os bloqueados pelo plano.
+- O acesso leva ao login do painel da barbearia (`/painel/login`). O Painel Master não é divulgado.
+- `tests/Feature/ExampleTest.php` continua, pois sua remoção é escopo da TASK-105.
+
+## Resultado
+
+`/` exibe a página do produto em `resources/views/home.blade.php`, responsiva e em pt-BR.
+`welcome.blade.php` foi removido. Testes em `tests/Feature/Home/HomePageTest.php` cobrem planos
+ativos e inativos, estado vazio, nome configurável, link de login, ausência de "Laravel" e de dados
+de empresas. Suíte completa: 406 testes, 3005 asserções. Pint e build passaram. Visual conferido em
+desktop e em celular de 375 px, sem rolagem horizontal.
