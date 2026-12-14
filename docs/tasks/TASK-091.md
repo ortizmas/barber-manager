@@ -2,7 +2,7 @@
 
 ## Status
 
-IN_PROGRESS — implementado e testado localmente em 2026-12-13. ADR-007 aceito em 2026-12-14. Falta a conta no Sentry e a validação manual em produção.
+COMPLETED — publicado na `main` (`f02f231`) e validado em produção em 2026-12-14.
 
 ## Objetivo
 
@@ -65,7 +65,7 @@ Implementado em `config/sentry.php`, `bootstrap/app.php`, `app/Support/Monitorin
 passaram, incluindo uma exceção reportada de ponta a ponta com transporte falso. A suíte completa passou
 com 402 testes e 2.984 asserções. Pint e checagem do diff passaram.
 
-### Validação manual em produção (pendente)
+### Validação manual em produção
 
 1. Criar o projeto no Sentry (plataforma Laravel, região UE) e copiar o DSN.
 2. No Coolify, definir `SENTRY_LARAVEL_DSN`, `SENTRY_ENVIRONMENT=production` e
@@ -78,3 +78,9 @@ php artisan tinker --execute '$u = App\Models\User::find(1); Illuminate\Support\
 
 4. No Sentry, conferir que o evento "Teste TASK-091" mostra o usuário só com ID, a tag `tenant_id`
    e nenhum nome, e-mail, telefone ou IP.
+
+Validado em 2026-12-14: o evento "Teste TASK-091" chegou ao Sentry (região UE) com `environment`
+production, usuário apenas com `id` 2 e tag `tenant_id` 1, sem nome, e-mail, telefone ou IP. O
+Sentry mostrou uma geografia (Chipre) deduzida do IP do servidor que enviou o evento, não de uma
+pessoa. Para não guardar nem isso, ligar *Prevent Storing of IP Addresses* nas configurações de
+segurança do projeto no Sentry.

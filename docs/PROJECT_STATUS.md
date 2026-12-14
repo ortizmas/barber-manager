@@ -50,7 +50,7 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 
 [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `COMPLETED`. O Painel Master mostra o bloco Saúde da plataforma, com alerta quando o agendador fica mais de 5 minutos sem rodar e a contagem de jobs com falha. `queue:prune-failed` entrou na agenda. Conferido em produção em 2026-12-13. Próxima: [TASK-091](tasks/TASK-091.md).
 
-[TASK-091 — Rastreamento de erros em produção](tasks/TASK-091.md) — `IN_PROGRESS`. Sentry instalado e configurado para enviar exceções só em produção, com usuário e empresa por ID e filtro de dados pessoais testado. [ADR-007](decisions/ADR-007-error-tracking.md) aceito. Aguarda a conta no Sentry e a validação manual no ambiente publicado.
+[TASK-091 — Rastreamento de erros em produção](tasks/TASK-091.md) — `COMPLETED`. Exceções de produção vão para o Sentry (plano gratuito, região UE) apenas com usuário e empresa por ID, conforme o [ADR-007](decisions/ADR-007-error-tracking.md). Validado em produção em 2026-12-14.
 
 ## Tarefas concluídas
 

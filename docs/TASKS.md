@@ -157,7 +157,7 @@ Executar uma por vez, na ordem abaixo. A TASK-087 vem antes da TASK-080. As TASK
 - [TASK-088 — Suíte de testes completa sem estouro de memória](tasks/TASK-088.md) — `COMPLETED`.
 - [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `COMPLETED`.
 - [TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `COMPLETED`.
-- [TASK-091 — Rastreamento de erros em produção](tasks/TASK-091.md) — `IN_PROGRESS`.
+- [TASK-091 — Rastreamento de erros em produção](tasks/TASK-091.md) — `COMPLETED`.
 
 ### Prioridade 2 — produto e UX
 
