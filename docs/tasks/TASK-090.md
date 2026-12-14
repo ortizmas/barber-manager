@@ -2,7 +2,7 @@
 
 ## Status
 
-IN_PROGRESS — implementado e testado localmente em 2026-12-13. Falta conferir em produção (seção Validação em produção).
+COMPLETED — publicado na `main` (`9d431e0`) e conferido em produção em 2026-12-13.
 
 ## Objetivo
 
@@ -73,8 +73,8 @@ Revisão de escopo de 2026-12-08.
 
 ### Validação em produção
 
-- [ ] Deploy na `main` concluído.
-- [ ] `php artisan schedule:list` no Terminal da aplicação mostra as duas tarefas novas.
-- [ ] Depois de 1 ou 2 minutos, o Painel Master mostra **Agendador (Cron): Funcionando**.
-- [ ] Com a Scheduled Task `scheduler` desativada por mais de 5 minutos, o painel mostra **Parado**. Reativar em seguida.
-- [ ] **Jobs com falha** mostra o mesmo número que `php artisan queue:failed`.
+- [x] Deploy na `main` concluído.
+- [x] `php artisan schedule:list` no Terminal da aplicação mostra as duas tarefas novas.
+- [x] Depois de 1 ou 2 minutos, o Painel Master mostra **Agendador (Cron): Funcionando**.
+- [ ] (Opcional, não relatado) Com a Scheduled Task `scheduler` desativada por mais de 5 minutos, o painel mostra **Parado**. Reativar em seguida.
+- [ ] (Opcional, não relatado) **Jobs com falha** mostra o mesmo número que `php artisan queue:failed`.

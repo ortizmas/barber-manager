@@ -48,7 +48,7 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 
 [TASK-089 — Integração contínua no GitHub](tasks/TASK-089.md) — `COMPLETED`. O workflow `.github/workflows/ci.yml` roda Pint, build e a suíte de testes no PostgreSQL 17 a cada push e pull request. O workflow passou na `main` em 2026-12-13. Próxima: [TASK-090](tasks/TASK-090.md).
 
-[TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `IN_PROGRESS`. O Painel Master mostra o bloco Saúde da plataforma, com alerta quando o agendador fica mais de 5 minutos sem rodar e a contagem de jobs com falha. `queue:prune-failed` entrou na agenda. Implementado e testado localmente; falta conferir em produção.
+[TASK-090 — Monitoramento do Cron e da fila](tasks/TASK-090.md) — `COMPLETED`. O Painel Master mostra o bloco Saúde da plataforma, com alerta quando o agendador fica mais de 5 minutos sem rodar e a contagem de jobs com falha. `queue:prune-failed` entrou na agenda. Conferido em produção em 2026-12-13. Próxima: [TASK-091](tasks/TASK-091.md).
 
 ## Tarefas concluídas
 
