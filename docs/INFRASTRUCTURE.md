@@ -142,3 +142,22 @@ Defina `access_log` no virtual host usando `barber_redacted` e confirme que form
 não gravam as mesmas requisições. Aplique a mesma redação em logs de erros, no CDN e no APM,
 sem registrar o corpo de formulários de autenticação. Confirme a redação com links fictícios em
 homologação. O exemplo depende de configuração do servidor e não é ativado pelo Laravel.
+
+## Rastreamento de erros (TASK-091)
+
+Exceções de produção vão para o Sentry ([ADR-007](decisions/ADR-007-error-tracking.md)). O envio
+só acontece com `APP_ENV=production` e `SENTRY_LARAVEL_DSN` definido nas variáveis do Coolify. Em
+desenvolvimento, testes e CI o SDK fica inativo.
+
+A redação de links sensíveis acima também vale para o Sentry, aplicada no código por
+`App\Support\Monitoring\ErrorTrackingScrubber` antes de cada envio:
+
+- usuário apenas por ID e empresa na tag `tenant_id`, sem nome, e-mail ou IP;
+- requisição apenas com método e caminho, sem query string, corpo, cabeçalhos ou cookies;
+- caminhos de convite, confirmação de agendamento e redefinição de senha redigidos;
+- e-mails, telefones, CPF/CNPJ, tokens e os valores de SQL removidos das mensagens;
+- argumentos das funções fora do rastro (`zend.exception_ignore_args = On` no `docker/php.ini`);
+- logs, métricas e breadcrumbs de log, cache e HTTP externo desligados.
+
+No painel do Sentry, mantenha ligados o *Data Scrubber* e o *Use Default Scrubbers* do projeto
+e deixe o armazenamento de IP desligado (*Prevent Storing of IP Addresses*), como segunda camada.

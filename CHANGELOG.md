@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-091 — Exceções de produção vão para o Sentry (plano gratuito) apenas com `APP_ENV=production`. Usuário e empresa seguem só por ID; corpo, query string, cabeçalhos, cookies, e-mails, telefones, CPF/CNPJ, tokens e valores de SQL são removidos antes do envio. Ver ADR-007.
+
 - TASK-090 — Painel Master mostra a saúde da plataforma: alerta quando o agendador (Cron) fica mais de 5 minutos sem rodar e contagem de jobs com falha, sem exibir o conteúdo dos jobs. `queue:prune-failed` roda todo dia, com retenção em `QUEUE_FAILED_RETENTION_HOURS` (padrão 7 dias).
 
 - TASK-089 — Integração contínua no GitHub Actions: Pint, build dos assets e suíte de testes no PostgreSQL 17 a cada push e pull request.

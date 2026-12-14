@@ -2,7 +2,7 @@
 
 ## Status
 
-PENDING
+IN_PROGRESS — implementado e testado localmente em 2026-12-13. ADR-007 aceito em 2026-12-14. Falta a conta no Sentry e a validação manual em produção.
 
 ## Objetivo
 
@@ -49,3 +49,32 @@ Teste automatizado do filtro de dados sensíveis e validação manual no ambient
 ## Origem
 
 Revisão de escopo de 2026-12-08.
+
+## Decisões técnicas
+
+Sentry, plano gratuito, conforme o [ADR-007](../decisions/ADR-007-error-tracking.md), aceito em 2026-12-14. A
+dependência `sentry/sentry-laravel` ^4.31 é a única nova. O DSN só vale com `APP_ENV=production`.
+`App\Support\Monitoring\ErrorTrackingScrubber` filtra eventos, transações e breadcrumbs antes do
+envio. A redação de links do APPSEC foi aplicada aos eventos e o `docker/php.ini` passou a omitir os
+argumentos das funções nos rastros de exceção.
+
+## Resultado
+
+Implementado em `config/sentry.php`, `bootstrap/app.php`, `app/Support/Monitoring/ErrorTrackingScrubber.php`,
+`docker/php.ini` e `.env.example`. Os 8 testes de `tests/Feature/Monitoring/ErrorTrackingScrubberTest.php`
+passaram, incluindo uma exceção reportada de ponta a ponta com transporte falso. A suíte completa passou
+com 402 testes e 2.984 asserções. Pint e checagem do diff passaram.
+
+### Validação manual em produção (pendente)
+
+1. Criar o projeto no Sentry (plataforma Laravel, região UE) e copiar o DSN.
+2. No Coolify, definir `SENTRY_LARAVEL_DSN`, `SENTRY_ENVIRONMENT=production` e
+   `SENTRY_TRACES_SAMPLE_RATE=0.1`, e publicar.
+3. No terminal do contêiner da aplicação no Coolify, trocar `1` pelo ID de um usuário de empresa:
+
+```bash
+php artisan tinker --execute '$u = App\Models\User::find(1); Illuminate\Support\Facades\Auth::setUser($u); app(App\Support\Tenancy\TenantContext::class)->set($u->tenant); report(new RuntimeException("Teste TASK-091"));'
+```
+
+4. No Sentry, conferir que o evento "Teste TASK-091" mostra o usuário só com ID, a tag `tenant_id`
+   e nenhum nome, e-mail, telefone ou IP.

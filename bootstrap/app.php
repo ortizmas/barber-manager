@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Sentry\Laravel\Integration as Sentry;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -35,6 +36,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // TASK-091: envia exceções ao Sentry só em produção (DSN em config/sentry.php).
+        Sentry::handles($exceptions);
+
         $exceptions->respond(fn (Response $response): Response => SecurityHeaders::apply($response, request()));
 
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {

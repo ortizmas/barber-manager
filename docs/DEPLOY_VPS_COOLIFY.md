@@ -97,7 +97,14 @@ FILESYSTEM_DISK=local
 
 LOG_CHANNEL=daily
 LOG_LEVEL=warning
+
+SENTRY_LARAVEL_DSN=          # chave do projeto no Sentry (TASK-091)
+SENTRY_ENVIRONMENT=production
+SENTRY_TRACES_SAMPLE_RATE=0.1   # 10% das requisições medidas para lentidão
 ```
+
+- `SENTRY_LARAVEL_DSN`: copiar de *Project Settings → Client Keys (DSN)* no Sentry. Sem ele, nada é
+  enviado. Ver [INFRASTRUCTURE.md](INFRASTRUCTURE.md#rastreamento-de-erros-task-091).
 
 - `APP_KEY`: gerar **uma única vez** por ambiente. Nunca regenerar em produção sem avaliar impacto.
 - Usar roles separadas de migração e de execução no PostgreSQL, conforme
