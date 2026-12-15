@@ -40,6 +40,21 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Self-service signup
+    |--------------------------------------------------------------------------
+    |
+    | Enables the public signup page (`/cadastro`), where a barbershop creates
+    | its own company with the trial period above. The page only opens when
+    | this flag is on and `trial_days` is greater than zero.
+    |
+    */
+
+    'self_signup' => [
+        'enabled' => (bool) env('TENANT_SELF_SIGNUP_ENABLED', false),
+    ],
+
     'invitation' => [
         'expires_days' => (int) env('TENANT_INVITATION_EXPIRES_DAYS', 7),
     ],

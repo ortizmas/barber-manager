@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Tenants\RegisterTenant;
 use App\Enums\PlanFeature;
 use App\Models\Plan;
 use Illuminate\View\View;
@@ -24,6 +25,8 @@ class HomeController extends Controller
             'productName' => (string) config('app.name'),
             'plans' => $plans,
             'features' => PlanFeature::cases(),
+            'signupEnabled' => RegisterTenant::isAvailable(),
+            'trialDays' => (int) config('tenant.trial_days'),
         ]);
     }
 }

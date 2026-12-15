@@ -162,7 +162,7 @@ Executar uma por vez, na ordem abaixo. A TASK-087 vem antes da TASK-080. As TASK
 ### Prioridade 2 — produto e UX
 
 - [TASK-092 — Página inicial do produto](tasks/TASK-092.md) — `COMPLETED`.
-- [TASK-093 — Cadastro self-service de empresa com período de teste](tasks/TASK-093.md) — `PENDING`.
+- [TASK-093 — Cadastro self-service de empresa com período de teste](tasks/TASK-093.md) — `COMPLETED`.
 - [TASK-094 — Cancelamento e reagendamento pelo cliente](tasks/TASK-094.md) — `PENDING`.
 - [TASK-095 — Trilha de auditoria de operações críticas](tasks/TASK-095.md) — `PENDING`.
 - [TASK-096 — Anonimização de clientes e exportação de dados do titular (LGPD)](tasks/TASK-096.md) — `PENDING`.

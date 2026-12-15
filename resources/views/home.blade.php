@@ -29,6 +29,12 @@
     </header>
 
     <main id="conteudo" tabindex="-1">
+        @if (session('status'))
+            <div class="bg-brand-100 text-brand-900" role="status">
+                <p class="mx-auto max-w-6xl px-5 py-3 text-sm font-medium sm:px-8">{{ session('status') }}</p>
+            </div>
+        @endif
+
         <section class="bg-linear-to-br from-ink to-brand-900 text-white" aria-labelledby="hero-title">
             <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
                 <div>
@@ -41,6 +47,9 @@
                         comissões, estoque e fidelidade em um só painel, para uma ou várias unidades.
                     </p>
                     <div class="mt-8 flex flex-wrap gap-3">
+                        @if ($signupEnabled)
+                            <a href="{{ route('signup.show') }}" class="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-300 motion-reduce:transition-none">Testar grátis por {{ $trialDays }} dias</a>
+                        @endif
                         <a href="#planos" class="inline-flex min-h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-brand-900 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-300 motion-reduce:transition-none">Ver planos</a>
                         <a href="{{ route('filament.app.auth.login') }}" class="inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-300 motion-reduce:transition-none">Acessar o painel</a>
                     </div>
@@ -76,7 +85,10 @@
         <section id="planos" class="scroll-mt-20 border-t border-black/5 bg-surface" aria-labelledby="planos-title">
             <div class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
                 <h2 id="planos-title" class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Planos</h2>
-                <p class="mt-3 max-w-2xl text-muted">Valores em reais, cobrados por período.</p>
+                <p class="mt-3 max-w-2xl text-muted">Valores em reais, cobrados por período.@if ($signupEnabled) Comece com {{ $trialDays }} dias de teste grátis, sem cartão, e escolha o plano ao fim do teste.@endif</p>
+                @if ($signupEnabled)
+                    <a href="{{ route('signup.show') }}" class="mt-6 inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-300 motion-reduce:transition-none">Criar conta grátis</a>
+                @endif
 
                 @if ($plans->isEmpty())
                     <p class="mt-10 rounded-xl bg-canvas p-6 text-muted">Os planos ainda não estão disponíveis. Volte em breve.</p>

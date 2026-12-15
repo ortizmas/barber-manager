@@ -54,6 +54,8 @@ Preparação da TASK-080: `Dockerfile` de produção e ambiente Docker local (`c
 
 [TASK-092 — Página inicial do produto](tasks/TASK-092.md) — `COMPLETED`. A rota `/` mostra o nome comercial configurado, a proposta, os planos ativos e o acesso ao login do painel. A página padrão do Laravel foi removida. Próxima: [TASK-093](tasks/TASK-093.md).
 
+[TASK-093 — Cadastro self-service de empresa com período de teste](tasks/TASK-093.md) — `COMPLETED`. A barbearia se cadastra em `/cadastro`, confirma o e-mail pelo convite e entra no painel em teste. A chave `TENANT_SELF_SIGNUP_ENABLED` vem desligada; ligar em produção só depois do SMTP da [TASK-080](tasks/TASK-080.md). Próxima: [TASK-094](tasks/TASK-094.md).
+
 ## Tarefas concluídas
 
 - TASK-001 — Diagnóstico do ambiente.

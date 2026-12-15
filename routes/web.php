@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PublicBookingController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\StripeWebhookController;
+use App\Http\Controllers\TenantSignupController;
 use App\Http\Middleware\ResolvePublicBookingTenant;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,18 @@ Route::post('/webhooks/stripe', StripeWebhookController::class)->name('webhooks.
 Route::view('/pagamento-assinatura/retorno', 'billing.checkout-return')->name('saas.checkout.return');
 
 Route::get('/', HomeController::class)->name('home');
+
+/*
+ * Self-service company signup (TASK-093). Answers 404 while
+ * `tenant.self_signup.enabled` is off. Submissions are rate limited per IP.
+ */
+Route::get('cadastro', [TenantSignupController::class, 'show'])
+    ->middleware('throttle:60,1,signup-read')
+    ->name('signup.show');
+
+Route::post('cadastro', [TenantSignupController::class, 'store'])
+    ->middleware('throttle:5,10,signup-write')
+    ->name('signup.store');
 
 /*
  * Invitation acceptance for company owners. The routes are protected by the

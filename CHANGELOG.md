@@ -6,6 +6,8 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
+- TASK-093 — Cadastro self-service em `/cadastro`: a barbearia informa nome, CNPJ, telefone opcional, nome e e-mail do responsável e nasce em período de teste (`TENANT_TRIAL_DAYS`). Reaproveita `OnboardTenant`, então o responsável recebe o convite por e-mail para confirmar o endereço e definir a senha. CNPJ ou e-mail já cadastrados recebem a mesma resposta de sucesso, sem criar nada. Envio limitado a 5 tentativas por IP a cada 10 minutos. A página só abre com `TENANT_SELF_SIGNUP_ENABLED=true` e teste maior que zero; desligada, responde 404. A página inicial ganha o botão de teste grátis quando o cadastro está ligado.
+
 - TASK-092 — Página inicial do produto em `/`, com nome comercial vindo de `APP_NAME`, proposta, planos ativos (preço, limites e módulos) e acesso ao login do painel. A página padrão do Laravel foi removida.
 
 - TASK-091 — Exceções de produção vão para o Sentry (plano gratuito) apenas com `APP_ENV=production`. Usuário e empresa seguem só por ID; corpo, query string, cabeçalhos, cookies, e-mails, telefones, CPF/CNPJ, tokens e valores de SQL são removidos antes do envio. Ver ADR-007.
