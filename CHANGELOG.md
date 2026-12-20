@@ -6,7 +6,7 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ## [Não lançado]
 
-- Correção Stripe — O Checkout passa a enviar `allowed_payment_method_types` no lugar de `payment_method_types`, que a API `2026-11-18.endive` recusa com erro 400 ao criar a sessão. A cobrança continua restrita a cartão.
+- Correção Stripe — O Checkout passa a enviar `allowed_payment_method_types` no lugar de `payment_method_types`, que a API `2026-11-18.endive` recusa com erro 400 ao criar a sessão. A cobrança continua restrita a cartão. Quando a Stripe recusa a primeira chamada de uma tentativa (400, 401 ou 403, exceto conflito de idempotência), a tentativa é descartada para a próxima usar outra chave de idempotência, e o erro da Stripe (status, tipo, parâmetro, mensagem e ID da requisição) vai para o log do Laravel.
 
 - TASK-093 — Cadastro self-service em `/cadastro`: a barbearia informa nome, CNPJ, telefone opcional, nome e e-mail do responsável e nasce em período de teste (`TENANT_TRIAL_DAYS`). Reaproveita `OnboardTenant`, então o responsável recebe o convite por e-mail para confirmar o endereço e definir a senha. CNPJ ou e-mail já cadastrados recebem a mesma resposta de sucesso, sem criar nada. Envio limitado a 5 tentativas por IP a cada 10 minutos. A página só abre com `TENANT_SELF_SIGNUP_ENABLED=true` e teste maior que zero; desligada, responde 404. A página inicial ganha o botão de teste grátis quando o cadastro está ligado.
 

@@ -7,6 +7,7 @@ use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use App\Models\SubscriptionCheckout;
 use App\Services\Payments\StripeCheckout;
+use App\Services\Payments\StripeRequestRejected;
 use App\Support\Tenancy\TenantContext;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\Auth;
@@ -62,7 +63,19 @@ class ManageSubscriptionCheckout
                 throw ValidationException::withMessages(['checkout' => 'A tentativa está sem confirmação. Confira a referência no Stripe antes de prosseguir.']);
             }
 
-            return $this->update->handle($checkout, $this->gateway->create($record, $checkout));
+            try {
+                return $this->update->handle($checkout, $this->gateway->create($record, $checkout));
+            } catch (StripeRequestRejected $exception) {
+                // First use of this reference was refused, so Stripe holds no session for it. Keeping the
+                // attempt would pin its idempotency key to the refused parameters for 24 hours.
+                if ($checkout->wasRecentlyCreated) {
+                    SubscriptionCheckout::query()->whereKey($checkout->id)
+                        ->where('status', SubscriptionCheckoutStatus::Creating->value)
+                        ->whereNull('gateway_session_id')->delete();
+                }
+
+                throw $exception;
+            }
         });
     }
 
