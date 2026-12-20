@@ -119,6 +119,43 @@ class SubscriptionCheckoutTest extends TestCase
         $this->assertDatabaseCount('subscription_checkouts', 1);
     }
 
+    public function test_discards_a_first_attempt_refused_by_the_gateway_and_retries_with_a_new_key(): void
+    {
+        $keys = [];
+        Http::fake(function (Request $request) use (&$keys) {
+            $keys[] = $request->header('Idempotency-Key')[0];
+
+            return count($keys) === 1
+                ? Http::response(['error' => ['type' => 'invalid_request_error', 'param' => 'payment_method_types', 'message' => 'Recusado.']], 400)
+                : Http::response($this->response($request));
+        });
+
+        $action = app(ManageSubscriptionCheckout::class);
+        $this->assertInvalid(fn () => $action->create($this->subscription));
+        $this->assertDatabaseCount('subscription_checkouts', 0);
+
+        $checkout = $action->create($this->subscription);
+        $this->assertSame(SubscriptionCheckoutStatus::Open, $checkout->status);
+        $this->assertNotSame($keys[0], $keys[1]);
+        $this->assertSame($checkout->reference, $keys[1]);
+        $this->assertDatabaseCount('subscription_checkouts', 1);
+    }
+
+    public function test_keeps_a_retried_attempt_when_the_gateway_reports_an_idempotency_conflict(): void
+    {
+        $attempts = 0;
+        Http::fake(function () use (&$attempts) {
+            return ++$attempts === 1
+                ? throw new ConnectionException('Tempo excedido')
+                : Http::response(['error' => ['type' => 'idempotency_error', 'message' => 'Parâmetros diferentes.']], 400);
+        });
+
+        $action = app(ManageSubscriptionCheckout::class);
+        $this->assertInvalid(fn () => $action->create($this->subscription));
+        $this->assertInvalid(fn () => $action->create($this->subscription));
+        $this->assertSame(SubscriptionCheckoutStatus::Creating, $this->checkout()->status);
+    }
+
     public function test_reconciles_an_unknown_session_after_the_retry_window(): void
     {
         $reference = null;

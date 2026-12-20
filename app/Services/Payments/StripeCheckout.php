@@ -9,10 +9,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class StripeCheckout
 {
+    private const UNAVAILABLE = 'Não foi possível confirmar a operação com o gateway. Confira as configurações ou tente novamente.';
+
     public function isEnabled(): bool
     {
         $mode = config('stripe.live_mode') ? 'live' : 'test';
@@ -93,7 +96,10 @@ class StripeCheckout
         }
 
         $body = $response->json();
-        if (! $response->successful() || ! is_array($body)) {
+        if (! $response->successful()) {
+            $this->rejected($response->status(), is_array($body) ? $body : [], $response->header('Request-Id'));
+        }
+        if (! is_array($body)) {
             throw $this->unavailable();
         }
 
@@ -146,8 +152,31 @@ class StripeCheckout
         return strlen($id) <= 255 && preg_match('/\Acs_'.($liveMode ? 'live' : 'test').'_[a-zA-Z0-9]+\z/', $id) === 1;
     }
 
+    /**
+     * Logs the gateway error (Stripe masks keys in its messages) and tells apart the
+     * answers that guarantee no session exists, so the caller can discard the attempt.
+     */
+    private function rejected(int $status, array $body, string $requestId): never
+    {
+        $type = data_get($body, 'error.type');
+        Log::warning('Stripe recusou a requisição.', [
+            'status' => $status,
+            'request_id' => $requestId,
+            'type' => $type,
+            'code' => data_get($body, 'error.code'),
+            'param' => data_get($body, 'error.param'),
+            'message' => data_get($body, 'error.message'),
+        ]);
+
+        if (in_array($status, [400, 401, 403], true) && $type !== 'idempotency_error') {
+            throw StripeRequestRejected::withMessages(['checkout' => self::UNAVAILABLE]);
+        }
+
+        throw $this->unavailable();
+    }
+
     private function unavailable(): ValidationException
     {
-        return ValidationException::withMessages(['checkout' => 'Não foi possível confirmar a operação com o gateway. Confira as configurações ou tente novamente.']);
+        return ValidationException::withMessages(['checkout' => self::UNAVAILABLE]);
     }
 }
