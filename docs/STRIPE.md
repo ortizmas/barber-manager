@@ -98,8 +98,16 @@ stripe listen --forward-to http://localhost:8080/webhooks/stripe
 ```
 
 Troque a porta se não estiver usando o Docker local ([DOCKER_LOCAL.md](DOCKER_LOCAL.md)). O comando
-mostra um `whsec_...` próprio. Coloque esse valor e a chave de teste no `.env` (ou `.env.docker`)
-junto com `STRIPE_CHECKOUT_ENABLED=true` e `STRIPE_LIVE_MODE=false`.
+mostra um `whsec_...` próprio. Coloque esse valor e a chave de teste junto com
+`STRIPE_CHECKOUT_ENABLED=true` e `STRIPE_LIVE_MODE=false`:
+
+- **Docker local:** no `.env.docker` (o contêiner não lê o `.env`). Depois rode
+  `docker compose up -d --force-recreate`, porque o `env_file` só é lido na criação do contêiner e
+  o entrypoint faz `config:cache` na subida.
+- **`composer dev`:** no `.env`, seguido de `php artisan config:clear`.
+
+Para conferir: `php artisan tinker --execute="dump(app(\App\Services\Payments\StripeCheckout::class)->isEnabled());"`
+(no Docker, prefixe com `docker compose exec app`) deve mostrar `true`.
 
 ## 4. Passar para produção (modo live)
 
@@ -114,7 +122,8 @@ junto com `STRIPE_CHECKOUT_ENABLED=true` e `STRIPE_LIVE_MODE=false`.
 
 | Sintoma | Causa provável |
 |---|---|
-| Menu **Stripe** não aparece | `STRIPE_CHECKOUT_ENABLED` não está `true`, a chave não bate com o modo ou faltou redeploy |
+| Menu **Stripe** não aparece | `STRIPE_CHECKOUT_ENABLED` não está `true`, a chave não bate com o modo, variáveis no arquivo errado (Docker usa `.env.docker`) ou faltou recriar/redeploy |
+| Menu aparece sem **Gerar link Stripe** | A assinatura não está Ativa/Agendada ou já tem um link aberto |
 | "Não foi possível confirmar a operação com o gateway" | Chave sem permissão, chave errada ou Stripe indisponível |
 | Webhook responde 503 | `STRIPE_WEBHOOK_SECRET` vazio ou sem o prefixo `whsec_` |
 | Webhook responde 400 "Assinatura Stripe inválida" | Segredo de outro destino/modo ou relógio do servidor fora de sincronia |
