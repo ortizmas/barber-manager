@@ -124,9 +124,10 @@ Para conferir: `php artisan tinker --execute="dump(app(\App\Services\Payments\St
 |---|---|
 | Menu **Stripe** não aparece | `STRIPE_CHECKOUT_ENABLED` não está `true`, a chave não bate com o modo, variáveis no arquivo errado (Docker usa `.env.docker`) ou faltou recriar/redeploy |
 | Menu aparece sem **Gerar link Stripe** | A assinatura não está Ativa/Agendada ou já tem um link aberto |
-| "Não foi possível confirmar a operação com o gateway" | Chave sem permissão, chave errada ou Stripe indisponível |
+| "Não foi possível confirmar a operação com o gateway" | Chave sem permissão, chave errada, parâmetro recusado ou Stripe indisponível. O motivo fica no log do Laravel (`Stripe recusou a requisição.`) e em **Workbench → Logs** no dashboard |
+| Pagamento feito, mas a assinatura segue "Aguardando pagamento" | O webhook não chegou ou foi recusado. Veja as entregas do evento em **Workbench → Eventos**. **Stripe → Consultar pagamento** confirma pela API sem depender do webhook |
 | Webhook responde 503 | `STRIPE_WEBHOOK_SECRET` vazio ou sem o prefixo `whsec_` |
-| Webhook responde 400 "Assinatura Stripe inválida" | Segredo de outro destino/modo ou relógio do servidor fora de sincronia |
+| Webhook responde 400 "Assinatura Stripe inválida" | Segredo de outro destino/modo (no teste local, use o `whsec_` mostrado pelo `stripe listen`, não o do destino do dashboard) ou relógio do servidor fora de sincronia |
 | Webhook 204 mas pagamento não muda | Evento de outro modo (test × live) ou destino sem os três eventos |
 | Webhook responde 422 | Valor, moeda ou referência da sessão não batem com a tentativa registrada |
 
