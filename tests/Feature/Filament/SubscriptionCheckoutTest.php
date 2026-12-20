@@ -79,6 +79,8 @@ class SubscriptionCheckoutTest extends TestCase
             && $request->hasHeader('Authorization', 'Bearer sk_test_contractfixture')
             && $request->hasHeader('Idempotency-Key', $record->reference)
             && $request['mode'] === 'payment'
+            && $request['allowed_payment_method_types'] === ['card']
+            && ! isset($request['payment_method_types'])
             && $request['line_items'][0]['price_data']['unit_amount'] === 6327
             && $request['line_items'][0]['price_data']['currency'] === 'brl');
 

@@ -30,7 +30,7 @@ class StripeCheckout
 
         return $this->send($checkout, 'POST', 'checkout/sessions', [
             'mode' => 'payment',
-            'payment_method_types' => ['card'],
+            'allowed_payment_method_types' => ['card'],
             'adaptive_pricing' => ['enabled' => 'false'],
             'success_url' => $returnUrl,
             'cancel_url' => $returnUrl,
